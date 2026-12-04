@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Caveat:wght@600&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a dusk-noir crime game for Class 11 Accountancy, playful but exact
+   IDEA a detective's case file in a coastal city; every chapter of the syllabus is a mission at a real place
+   PICTURE a drivable top-down city; each mission draws its own prop: evidence bins, a brass scale, a burning diary, a vault, a ledger sheet
+   COLOUR night plum ground, hot pink car, police-tape yellow for evidence, sea teal; case files on warm paper
+   TYPE Bungee signage + Rubik text + Caveat handwriting for the diary
+   LAYOUT full-screen map with a HUD strip; missions open as a paper case file, two columns on laptops, stacked on phones */
+:root{color-scheme:dark;--bg:#160f24;--plum:#2b1a40;--paper:#fff6e6;--paper2:#f1e4cc;--ink:#1d1426;--hot:#ff4f8b;--tape:#ffd23f;--sea:#22a3b5;--ok:#17a35a;--bad:#d93035;--mut:#6b5a78}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--paper);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+#app{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px max(16px,env(safe-area-inset-left)) 18px;background:linear-gradient(#160f24f0,#160f2400)}
+.brand{font-family:Bungee,sans-serif;font-size:20px;color:var(--tape);text-shadow:0 2px 0 #a3324f;white-space:nowrap}
+.stars{display:flex;gap:3px}
+.star{display:block;width:20px;height:20px;background:#ffffff30;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.star.on{background:var(--tape)}
+.pill{background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:3px 12px;font-weight:500;white-space:nowrap}
+.sp{flex:1}
+.hb{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #ffffff45;background:#ffffff12;white-space:nowrap}
+.hb:hover{background:#ffffff24}
+.gps{position:absolute;top:calc(var(--hh,58px) + 4px);left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:10px;align-items:center;background:#160f24ee;border:2px solid var(--tape);border-radius:14px;padding:6px 6px 6px 14px;max-width:calc(100% - 32px);box-shadow:0 6px 0 #0006}
+.gps span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad{position:absolute;inset:auto 0 0 0;z-index:2;display:none;justify-content:space-between;padding:0 16px max(16px,env(safe-area-inset-bottom));pointer-events:none}
+.pad div{display:flex;gap:12px;pointer-events:auto}
+.pad .gas{flex-direction:column}
+.pad button{width:68px;height:68px;border-radius:50%;border:2px solid #fff6e6aa;background:#160f24b0;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.on{background:var(--hot)}
+.touch .pad{display:flex}
+#app:not([data-mode=drive]) .pad,#app:not([data-mode=drive]) .gps{display:none}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#0b0714d0;overflow:auto}
+.overlay[hidden]{display:none}
+.overlay.talk{background:linear-gradient(#0b071400 30%,#0b0714c0);place-items:end center;cursor:pointer}
+.dlg{width:min(780px,100%);display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px;box-shadow:0 10px 0 #0008;margin-bottom:max(0px,env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.pt{width:96px;height:96px;border-radius:14px;overflow:hidden;border:3px solid var(--ink)}
+.who{font-family:Bungee,sans-serif;font-size:15px;color:#a3324f;line-height:1.2}
+.say{font-size:17px;margin:6px 0 8px;min-height:3.1em}
+.nextl{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--mut)}
+.nextl span{margin-right:auto}
+.hb.dk{border-color:#1d142650;background:transparent;color:var(--ink);min-height:36px}
+.card{width:min(960px,100%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 12px 0 #0009;overflow:hidden;align-self:start;margin:auto 0}
+.card>header{background:var(--ink);color:var(--paper);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px}
+.lv{font-family:Bungee,sans-serif;color:var(--tape);font-size:13px}
+.ttl{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(20px,3vw,28px);line-height:1.05;margin:0}
+.hearts{display:flex;gap:2px}
+.tbar{flex-basis:100%;height:8px;background:#ffffff22;border-radius:9px;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--tape)}
+.bd{padding:16px;display:grid;gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+.fb{margin:0;min-height:48px;padding:10px 14px;border-radius:12px;background:var(--paper2);font-size:15px}
+.fb.ok{background:#d3f3e0}
+.fb.bad{background:#ffdcd8}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.acts:empty{display:none}
+.btn{min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:var(--tape);color:var(--ink);font-weight:700;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.btn.alt{background:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.ev{font-family:Bungee,sans-serif;font-size:13px;color:#a3324f}
+.doc{position:relative;background:#f3dfb5;padding:26px 24px 30px;transform:rotate(-1.2deg);box-shadow:inset 0 0 44px 10px #7a4a1f;clip-path:polygon(0 4%,6% 0,18% 3%,30% 0,44% 4%,58% 1%,72% 4%,86% 0,100% 3%,98% 20%,100% 38%,97% 55%,100% 72%,98% 90%,100% 100%,82% 97%,66% 100%,50% 96%,34% 100%,18% 97%,4% 100%,2% 82%,0 64%,3% 46%,0 28%)}
+.doc p{font-size:18px;margin:8px 0 0;font-weight:500}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bin{position:relative;min-height:64px;padding:16px 10px 10px;border:2px solid var(--ink);border-radius:4px 12px 12px 12px;background:#e9c46a;font-weight:700;box-shadow:0 4px 0 var(--ink)}
+.bin::before{content:"";position:absolute;top:-10px;left:-2px;width:46%;height:10px;background:inherit;border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0}
+.bin:nth-child(2n){background:#f4a261}
+.bin:nth-child(3n){background:#8fd3c7}
+.right{background:#17a35a!important;color:#fff!important}
+.wrong{background:#d93035!important;color:#fff!important}
+.fig{position:relative;min-height:250px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sl{font:700 14px Rubik,sans-serif;fill:#1d1426}
+.sv{font:700 17px Rubik,sans-serif;fill:#a3324f}
+.eqline{text-align:center;margin:6px 0 0;font-size:15px}
+.tx{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.tx p{margin:4px 0 0;font-size:17px;font-weight:500}
+.eqrow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;min-height:44px;border:0;border-left:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:500;padding:0 8px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.page{position:relative;overflow:hidden;min-height:250px;padding:18px 20px 20px 54px;border-radius:6px 14px 14px 6px;border:2px solid var(--ink);background:repeating-linear-gradient(#fffaf0 0 33px,#a7c7e7 33px 34px);box-shadow:inset 40px 0 0 -38px #e07a8a}
+.hand{font-family:Caveat,cursive;font-size:28px;line-height:34px;margin:6px 0 0;color:#1f2a5a;position:relative;z-index:1}
+.fire{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,#d62800,#ff7a00 45%,#ffc34d 75%,#ffc34d00);animation:fl .3s infinite alternate;z-index:2}
+@keyframes fl{to{filter:brightness(1.25)}}
+.jr{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px;margin-bottom:12px;display:grid;gap:8px}
+.ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ln.to{padding-left:28px}
+.slot{min-height:44px;min-width:9em;padding:0 12px;border:2px dashed var(--mut);border-radius:10px;background:#faf3e6;color:var(--mut)}
+.slot.full{border-style:solid;border-color:var(--ink);background:#fff;color:var(--ink);font-weight:700}
+.drc{font-weight:700;color:#a3324f}
+.amt{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);background:#8fd3c7;color:var(--ink);font-weight:500}
+.chip:disabled{opacity:.35}
+.bl{display:grid;gap:8px}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.bi.hd{background:var(--ink);color:var(--paper)}
+.bi.hint{box-shadow:0 0 0 4px var(--hot)}
+.num{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.seg.sm button{min-height:40px;padding:0 10px}
+@media(max-width:520px){.bi{grid-template-columns:minmax(0,1fr) auto}.bi>span:first-child{grid-column:1/-1}}
+.sheet{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px;font-size:15px}
+.sheet h3{margin:0 0 8px;font-size:16px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 7.2em 7.2em;gap:6px;align-items:center;border-top:1px solid #1d142622;padding:4px 0}
+.tr.th{font-weight:700;border-top:0}
+.tr.th span:not(:first-child){text-align:right}
+.tr small{display:block;color:var(--mut)}
+.cell{min-height:40px;border:2px dashed #1d142655;border-radius:8px;background:#faf3e6;text-align:right;padding:0 8px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell.on{border-style:solid;border-color:var(--ink);background:#fff}
+.tr.tot{border-top:3px double var(--ink);font-weight:700}
+.tr.tot span{text-align:right;white-space:nowrap}
+.tr.tot.bad{color:var(--bad)}
+.tr.tot.good{color:var(--ok)}
+@media(max-width:420px){.tr{grid-template-columns:minmax(0,1fr) 6.4em 6.4em;font-size:14px}}
+.q{font-size:17px;font-weight:500;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.opt:hover{background:#fff1c2}
+.ti{width:min(980px,100%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 14px 0 #000a;margin:auto 0}
+.tiart{position:relative;height:clamp(170px,30vw,270px)}
+.tiart svg{position:absolute;inset:0;width:100%;height:100%}
+.logo{position:absolute;left:clamp(16px,4vw,40px);bottom:14px;margin:0;font:400 clamp(40px,8vw,76px)/1 Bungee,sans-serif;color:var(--tape);text-shadow:0 4px 0 #a3324f,0 8px 0 #160f24}
+.tib{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding:20px clamp(16px,4vw,40px) 24px}
+@media(max-width:720px){.tib{grid-template-columns:minmax(0,1fr)}}
+.sub{font-size:19px;margin:0 0 6px}
+.tib p{margin:0 0 12px}
+.tib label{font-weight:700;display:block;margin-bottom:6px}
+.nmrow{display:flex;flex-wrap:wrap;gap:10px}
+.nmrow input{flex:1 1 10em;min-height:46px;font:16px Rubik,sans-serif;padding:0 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.lnk{background:none;border:0;padding:8px 0;text-decoration:underline;color:var(--mut)}
+.lvls{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lvls li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.lvls b{grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--hot);color:#fff;font-family:Bungee,sans-serif;font-weight:400}
+.lvls span{font-size:14px;color:var(--mut)}
+.small{font-size:14px;color:var(--mut)}
+.res .big{display:flex;gap:8px;margin:4px 0 10px}
+.res .big .star{width:54px;height:54px;background:#1d142625}
+.res .big .star.on{background:var(--tape);filter:drop-shadow(0 3px 0 #1d1426)}
+.polar{background:#fff;padding:12px 12px 16px;border:2px solid var(--ink);transform:rotate(1.5deg);box-shadow:0 6px 0 #1d142630}
+.ph .star{width:28px;height:28px}
+.ph{height:110px;display:flex;gap:6px;justify-content:center;align-items:center;background:var(--plum);color:var(--tape);font:400 34px Bungee,sans-serif}
+.polar p{font-family:Caveat,cursive;font-size:23px;line-height:1.15;margin:10px 0 0}
+.board{width:min(1000px,100%);position:relative;background:#a8754f radial-gradient(#8a5a3a 1.2px,transparent 1.6px) 0 0/14px 14px;border:10px solid #5a3a22;border-radius:14px;padding:20px;color:var(--ink);box-shadow:0 14px 0 #000a;margin:auto 0}
+.board h2{margin:0 0 14px;font:400 26px Bungee,sans-serif;color:#fff6e6;text-shadow:0 3px 0 #1d1426}
+.bgrid{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px}
+.bgrid>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.bgrid .polar{position:relative;transform:rotate(-2deg)}
+.bgrid .polar:nth-child(2n){transform:rotate(2deg)}
+.pin{position:absolute;top:-8px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#d93035;box-shadow:0 2px 0 #1d1426;z-index:2}
+.polar h3{margin:8px 0 0;font-size:15px}
+.polar .btn{margin-top:10px;min-height:40px;width:100%}
+.lock{opacity:.55}
+.end .bd{text-align:left}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stats div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 14px}
+.stats b{display:block;font:400 26px Bungee,sans-serif}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" data-mode="title">
+  <canvas id="cv" aria-label="Ledger City map: drive to the glowing marker"></canvas>
+  <div class="hud">
+    <span class="brand">Ledger City</span>
+    <span class="stars" id="hst" aria-label="Missions solved"></span>
+    <span class="pill" id="hb">Bounty ₹0</span>
+    <span class="sp"></span>
+    <button class="hb" id="bbtn" type="button">Case board</button>
+    <button class="hb" id="mbtn" type="button">Sound on</button>
+  </div>
+  <div class="gps" id="gps"><span id="gt">Drive to the marker</span><button class="hb" id="taxi" type="button">Take a taxi</button></div>
+  <div class="pad" aria-hidden="true">
+    <div><button data-k="l"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z" fill="#fff6e6"/></svg></button><button data-k="r"><svg width="26" height="26" viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z" fill="#fff6e6"/></svg></button></div>
+    <div class="gas"><button data-k="u"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 16 12 6l8 10z" fill="#fff6e6"/></svg></button><button data-k="d"><svg width="26" height="26" viewBox="0 0 24 24"><path d="m4 8 8 10 8-10z" fill="#fff6e6"/></svg></button></div>
+  </div>
+  <div class="overlay" id="ov" hidden></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+
+/* ---------- state ---------- */
+const S0={name:'Rookie',lvl:0,stars:[0,0,0,0,0],bounty:0,intro:false,end:false,mute:false};
+let S={...S0,stars:[0,0,0,0,0]};
+const save=()=>{try{localStorage.setItem('ledgercity1',JSON.stringify(S))}catch(e){}};
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d=.12,type='square',v=.05,when=0){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={ok(){tone(660,.1);tone(990,.16,'square',.05,.08)},bad(){tone(190,.25,'sawtooth',.07);tone(120,.3,'sawtooth',.06,.12)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.2,'square',.05,i*.1))},blip(){tone(880,.04,'square',.025)},thud(){tone(90,.15,'triangle',.12)}};
+
+/* ---------- cast ---------- */
+const CAST={
+ KAVYA:{name:'Inspector Kavya Rao',bg:'#22a3b5',skin:'#b97850',hair:'#1b1220',st:'bun',x:'cap',cl:'#1d3557'},
+ YOU:{name:'',bg:'#ff4f8b',skin:'#d39a6a',hair:'#2a1a12',st:'short',x:'hood',cl:'#2b1a40'},
+ MUNNA:{name:'Munna, chaiwala',bg:'#ffb347',skin:'#a86a44',hair:'#111',st:'short',x:'towel',cl:'#f3e3c3'},
+ PINTO:{name:'Ms. Pinto, Coastal Bank',bg:'#9b7fd1',skin:'#e0b08a',hair:'#5a3322',st:'bob',x:'glasses',cl:'#3d2d5a'},
+ SETH:{name:'Seth Dhanraj',bg:'#e5383b',skin:'#c58a5e',hair:'#d8d8d8',st:'bald',x:'shades',cl:'#f4f0e6'}};
+function face(k){const c=CAST[k],o='stroke="#1d1426" stroke-width="2.5"';let s=`<svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><rect width="96" height="96" fill="${c.bg}"/>`;
+ if(c.x==='hood')s+=`<path d="M22 60c-2-30 12-44 26-44s28 14 26 44z" fill="#3d2a55" ${o}/>`;
+ if(c.st==='bun')s+=`<circle cx="48" cy="17" r="10" fill="${c.hair}" ${o}/>`;
+ if(c.st==='bob')s+=`<path d="M24 60c-4-30 8-40 24-40s28 10 24 40z" fill="${c.hair}" ${o}/>`;
+ s+=`<path d="M8 96c4-20 18-27 40-27s36 7 40 27z" fill="${c.cl}" ${o}/><rect x="41" y="60" width="14" height="14" fill="${c.skin}"/><ellipse cx="48" cy="45" rx="20" ry="23" fill="${c.skin}" ${o}/>`;
+ if(c.st==='short')s+=`<path d="M28 42c0-16 9-21 20-21s20 5 20 21c-6-6-14-9-22-8-7 1-12 4-18 8z" fill="${c.hair}" ${o}/>`;
+ if(c.st==='bun'||c.st==='bob')s+=`<path d="M28 44c0-16 9-22 20-22s20 6 20 22c-8-8-28-10-40 0z" fill="${c.hair}" ${o}/>`;
+ if(c.st==='bald')s+=`<path d="M28 44c-2-6 0-10 3-12M68 44c2-6 0-10-3-12" stroke="${c.hair}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+ if(c.x==='shades')s+=`<rect x="31" y="40" width="15" height="9" rx="3" fill="#1d1426"/><rect x="50" y="40" width="15" height="9" rx="3" fill="#1d1426"/><path d="M46 44h4" stroke="#1d1426" stroke-width="2"/><path d="M38 60c4-3 7-2 10 0 3-2 6-3 10 0" stroke="#e8e8e8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 84c10 6 26 6 36 0" stroke="#ffd23f" stroke-width="3" fill="none" stroke-dasharray="3 3"/>`;
+ else s+=`<ellipse cx="40" cy="46" rx="2.6" ry="3.2" fill="#1d1426"/><ellipse cx="56" cy="46" rx="2.6" ry="3.2" fill="#1d1426"/><path d="M35 39l9-1M52 38l9 1" stroke="#1d1426" stroke-width="2.4" stroke-linecap="round"/><path d="M41 58c4 3 10 3 14 0" stroke="#1d1426" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+ if(c.x==='glasses')s+=`<circle cx="40" cy="46" r="7" fill="none" ${o}/><circle cx="56" cy="46" r="7" fill="none" ${o}/>`;
+ if(c.x==='cap')s+=`<path d="M26 32c4-14 40-14 44 0z" fill="#1d3557" ${o}/><path d="M24 33h48" stroke="#1d1426" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="25" r="3.5" fill="#ffd23f"/>`;
+ if(c.x==='towel')s+=`<path d="M22 76c10-4 18-2 22 10l-6 10H18z" fill="#fff" ${o}/>`;
+ return s+'</svg>'}
+
+/* ---------- levels data ---------- */
+const BINS=['Cash memo','Invoice','Receipt','Debit note','Credit note','Pay-in-slip'];
+const DOCS=[
+ {t:'Seth sold 20 bags of rice for cash. The buyer got a paper listing the goods and the cash paid.',a:0,why:'Goods sold for cash on the spot are backed by a cash memo.'},
+ {t:'Goods sold on credit to Mehta & Sons. The paper lists quantity, rate, total and payment terms.',a:1,why:'A credit sale is backed by an invoice (bill). It tells the buyer how much they owe.'},
+ {t:'Mehta & Sons paid ₹15,000. Seth handed them a signed acknowledgement of the money.',a:2,why:'Whoever receives cash or a cheque issues a receipt.'},
+ {t:'Damaged goods were sent back to supplier Raju Traders, with a note reducing what Seth owes them.',a:3,why:'A purchase return is backed by a debit note: the supplier\'s account is debited.'},
+ {t:'Customer Gupta returned faulty goods. Seth sent Gupta a note reducing what Gupta owes.',a:4,why:'A sales return is backed by a credit note: the customer\'s account is credited.'},
+ {t:'A bank form, filled in to deposit cash and two cheques into the firm\'s account.',a:5,why:'Money is deposited into a bank account with a pay-in-slip.'},
+ {t:'Fresh Farms sold Seth vegetables for cash and handed over a printed bill marked "Paid".',a:0,why:'A cash purchase is backed by the seller\'s cash memo.'},
+ {t:'A note to Blue Lotus Shipping: ₹2,00,000 of "goods returned", debiting their account. The warehouse log shows nothing left.',a:3,why:'A note debiting a supplier is a debit note. But ₹2,00,000 of returns that never left the warehouse? Suspicious.'}];
+const TX=[
+ {t:'Day 1. Seth starts Dhanraj Traders with cash, ₹5,00,000.',d:[500000,0,500000],why:'Cash (an asset) comes in, and the owner\'s capital rises by the same amount.'},
+ {t:'Day 2. Buys machinery on credit from Iron Works, ₹1,00,000.',d:[100000,100000,0],why:'Machinery (an asset) goes up. Seth now owes Iron Works, so liabilities go up too.'},
+ {t:'Day 3. Buys goods for cash, ₹80,000.',d:[0,0,0],why:'Stock up ₹80,000, cash down ₹80,000. One asset swaps for another: total assets stay the same.'},
+ {t:'Day 4. Pays Iron Works ₹60,000 in cash.',d:[-60000,-60000,0],why:'Cash (an asset) goes down, and so does the amount owed (a liability).'},
+ {t:'Day 5. Seth withdraws ₹1,50,000 cash for personal use.',d:[-150000,0,-150000],why:'Drawings: cash leaves the business and the owner\'s capital falls.'},
+ {t:'Day 6. Pays salaries, ₹20,000 in cash.',d:[-20000,0,-20000],why:'An expense: cash goes down, and expenses reduce capital.'},
+ {t:'Day 7. Sells goods that cost ₹30,000 for ₹45,000 cash.',d:[15000,0,15000],why:'Cash +₹45,000, stock −₹30,000, so assets rise ₹15,000. That ₹15,000 profit adds to capital.'}];
+const JE=[
+ {t:'Bought furniture from Ravi Furnishers on credit, ₹25,000.',dr:'Furniture',cr:'Ravi Furnishers',amt:25000,pool:['Furniture','Ravi Furnishers','Cash','Purchases','Capital','Bank'],why:'Furniture is an asset coming in: debit it. Ravi Furnishers is now owed money (a liability): credit it.'},
+ {t:'Paid rent by cheque, ₹12,000.',dr:'Rent',cr:'Bank',amt:12000,pool:['Rent','Bank','Cash','Capital','Drawings','Sales'],why:'Rent is an expense: debit. It was paid by cheque, so the bank balance falls: credit Bank.'},
+ {t:'Sold goods to Mehta & Sons on credit, ₹40,000.',dr:'Mehta & Sons',cr:'Sales',amt:40000,pool:['Mehta & Sons','Sales','Cash','Purchases','Bank','Capital'],why:'Mehta & Sons now owes us (a debtor, an asset): debit. Sales is income: credit.'},
+ {t:'Paid wages in cash, ₹6,000.',dr:'Wages',cr:'Cash',amt:6000,pool:['Wages','Cash','Bank','Capital','Sales','Drawings'],why:'Wages are an expense: debit. Cash goes out: credit Cash.'},
+ {t:'Seth took goods worth ₹8,000 home for personal use.',dr:'Drawings',cr:'Purchases',amt:8000,pool:['Drawings','Purchases','Sales','Capital','Cash','Wages'],why:'Whatever the owner takes for personal use is drawings: debit. The goods leave the business, so credit Purchases (not Sales: nothing was sold).'},
+ {t:'Goods worth ₹2,00,000 "sold" on credit to Blue Lotus Shipping.',dr:'Blue Lotus Shipping',cr:'Sales',amt:200000,pool:['Blue Lotus Shipping','Sales','Cash','Purchases','Capital','Bank'],why:'Blue Lotus becomes a debtor: debit. Sales: credit. But no payment from Blue Lotus was ever recorded…'}];
+const BR=[
+ {t:'Cheques issued to suppliers but not yet presented for payment',amt:12000,s:1,why:'the cash book already took them off; the bank hasn\'t yet, so the passbook is higher.'},
+ {t:'Cheques deposited but not yet cleared by the bank',amt:20000,s:-1,why:'the cash book already added them; the bank hasn\'t credited them yet.'},
+ {t:'Bank charges, shown in the passbook only',amt:500,s:-1,why:'the bank took money out that the cash book doesn\'t know about.'},
+ {t:'Interest credited by the bank, not in the cash book',amt:1500,s:1,why:'the bank added money the cash book doesn\'t show yet.'},
+ {t:'Customer Gupta paid straight into the bank account',amt:9000,s:1,why:'money in the passbook only.'},
+ {t:'Standing instruction: bank paid Blue Lotus Shipping, not in the cash book',amt:50000,s:-1,why:'the bank paid out money the cash book doesn\'t show. And who signed that instruction?'}];
+const CB=68000,PB=20000;
+const TBR=[['Capital',500000,'Cr'],['Drawings',158000,'Dr'],['Machinery',100000,'Dr'],['Furniture',25000,'Dr'],['Purchases',472000,'Dr'],['Sales',495000,'Cr'],['Rent',12000,'Dr'],['Wages',6000,'Dr'],['Debtors (incl. Blue Lotus)',240000,'Dr'],['Creditors',65000,'Cr'],['Cash',17000,'Dr'],['Bank',20000,'Dr']];
+const QS=[
+ {q:'All sides are right, yet the credit side is ₹10,000 too high. Which error explains it?',o:['The sales book was overcast (added up ₹10,000 too much)','Furniture bought for ₹10,000 was debited to Purchases','A ₹10,000 credit sale to Gupta was never recorded','Rent of ₹10,000 was debited to Wages'],a:0,why:'Only an error on one side changes the totals. The other three hit a debit and a credit equally, so the trial balance would still tally.'},
+ {q:'How do you correct the overcast sales book?',o:['Debit Sales account ₹10,000','Credit Sales account ₹10,000','Debit Cash account ₹10,000','Credit Purchases account ₹10,000'],a:0,why:'Sales shows ₹10,000 too much on the credit side, so debit Sales to reduce it. With a suspense account: Sales A/c Dr ₹10,000, To Suspense A/c ₹10,000.'},
+ {q:'The fake ₹2,00,000 "sale" to Blue Lotus was posted to both Debtors and Sales. Does the trial balance catch it?',o:['No: it sits on both sides, so the totals still agree','Yes: the debit side becomes ₹2,00,000 higher','Yes: sales can never be more than purchases'],a:0,why:'A trial balance only proves the arithmetic. Errors of principle, omission, compensating errors and fraud like this can hide inside a trial balance that tallies.'}];
+
+const LV=[
+ {place:'Dhanraj Traders',x:2.5,y:10.5,title:'The Burnt Box',topic:'Source documents',tip:'Read each scrap, then file it. Ask: who made this paper, and why?',clue:'Debit note: ₹2,00,000 of "returns" charged to Blue Lotus Shipping. Nothing came back.',play:L1,
+  intro:[['KAVYA','Dhanraj Traders\' warehouse. The burnt box is on the table.'],['KAVYA','Every entry in the books starts with a source document: a cash memo, an invoice, a receipt, a debit or credit note, a pay-in-slip. No document, no entry.'],['YOU','And if I file one in the wrong place?'],['KAVYA','Three mistakes and the defence calls our evidence unreliable. Sort fast, the ink is fading.']],
+  outro:[['YOU','Boss, the last scrap. A debit note for ₹2,00,000 of "returns" to Blue Lotus Shipping. But the warehouse log shows nothing went back.'],['KAVYA','Blue Lotus Shipping. Never heard of them. Munna at the Ledger Café hears every rumour in this city. Go and buy a chai.']]},
+ {place:'Ledger Café',x:12.5,y:5.5,title:'Follow the Money',topic:'Accounting equation',tip:'For each day, decide which way Assets, Liabilities and Capital move. The scale must stay level.',clue:'Drawings of ₹1,50,000 in one day: capital down 30%.',play:L2,
+  intro:[['MUNNA','Arre, detective sahab! Cutting chai? Seth sat at that table every morning, writing in a little notebook.'],['MUNNA','He kept muttering "Assets equal Liabilities plus Capital", like a prayer. I copied his whole week, I swear.'],['KAVYA','(on the radio) That\'s the accounting equation, {name}. Every transaction moves both sides by the same amount. Tell me which way each part moves, and the scale stays level.']],
+  outro:[['YOU','Day 5. He pulled out ₹1,50,000 for "personal use". That\'s 30% of his capital, gone in one day.'],['MUNNA','Same day he bought a speedboat. Paid cash. Pink stripes, very ugly.'],['KAVYA','Drawings. He was quietly emptying his own business. His villa is up on the hill. Find his diary before someone burns it.']]},
+ {place:'Seth Villa',x:15.5,y:2.5,title:'The Burning Diary',topic:'Journal entries',tip:'Tap an account for the debit line, then one for the credit line. Tap a line to clear it.',clue:'₹2,00,000 "credit sale" to Blue Lotus. No payment, ever.',play:L3,
+  intro:[['YOU','The fireplace is still warm. Boss, his diary is burning!'],['KAVYA','Copy each deal into the journal before the page goes. Assets and expenses go up with a debit. Liabilities, capital and income go up with a credit.'],['KAVYA','Right accounts on the wrong sides still count as wrong. Go!']],
+  outro:[['YOU','The last page: goods worth ₹2,00,000 "sold" on credit to Blue Lotus Shipping. And not one rupee ever came back.'],['KAVYA','Goods out, money never in. The Coastal Bank will know who is behind Blue Lotus. Ask for Ms. Pinto.']]},
+ {place:'Coastal Bank',x:7.5,y:15.5,title:'The Vault',topic:'Bank reconciliation statement',tip:'Start from the cash book balance. For each item: does it make the passbook higher (add) or lower (less)?',clue:'Standing instruction: ₹50,000 a month to Blue Lotus, owned by Seth.',play:L4,
+  intro:[['PINTO','You must be the rookie. I\'m Ms. Pinto. Seth\'s cash book says he has ₹68,000 in the bank. Our passbook says ₹20,000.'],['PINTO','Bank rules: I can\'t open his records until the two are reconciled. Explain every difference, add it or take it away, and the vault is yours.'],['YOU','Start from the cash book, end at the passbook. Got it.']],
+  outro:[['PINTO','There. A standing instruction, signed by Seth himself: ₹50,000 to Blue Lotus Shipping, every month.'],['PINTO','And the owner of Blue Lotus Shipping, on our own account form… Seth Dhanraj.'],['YOU','He was "selling" to himself and paying himself. The ₹5 crore went out through his own fake company.'],['PINTO','His boat leaves from Pier 7 tonight. You\'d better hurry.']]},
+ {place:'Pier 7',x:23.5,y:10.5,title:'The Verdict',topic:'Trial balance and errors',tip:'Tap Dr or Cr on each row to place its balance, then total up.',clue:'Sales overcast by ₹10,000. The trial balance caught that, but not the fraud.',play:L5,
+  intro:[['SETH','Ah, the famous rookie. You\'re too late, {name}. My books are perfect. My lawyers checked every page.'],['YOU','Then you won\'t mind if I prepare your trial balance. Right here, on the pier.'],['KAVYA','Put every balance on its correct side. If the totals don\'t tally, find out why. The judge will want both.']],
+  outro:[['SETH','…Fine. The sales book. My accountant added an extra ₹10,000 so the year would look better.'],['YOU','That one the trial balance caught. The Blue Lotus "sale" it couldn\'t: you posted both sides, so the totals agreed. But no money ever came.'],['KAVYA','A trial balance proves the arithmetic, not the honesty. Seth Dhanraj, you\'re under arrest.'],['KAVYA','Good work, {name}. Welcome to the Financial Crimes Unit.']]}];
+const INTRO=[['KAVYA','Ledger City, 11 p.m. Seth Dhanraj, owner of Dhanraj Traders, vanished this morning. ₹5 crore of investors\' money went with him.'],['KAVYA','Before he ran, his accountant set the office on fire. All we have is a box of half-burnt papers.'],['YOU','So what am I, the fire brigade?'],['KAVYA','You\'re the only rookie on my team who passed Accountancy, {name}. Seth\'s lawyers swear his books are clean. Rebuild them and prove they\'re not.'],['KAVYA','Five places, five pieces of the puzzle. Your car is outside. Drive to the glowing marker: arrow keys or WASD, or the pedals on a phone.']];
+
+/* ---------- overlay, HUD ---------- */
+const app=$('#app'),ov=$('#ov');let mode='title';const keys={};
+function setMode(m){mode=m;app.dataset.mode=m;for(const k in keys)keys[k]=false;$$('.pad button').forEach(b=>b.classList.remove('on'))}
+function show(html,cls=''){ov.className='overlay '+cls;ov.hidden=false;ov.onclick=null;ov.innerHTML=html;ov.scrollTop=0}
+function hide(){ov.hidden=true;ov.innerHTML='';ov.onclick=null}
+const starRow=(n,of)=>Array.from({length:of},(_,i)=>`<span class="star${i<n?' on':''}"></span>`).join('');
+function hud(){$('#hst').innerHTML=S.stars.map(s=>`<span class="star${s?' on':''}"></span>`).join('');$('#hb').textContent='Bounty '+fmt(S.bounty);$('#mbtn').textContent=S.mute?'Sound off':'Sound on'}
+$('#mbtn').onclick=()=>{S.mute=!S.mute;save();hud();sfx.blip()};
+$('#bbtn').onclick=()=>{if(mode==='drive'||mode==='end')board()};
+
+/* ---------- dialogue ---------- */
+function talk(lines,done){setMode('dialog');let i=0,timer=null,full='';
+ const render=()=>{const[who,txt]=lines[i],P=CAST[who];full=txt.replace(/\{name\}/g,S.name);
+  show(`<div class="dlg" role="dialog" aria-label="Story"><div class="pt">${face(who)}</div><div><div class="who">${esc(who==='YOU'?S.name:P.name)}</div><p class="say" id="say" aria-live="polite"></p><div class="nextl"><span>${i+1} / ${lines.length} · tap or press Space</span><button class="hb dk" id="skip" type="button">Skip scene</button></div></div></div>`,'talk');
+  ov.onclick=e=>{if(e.target.closest('#skip'))end();else adv()};
+  let k=0;const el=$('#say');clearInterval(timer);timer=setInterval(()=>{k+=2;el.textContent=full.slice(0,k);if(k>=full.length){clearInterval(timer);timer=null}},16)};
+ const adv=()=>{if(timer){clearInterval(timer);timer=null;$('#say').textContent=full;return}i++;if(i>=lines.length)end();else render()};
+ const kh=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();adv()}else if(e.key==='Escape')end()};
+ const end=()=>{clearInterval(timer);removeEventListener('keydown',kh);hide();done&&done()};
+ addEventListener('keydown',kh);render()}
+
+/* ---------- mission framework ---------- */
+let M=null;
+const heart=on=>`<svg viewBox="0 0 24 22" width="22" height="20" aria-hidden="true"><path d="M12 21 2.5 11.5A5.5 5.5 0 0 1 12 4a5.5 5.5 0 0 1 9.5 7.5z" fill="${on?'#ff4f8b':'#ffffff30'}" stroke="#fff6e6" stroke-width="1.5"/></svg>`;
+function mission(n,replay){setMode('mission');M={n,lives:3,lost:0,t0:performance.now(),raf:0,onTick:null,replay};LV[n].play()}
+function frame(body){const L=LV[M.n];show(`<section class="card" id="card"><header><span class="lv">Level ${M.n+1} · ${L.topic}</span><h2 class="ttl">${L.title}</h2><span class="sp"></span><span class="hearts" id="hearts" aria-label="Lives"></span><span class="pill" id="prog"></span><button class="hb" id="quit" type="button">Leave</button><div class="tbar"><i id="tb"></i></div></header><div class="bd">${body}<p class="fb" id="fb" aria-live="polite">${L.tip}</p><div class="acts" id="nxt"></div></div></section>`,'mis');hearts();$('#quit').onclick=()=>{stopTimer();toDrive(true)}}
+function hearts(){$('#hearts').innerHTML=[0,1,2].map(i=>heart(i<M.lives)).join('')}
+function fb(msg,k=''){const e=$('#fb');e.className='fb '+k;e.innerHTML=msg}
+function good(msg){sfx.ok();fb(msg,'ok')}
+function hurt(msg){M.lives--;M.lost++;sfx.bad();hearts();fb(msg,'bad');const c=$('#card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');if(M.lives<=0){stopTimer();setTimeout(fail,1800);return true}return false}
+function timer(sec,onEnd){stopTimer();const t0=performance.now();const tick=()=>{const f=1-(performance.now()-t0)/(sec*1000),b=$('#tb');if(!b)return;b.style.width=Math.max(0,f*100)+'%';b.style.background=f<.3?'#ff4d4d':'#ffd23f';M.onTick&&M.onTick(f);if(f<=0){M.raf=0;onEnd()}else M.raf=requestAnimationFrame(tick)};M.raf=requestAnimationFrame(tick)}
+function stopTimer(){if(M&&M.raf)cancelAnimationFrame(M.raf);if(M)M.raf=0}
+function nextBtn(fn,label='Next ›'){const w=$('#nxt');w.innerHTML=`<button class="btn" id="go" type="button">${label}</button>`;const g=$('#go');g.focus({preventScroll:true});g.onclick=()=>{w.innerHTML='';fn()}}
+function fail(){setMode('mission');const n=M.n;show(`<section class="card" id="card"><header><span class="lv">Level ${n+1}</span><h2 class="ttl">The trail went cold</h2></header><div class="bd"><p>Seth's lawyers got the evidence thrown out. Every case has a second chance, detective.</p><div class="acts"><button class="btn" id="re" type="button">Try again</button><button class="btn alt" id="bk" type="button">Back to the streets</button></div></div></section>`,'mis');$('#re').onclick=()=>mission(n,M.replay);$('#bk').onclick=()=>toDrive(true)}
+function win(){stopTimer();sfx.win();const n=M.n,st=Math.max(1,3-M.lost),old=S.stars[n],secs=Math.round((performance.now()-M.t0)/1000);let gain=0;
+ if(st>old){gain=(st-old)*1000*(n+1);S.bounty+=gain;S.stars[n]=st}
+ const first=!M.replay&&S.lvl===n;if(first)S.lvl=n+1;save();hud();
+ show(`<section class="card res" id="card"><header><span class="lv">Level ${n+1} solved</span><h2 class="ttl">Case piece cracked</h2></header><div class="bd"><div class="two"><div><div class="big">${starRow(st,3)}</div><p>${['Shaky, but the evidence holds.','Solid work, detective.','Flawless. Not a single slip.'][st-1]}</p><p>Lives lost: <b>${M.lost}</b> · Time: <b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></p><p>${gain?`Bounty <b>+${fmt(gain)}</b>`:'Bounty unchanged: beat your best stars to earn more.'}</p></div><div class="polar"><div class="ph">Clue ${n+1}</div><p>${LV[n].clue}</p></div></div><div class="acts"><button class="btn" id="go" type="button">${first?'Continue the story':'Back to the streets'}</button>${st<3&&!first?'<button class="btn alt" id="re" type="button">Replay for 3 stars</button>':''}</div></div></section>`,'mis');
+ $('#go').onclick=()=>{if(first)talk(LV[n].outro,()=>{if(n===4){S.end=true;save();ending()}else toDrive(true)});else toDrive(true)};
+ if($('#re'))$('#re').onclick=()=>mission(n,true)}
+
+/* ---------- Level 1: source documents ---------- */
+function L1(){let k=0,locked=false,streak=0;
+ frame(`<div class="two"><div class="doc"><span class="ev">Evidence <span id="evn">1</span> of ${DOCS.length}</span><p id="dtx"></p></div><div class="bins" id="bins">${BINS.map((b,i)=>`<button class="bin" type="button" data-i="${i}">${b}</button>`).join('')}</div></div>`);
+ const ask=()=>{locked=false;$('#evn').textContent=k+1;$('#dtx').textContent=DOCS[k].t;$('#prog').textContent=streak>1?`Streak ×${streak}`:`${k+1}/${DOCS.length}`;$$('.bin').forEach(b=>b.classList.remove('right','wrong'));timer(20,()=>answer(-1))};
+ const answer=i=>{if(locked)return;locked=true;stopTimer();const d=DOCS[k];$$('.bin')[d.a].classList.add('right');if(i>=0&&i!==d.a)$$('.bin')[i].classList.add('wrong');
+  if(i===d.a){streak++;good('<b>Correct.</b> '+d.why);setTimeout(nx,1700)}else{streak=0;if(hurt((i<0?'<b>Too slow!</b> ':'<b>Not quite.</b> ')+`That's a <b>${BINS[d.a].toLowerCase()}</b>. `+d.why))return;nextBtn(nx)}};
+ const nx=()=>{k++;if(k>=DOCS.length)win();else ask()};
+ $('#bins').onclick=e=>{const b=e.target.closest('.bin');if(b)answer(+b.dataset.i)};ask()}
+
+/* ---------- Level 2: accounting equation ---------- */
+function scaleSVG(){const pan=(x,id,l1,l2)=>`<g id="${id}" style="transition:transform .6s cubic-bezier(.3,1.5,.5,1)"><path d="M${x} 66 ${x-34} 150M${x} 66 ${x+34} 150" stroke="#1d1426" stroke-width="2"/><path d="M${x-48} 150h96a48 20 0 0 1-96 0z" fill="url(#brass)" stroke="#1d1426" stroke-width="2.5"/><text x="${x}" y="${l2?186:192}" text-anchor="middle" class="sl">${l1}</text>${l2?`<text x="${x}" y="203" text-anchor="middle" class="sl">${l2}</text>`:''}<text x="${x}" y="226" text-anchor="middle" class="sv" id="${id}v">₹0</text></g>`;
+ return `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Balance scale: assets against liabilities plus capital"><defs><linearGradient id="brass" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c8902c"/></linearGradient></defs><ellipse cx="200" cy="242" rx="80" ry="7" fill="#1d142625"/><path d="M168 240h64l-14-22h-36z" fill="url(#brass)" stroke="#1d1426" stroke-width="2.5"/><rect x="195" y="64" width="10" height="156" fill="url(#brass)" stroke="#1d1426" stroke-width="2.5"/><g id="beam" style="transform-origin:200px 64px;transition:transform .6s cubic-bezier(.3,1.5,.5,1)"><rect x="56" y="59" width="288" height="10" rx="5" fill="url(#brass)" stroke="#1d1426" stroke-width="2.5"/></g>${pan(70,'pL','Assets')}${pan(330,'pR','Liabilities','+ Capital')}<circle cx="200" cy="64" r="10" fill="#ff4f8b" stroke="#1d1426" stroke-width="2.5"/></svg>`}
+function tilt(d){const b=$('#beam');if(!b)return;b.style.transform=`rotate(${d}deg)`;const dy=Math.sin(d*Math.PI/180)*130;$('#pL').style.transform=`translateY(${-dy}px)`;$('#pR').style.transform=`translateY(${dy}px)`}
+function L2(){let k=0,A=0,Lb=0,C=0,pick=[null,null,null],locked=false;
+ frame(`<div class="two"><div><div class="fig">${scaleSVG()}</div><p class="eqline" id="eql"></p></div><div><div class="tx"><span class="ev" id="day"></span><p id="ttx"></p></div><div id="rows">${['Assets','Liabilities','Capital'].map((l,i)=>`<div class="eqrow"><b>${l}</b><div class="seg" data-k="${i}">${[[-1,'Down'],[0,'Same'],[1,'Up']].map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('')}</div><div class="acts"><button class="btn" id="post" type="button" disabled>Post to the books</button></div></div></div>`);
+ const eq=()=>{$('#pLv').textContent=fmt(A);$('#pRv').textContent=fmt(Lb+C);$('#eql').innerHTML=`Assets <b>${fmt(A)}</b> = Liabilities <b>${fmt(Lb)}</b> + Capital <b>${fmt(C)}</b>`};
+ const ask=()=>{locked=false;pick=[null,null,null];$$('#rows button').forEach(b=>b.className='');$('#post').disabled=true;$('#day').textContent=`Seth's notebook · ${k+1} of ${TX.length}`;$('#ttx').textContent=TX[k].t;$('#prog').textContent=`${k+1}/${TX.length}`;tilt(0);timer(35,()=>check(true))};
+ $('#rows').onclick=e=>{const b=e.target.closest('button');if(!b||locked)return;const sg=b.parentElement;sg.querySelectorAll('button').forEach(x=>x.className='');b.className='on';pick[+sg.dataset.k]=+b.dataset.v;sfx.blip();$('#post').disabled=pick.includes(null)};
+ const check=to=>{if(locked)return;locked=true;stopTimer();const d=TX[k],sg=d.d.map(Math.sign);
+  $$('#rows .seg').forEach((s,i)=>s.querySelectorAll('button').forEach(b=>{if(+b.dataset.v===sg[i])b.classList.add('right');else if(b.classList.contains('on'))b.classList.add('wrong')}));
+  const ok=!to&&sg.every((s,i)=>s===pick[i]);A+=d.d[0];Lb+=d.d[1];C+=d.d[2];eq();
+  if(ok){tilt(-3);setTimeout(()=>tilt(0),220);good('<b>Balanced.</b> '+d.why);setTimeout(nx,1900)}
+  else{tilt(14);if(hurt((to?'<b>Time up.</b> ':'<b>The scale tipped.</b> ')+d.why))return;setTimeout(()=>tilt(0),900);nextBtn(nx)}};
+ const nx=()=>{k++;if(k>=TX.length)win();else ask()};
+ $('#post').onclick=()=>check(false);eq();ask()}
+
+/* ---------- Level 3: journal ---------- */
+function L3(){let k=0,dr=null,cr=null,locked=false;
+ frame(`<div class="two"><div class="page"><span class="ev" id="jd"></span><p class="hand" id="jt"></p><div class="fire" id="fire"></div></div><div><div class="jr"><div class="ln"><button class="slot" id="sdr" type="button"></button><span>A/c</span><span class="drc">Dr</span><span class="amt" id="am1"></span></div><div class="ln to"><span>To</span><button class="slot" id="scr" type="button"></button><span>A/c</span><span class="amt" id="am2"></span></div></div><div class="chips" id="chips"></div><div class="acts"><button class="btn" id="post" type="button" disabled>Write the entry</button></div></div></div>`);
+ M.onTick=f=>{const e=$('#fire');if(e)e.style.height=Math.round((1-f)*100)+'%'};
+ const paint=()=>{const a=$('#sdr'),b=$('#scr');a.textContent=dr||'Debit account';b.textContent=cr||'Credit account';a.classList.toggle('full',!!dr);b.classList.toggle('full',!!cr);$$('.chip').forEach(c=>c.disabled=locked||c.dataset.a===dr||c.dataset.a===cr);$('#post').disabled=locked||!dr||!cr};
+ const ask=()=>{locked=false;dr=cr=null;const q=JE[k];$('#jd').textContent=`Seth's diary · page ${k+1} of ${JE.length}`;$('#jt').textContent=q.t;$('#am1').textContent=$('#am2').textContent=fmt(q.amt);$('#prog').textContent=`${k+1}/${JE.length}`;$('#chips').innerHTML=shuffle(q.pool.slice()).map(p=>`<button class="chip" type="button" data-a="${esc(p)}">${esc(p)}</button>`).join('');$('#sdr').classList.remove('right','wrong');$('#scr').classList.remove('right','wrong');paint();timer(40,()=>check(true))};
+ $('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c||locked)return;sfx.blip();if(!dr)dr=c.dataset.a;else if(!cr)cr=c.dataset.a;paint()};
+ $('#sdr').onclick=()=>{if(!locked){dr=null;paint()}};$('#scr').onclick=()=>{if(!locked){cr=null;paint()}};
+ const check=to=>{if(locked)return;locked=true;stopTimer();const q=JE[k],ok=!to&&dr===q.dr&&cr===q.cr,swap=dr===q.cr&&cr===q.dr;
+  const pd=dr,pc=cr;dr=q.dr;cr=q.cr;paint();$('#sdr').classList.add(pd===q.dr?'right':'wrong');$('#scr').classList.add(pc===q.cr?'right':'wrong');
+  if(ok){good(`<b>Entry saved.</b> ${q.dr} A/c Dr ${fmt(q.amt)}, to ${q.cr} A/c. ${q.why}`);setTimeout(nx,2300)}
+  else{if(hurt((to?'<b>The page burnt!</b> ':swap?'<b>Right accounts, wrong sides!</b> ':'<b>Wrong entry.</b> ')+q.why))return;nextBtn(nx)}};
+ const nx=()=>{k++;if(k>=JE.length)win();else ask()};
+ $('#post').onclick=()=>check(false);ask()}
+
+/* ---------- Level 4: BRS ---------- */
+function vaultSVG(){let bolts='';for(let i=0;i<12;i++){const a=i*Math.PI/6;bolts+=`<circle cx="${150+86*Math.cos(a)}" cy="${125+86*Math.sin(a)}" r="6" fill="#8f97a6" stroke="#1d1426" stroke-width="2"/>`}
+ let ticks='';for(let i=0;i<24;i++){const a=i*Math.PI/12;ticks+=`<path d="M${150+30*Math.cos(a)} ${125+30*Math.sin(a)}L${150+38*Math.cos(a)} ${125+38*Math.sin(a)}" stroke="#1d1426" stroke-width="2"/>`}
+ return `<svg viewBox="0 0 300 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bank vault"><defs><radialGradient id="stl" cx=".35" cy=".3"><stop offset="0" stop-color="#e9edf3"/><stop offset="1" stop-color="#7c8596"/></radialGradient></defs><rect x="20" y="10" width="260" height="230" rx="16" fill="#3a3550" stroke="#1d1426" stroke-width="3"/><circle cx="150" cy="125" r="104" fill="#160f24"/><g><rect x="96" y="110" width="44" height="18" rx="3" fill="#ffd23f" stroke="#1d1426" stroke-width="2"/><rect x="146" y="110" width="44" height="18" rx="3" fill="#ffd23f" stroke="#1d1426" stroke-width="2"/><rect x="120" y="92" width="44" height="18" rx="3" fill="#ffd23f" stroke="#1d1426" stroke-width="2"/><rect x="112" y="140" width="70" height="44" rx="3" fill="#f3dfb5" stroke="#1d1426" stroke-width="2"/><text x="147" y="166" text-anchor="middle" class="sl">SETH</text></g><g id="door" style="transition:transform 1.2s cubic-bezier(.5,0,.3,1),opacity 1.2s"><circle cx="150" cy="125" r="100" fill="url(#stl)" stroke="#1d1426" stroke-width="3"/>${bolts}<circle cx="150" cy="125" r="44" fill="#d7dce5" stroke="#1d1426" stroke-width="3"/><g id="dial" style="transform-origin:150px 125px;transition:transform 1s">${ticks}<path d="M150 95v14" stroke="#ff4f8b" stroke-width="5" stroke-linecap="round"/></g><rect x="92" y="44" width="116" height="30" rx="6" fill="#160f24" stroke="#1d1426" stroke-width="2"/><text x="150" y="65" text-anchor="middle" id="vd" style="font:400 16px Bungee,sans-serif;fill:#ffd23f">₹ ? ? ? ? ?</text></g></svg>`}
+function L4(){const pick=BR.map(()=>0);let tries=0,locked=false;
+ frame(`<div class="two"><div><div class="fig">${vaultSVG()}</div><p class="eqline">Target: the passbook says <b>${fmt(PB)}</b></p></div><div class="bl" id="bl"><div class="bi hd"><span>Balance as per cash book</span><span class="num">${fmt(CB)}</span><span></span></div>${BR.map((b,i)=>`<div class="bi" id="b${i}"><span>${b.t}</span><span class="num">${fmt(b.amt)}</span><div class="seg sm" data-k="${i}"><button type="button" data-v="1">Add</button><button type="button" data-v="-1">Less</button></div></div>`).join('')}<div class="acts"><button class="btn" id="post" type="button" disabled>Crack the vault</button></div></div></div>`);
+ $('#prog').textContent='0/6 set';
+ $('#bl').onclick=e=>{const b=e.target.closest('.seg button');if(!b||locked)return;const sg=b.parentElement;sg.querySelectorAll('button').forEach(x=>x.className='');b.className='on';pick[+sg.dataset.k]=+b.dataset.v;sfx.blip();const n=pick.filter(Boolean).length;$('#prog').textContent=`${n}/6 set`;$('#post').disabled=n<6};
+ const go=()=>timer(150,()=>{if(hurt('<b>The bank is closing!</b> Work it through: start at the cash book and ask which way each item moves the bank\'s figure.'))return;go()});
+ $('#post').onclick=()=>{if(locked)return;tries++;const v=CB+BR.reduce((s,b,i)=>s+pick[i]*b.amt,0),w=BR.filter((b,i)=>pick[i]!==b.s).length;$('#vd').textContent=fmt(v);$('#dial').style.transform=`rotate(${tries*200+v/100}deg)`;
+  if(!w){locked=true;stopTimer();$('#door').style.transform='translateX(-260px) rotate(-60deg)';$('#door').style.opacity='0';good('<b>Click. The vault swings open.</b> Here\'s why each item moved the balance:<ul>'+BR.map(b=>`<li><b>${b.s>0?'Add':'Less'} ${fmt(b.amt)}</b>: ${b.why}</li>`).join('')+'</ul>');nextBtn(win,'Open Seth\'s records')}
+  else{if(hurt(`The dial stops at <b>${fmt(v)}</b>, not ${fmt(PB)}. <b>${w} of 6</b> items are on the wrong side.${tries>=2?' The pink rows need another look.':''} Ask: does this item make the bank's figure higher or lower than the cash book's?`))return;if(tries>=2)BR.forEach((b,i)=>$('#b'+i).classList.toggle('hint',pick[i]!==b.s))}};
+ go()}
+
+/* ---------- Level 5: trial balance ---------- */
+function L5(){const pick=TBR.map(()=>null);let locked=false,sales=TBR[5][1];
+ frame(`<div class="two"><div class="sheet"><h3>Dhanraj Traders · Trial balance as on 31 March</h3><div class="tr th"><span>Account</span><span>Dr ₹</span><span>Cr ₹</span></div><div id="tbr">${TBR.map((r,i)=>`<div class="tr"><span>${esc(r[0])}<small id="am${i}">${fmt(r[1])}</small></span><button class="cell" type="button" data-i="${i}" data-s="Dr" aria-label="${esc(r[0])} debit"></button><button class="cell" type="button" data-i="${i}" data-s="Cr" aria-label="${esc(r[0])} credit"></button></div>`).join('')}</div><div class="tr tot" id="tot"><span>Total</span><span id="tdr">?</span><span id="tcr">?</span></div></div><div id="side"><p class="q">Put each balance on its side. Remember: assets, expenses and drawings are debit balances; capital, liabilities and income are credit balances.</p><div class="acts"><button class="btn" id="post" type="button" disabled>Total up</button></div></div></div>`);
+ const amt=i=>i===5?sales:TBR[i][1];
+ const paint=()=>{$$('.cell').forEach(c=>{const i=+c.dataset.i,on=pick[i]===c.dataset.s;c.classList.toggle('on',on);c.textContent=on?amt(i).toLocaleString('en-IN'):''});const n=pick.filter(Boolean).length;$('#prog').textContent=`${n}/${TBR.length} placed`;const p=$('#post');if(p)p.disabled=n<TBR.length};
+ const totals=()=>{let d=0,c=0;TBR.forEach((r,i)=>r[2]==='Dr'?d+=amt(i):c+=amt(i));$('#tdr').textContent=d.toLocaleString('en-IN');$('#tcr').textContent=c.toLocaleString('en-IN');const t=$('#tot');t.classList.toggle('bad',d!==c);t.classList.toggle('good',d===c);return[d,c]};
+ $('#tbr').onclick=e=>{const c=e.target.closest('.cell');if(!c||locked)return;sfx.blip();pick[+c.dataset.i]=c.dataset.s;paint()};
+ const go=()=>timer(120,()=>{if(hurt('<b>Seth is untying the boat!</b> Keep going: every balance needs a side.'))return;go()});
+ $('#post').onclick=()=>{const w=TBR.filter((r,i)=>pick[i]!==r[2]).length;
+  if(w){if(hurt(`<b>${w}</b> balance${w>1?'s are':' is'} on the wrong side. Drawings and expenses are debits; Sales, Capital and Creditors are credits.`))return;return}
+  locked=true;stopTimer();const[d,c]=totals();fb(`<b>Every side is right, but it doesn't tally!</b> Debit ${fmt(d)} against credit ${fmt(c)}: a difference of ${fmt(c-d)}. Seth smirks. Find the error.`,'bad');sfx.bad();step(0)};
+ const step=qi=>{const q=QS[qi],side=$('#side');side.innerHTML=`<p class="ev">Question ${qi+1} of ${QS.length}</p><p class="q">${q.q}</p><div class="opts">${q.o.map((o,i)=>`<button class="opt" type="button" data-i="${i}">${o}</button>`).join('')}</div>`;$('#prog').textContent=`Q${qi+1}/${QS.length}`;let done=false;
+  const ans=i=>{if(done)return;done=true;stopTimer();const bs=side.querySelectorAll('.opt');bs[q.a].classList.add('right');if(i>=0&&i!==q.a)bs[i].classList.add('wrong');
+   if(qi===1){sales=485000;$('#am5').textContent=fmt(sales);paint();totals()}
+   const after=()=>qi+1<QS.length?step(qi+1):win();
+   if(i===q.a){good('<b>Exactly.</b> '+q.why+(qi===1?' The totals now tally at '+fmt(1050000)+'.':''));nextBtn(after)}
+   else{if(hurt((i<0?'<b>Time up.</b> ':'<b>No.</b> ')+q.why))return;nextBtn(after)}};
+  side.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(b)ans(+b.dataset.i)};timer(35,()=>ans(-1))};
+ paint();go()}
+
+/* ---------- title, board, ending ---------- */
+function skyline(){sd=5;let s=`<svg viewBox="0 0 900 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1240"/><stop offset=".6" stop-color="#d9476e"/><stop offset="1" stop-color="#ffb347"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22607a"/><stop offset="1" stop-color="#0e2b3d"/></linearGradient><clipPath id="sc"><rect width="900" height="205"/></clipPath></defs><rect width="900" height="205" fill="url(#sky)"/><g clip-path="url(#sc)"><circle cx="660" cy="180" r="96" fill="#ffd23f"/>${[150,166,180,192].map((y,i)=>`<rect x="560" y="${y}" width="200" height="${3+i*1.6}" fill="#f78f5a"/>`).join('')}</g>`;
+ let x=-10;while(x<900){const w=30+rnd()*50,h=50+rnd()*90;s+=`<rect x="${x}" y="${205-h}" width="${w}" height="${h}" fill="#5a2a66"/>`;x+=w+2}
+ x=-20;while(x<900){const w=34+rnd()*60,h=30+rnd()*110;s+=`<rect x="${x}" y="${205-h}" width="${w}" height="${h}" fill="#1d1030"/>`;for(let wy=205-h+10;wy<200;wy+=14)for(let wx=x+6;wx<x+w-8;wx+=12)if(rnd()<.35)s+=`<rect x="${wx}" y="${wy}" width="5" height="7" fill="#ffd23f" opacity=".8"/>`;x+=w+4}
+ s+=`<rect y="205" width="900" height="65" fill="url(#sea)"/>`+[0,1,2,3,4].map(i=>`<rect x="${660-80+i*12}" y="${212+i*11}" width="${160-i*24}" height="3" fill="#ffd23f" opacity=".55"/>`).join('');
+ const palm=(px,f)=>`<g transform="translate(${px} 0) scale(${f} 1)"><path d="M0 205C4 160 12 120 30 92" stroke="#12081c" stroke-width="9" fill="none" stroke-linecap="round"/>${[[-70,30],[-40,-8],[20,-20],[60,10],[80,48]].map(([dx,dy])=>`<path d="M30 92q${dx/2} ${dy-20} ${dx} ${dy+20}" stroke="#12081c" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+ return s+palm(60,1)+palm(860,-1)+'</svg>'}
+function title(){setMode('title');const cont=S.intro;show(`<section class="ti"><div class="tiart">${skyline()}<h1 class="logo">Ledger City</h1></div><div class="tib"><div><p class="sub">Case file 11-A: <b>The Vanishing Seth</b></p><p>Seth Dhanraj has vanished with ₹5 crore of investors' money, and his accountant burnt the books. Drive the city, rebuild the accounts and prove the fraud, one chapter at a time.</p><label for="nm">Your detective name</label><div class="nmrow"><input id="nm" maxlength="16" autocomplete="off" value="${esc(S.name)}"><button class="btn" id="st" type="button">${cont?'Continue the case':'Start the case'}</button></div>${cont?'<button class="lnk" id="rs" type="button">Start a new case file</button>':''}<p class="small">Drive with the arrow keys or WASD; on a phone, use the on-screen pedals. Three lives per mission; fewer slips earn more stars.</p></div><ol class="lvls">${LV.map((l,i)=>`<li><b>${i+1}</b>${l.title}<span>${l.topic} · ${l.place}</span></li>`).join('')}</ol></div></section>`);
+ const go=()=>{S.name=($('#nm').value.trim()||'Rookie').slice(0,16);save();tone(440,.05);if(!S.intro)talk(INTRO,()=>{S.intro=true;save();toDrive(false)});else if(S.end)ending();else toDrive(false)};
+ $('#st').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};if($('#rs'))$('#rs').onclick=()=>{S={...S0,stars:[0,0,0,0,0],name:S.name,mute:S.mute};save();hud();resetCar();title()}}
+function board(){setMode('board');show(`<section class="board"><h2>Case board</h2><div class="bgrid" id="bg">${LV.map((l,i)=>{const open=i<S.lvl,cur=i===S.lvl;return `<div class="polar${open||cur?'':' lock'}"><span class="pin"></span><div class="ph">${open?starRow(S.stars[i],3):i+1}</div><h3>${l.title}</h3><p>${open?l.clue:cur?'Next stop: '+l.place:'Locked'}</p>${open?`<button class="btn alt" type="button" data-r="${i}">Replay</button>`:cur?`<button class="btn" type="button" data-r="${i}">Play now</button>`:''}</div>`}).join('')}</div><div class="acts" style="margin-top:18px"><button class="btn" id="cl" type="button">Back to the streets</button></div></section>`);
+ const bg=$('#bg');requestAnimationFrame(()=>{const r=bg.getBoundingClientRect(),pts=[...bg.querySelectorAll('.pin')].map(p=>{const q=p.getBoundingClientRect();return`${q.left-r.left+8},${q.top-r.top+8}`});bg.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="#d93035" stroke-width="3"/></svg>`)});
+ bg.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const i=+b.dataset.r;if(i===S.lvl)talk(LV[i].intro,()=>mission(i,false));else mission(i,true)};$('#cl').onclick=()=>toDrive(true)}
+function ending(){setMode('end');const tot=S.stars.reduce((a,b)=>a+b,0),rank=tot>=13?'Chief Investigator':tot>=9?'Detective Inspector':'Detective';
+ show(`<section class="card end"><div class="tiart">${skyline()}<h2 class="logo">Case closed</h2></div><div class="bd"><p class="q">Seth Dhanraj is in custody, and the ₹5 crore has been traced through Blue Lotus Shipping. ${esc(S.name)}, the city owes you one.</p><div class="stats"><div>Stars<b>${tot} / 15</b></div><div>Bounty<b>${fmt(S.bounty)}</b></div><div>Rank<b>${rank}</b></div></div><p class="small">Replay any mission from the case board to earn 3 stars everywhere.</p><div class="acts"><button class="btn" id="b1" type="button">Case board</button><button class="btn alt" id="b2" type="button">Keep driving</button><button class="btn alt" id="b3" type="button">New case file</button></div></div></section>`);
+ $('#b1').onclick=board;$('#b2').onclick=()=>toDrive(true);$('#b3').onclick=()=>{S={...S0,stars:[0,0,0,0,0],name:S.name,mute:S.mute};save();hud();resetCar();title()}}
+
+/* ---------- the city ---------- */
+const T=64,COLS=26,ROWS=16,grid=[];
+const NAMED=[{b:[0,0],n:'FCU HQ',c:'#34467a',g:'#22d3ee'},{b:[0,1],n:'DHANRAJ TRADERS',c:'#7a4d33',g:'#ffb347'},{b:[2,0],n:'LEDGER CAFÉ',c:'#9a2f4c',g:'#ffd23f'},{b:[3,0],n:'SETH VILLA',c:'#d8c3a0',g:'#ff4f8b',pool:1},{b:[1,2],n:'COASTAL BANK',c:'#2d6e7e',g:'#ffffff'}];
+const PARKS=[[1,1],[3,2]];
+for(let r=0;r<ROWS;r++){grid[r]=[];for(let c=0;c<COLS;c++)grid[r][c]=c>=21?((r===10&&c<=24)?0:3):(c%5===0||r%5===0)?0:1}
+const city=document.createElement('canvas');city.width=COLS*T;city.height=ROWS*T;
+function bld(g,x,y,w,h,col,hh,nm){g.fillStyle='rgba(8,3,16,.55)';g.beginPath();g.moveTo(x+w,y);g.lineTo(x+w+hh,y+hh);g.lineTo(x+w+hh,y+h+hh);g.lineTo(x+hh,y+h+hh);g.lineTo(x,y+h);g.lineTo(x+w,y+h);g.closePath();g.fill();
+ g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=5;g.strokeRect(x+3,y+3,w-6,h-6);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x,y,w,3);g.fillRect(x,y,3,h);
+ if(!nm){const n=1+Math.floor(rnd()*3);for(let i=0;i<n;i++){const ax=x+10+rnd()*(w-34),ay=y+10+rnd()*(h-30);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(ax,ay,16,12);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(ax+16,ay+4,4,10)}if(rnd()<.4){g.fillStyle='#8a6a5a';g.beginPath();g.arc(x+w-18,y+18,9,0,7);g.fill()}return}
+ if(nm.pool){g.fillStyle='#3fc1d6';g.fillRect(x+20,y+h-80,w-40,52);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(x+20,y+h-80,w-40,52)}
+ g.font='17px Bungee, sans-serif';const tw=g.measureText(nm.n).width+24,sx=x+w/2-tw/2,sy=y+28;g.fillStyle='#160f24';g.fillRect(sx,sy,tw,34);g.strokeStyle=nm.g;g.lineWidth=2.5;g.strokeRect(sx+3,sy+3,tw-6,28);g.fillStyle=nm.g;g.shadowColor=nm.g;g.shadowBlur=10;g.textAlign='center';g.textBaseline='middle';g.fillText(nm.n,x+w/2,sy+18);g.shadowBlur=0}
+function park(g,x,y,w,h){g.fillStyle='#24553f';g.fillRect(x,y,w,h);g.fillStyle='#c9a77a';g.fillRect(x+w/2-6,y,12,h);g.fillRect(x,y+h/2-6,w,12);g.fillStyle='#3fc1d6';g.beginPath();g.arc(x+w/2,y+h/2,20,0,7);g.fill();
+ for(let i=0;i<9;i++){const px=x+16+rnd()*(w-32),py=y+16+rnd()*(h-32);if(Math.abs(px-x-w/2)<26||Math.abs(py-y-h/2)<26)continue;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(px+8,py+8,18,12,0,0,7);g.fill();g.strokeStyle='#4fbf7d';g.lineWidth=6;g.lineCap='round';for(let k=0;k<6;k++){const a=k*Math.PI/3+rnd();g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*18,py+Math.sin(a)*18);g.stroke()}g.fillStyle='#2c7a4f';g.beginPath();g.arc(px,py,5,0,7);g.fill()}}
+function buildCity(){const g=city.getContext('2d');sd=11;g.fillStyle='#0e3c52';g.fillRect(0,0,city.width,city.height);g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=2;
+ for(let i=0;i<70;i++){const x=21*T+rnd()*5*T,y=rnd()*ROWS*T;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+10,y-5,x+20,y);g.stroke()}
+ g.fillStyle='#d9b38a';g.fillRect(21*T,0,14,ROWS*T);g.fillStyle='#3a2d4a';g.fillRect(0,0,21*T,ROWS*T);
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]===0){if(c<21){g.fillStyle='#221a2e';g.fillRect(c*T,r*T,T,T)}else{g.fillStyle='#6b4a3a';g.fillRect(c*T,r*T+4,T,T-8);g.strokeStyle='#4a3026';g.lineWidth=2;for(let k=8;k<T;k+=12){g.beginPath();g.moveTo(c*T+k,r*T+4);g.lineTo(c*T+k,r*T+T-4);g.stroke()}}}
+ g.strokeStyle='rgba(255,210,63,.45)';g.lineWidth=2;g.setLineDash([14,14]);for(const r of[0,5,10,15]){g.beginPath();g.moveTo(0,r*T+T/2);g.lineTo(21*T,r*T+T/2);g.stroke()}for(const c of[0,5,10,15,20]){g.beginPath();g.moveTo(c*T+T/2,0);g.lineTo(c*T+T/2,ROWS*T);g.stroke()}g.setLineDash([]);
+ for(const r of[0,5,10,15])for(const c of[0,5,10,15,20]){g.fillStyle='#2a2038';g.fillRect(c*T,r*T,T,T);g.fillStyle='rgba(255,246,230,.5)';for(let k=6;k<T-6;k+=10){g.fillRect(c*T+k,r*T-8,5,6);g.fillRect(c*T+k,r*T+T+2,5,6)}}
+ for(let by=0;by<3;by++)for(let bx=0;bx<4;bx++){const x=(bx*5+1)*T,y=(by*5+1)*T,w=4*T,h=4*T,nm=NAMED.find(n=>n.b[0]===bx&&n.b[1]===by);
+  if(PARKS.some(p=>p[0]===bx&&p[1]===by)){park(g,x+6,y+6,w-12,h-12);continue}
+  if(nm){bld(g,x+10,y+10,w-40,h-40,nm.c,24,nm);continue}
+  const lay=Math.floor(rnd()*4),pal=['#6d3f7a','#8a4a6b','#3f5d7a','#a35b4f','#4b6b6a','#7a5a8a','#b86a4a','#5b4a8a'],P=[];
+  if(lay===0)P.push([0,0,1,1]);else if(lay===1)P.push([0,0,.5,1],[.5,0,.5,1]);else if(lay===2)P.push([0,0,1,.5],[0,.5,1,.5]);else P.push([0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]);
+  for(const[a,b,c,d]of P)bld(g,x+8+a*(w-16)+4,y+8+b*(h-16)+4,c*(w-16)-22,d*(h-16)-22,pal[Math.floor(rnd()*pal.length)],10+rnd()*14)}
+ for(const r of[0,5,10,15])for(const c of[0,5,10,15,20]){const cx=c*T+T/2,cy=r*T+T/2,gr=g.createRadialGradient(cx,cy,0,cx,cy,80);gr.addColorStop(0,'rgba(255,200,90,.22)');gr.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=gr;g.fillRect(cx-80,cy-80,160,160)}
+ const bx=25*T+8,byy=10*T-14;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(bx+30,byy+50,34,60,0,0,7);g.fill();g.fillStyle='#fff6e6';g.beginPath();g.moveTo(bx+24,byy-20);g.quadraticCurveTo(bx+50,byy+10,bx+46,byy+90);g.lineTo(bx+2,byy+90);g.quadraticCurveTo(bx-2,byy+10,bx+24,byy-20);g.fill();g.fillStyle='#ff4f8b';g.fillRect(bx+4,byy+40,40,7);g.fillStyle='#22a3b5';g.fillRect(bx+12,byy+56,24,18)}
+const npc=[];{sd=3;const cols=['#ffd23f','#22a3b5','#fff6e6','#9b7fd1','#ff8a5c','#7bd389','#ffd23f'];for(let i=0;i<8;i++){const h=i%2===0,dir=rnd()<.5?1:-1,sp=(60+rnd()*60)*dir;if(h){const r=[0,5,10,15][i%4];npc.push({h,x:rnd()*21*T,y:r*T+T/2+(dir>0?14:-14),v:sp,c:cols[i%7]})}else{const c=[0,5,10,15,20][i%5];npc.push({h,x:c*T+T/2+(dir>0?-14:14),y:rnd()*ROWS*T,v:sp,c:cols[i%7]})}}}
+const car={x:5.5*T,y:5.5*T,a:0,v:0};let cool=false,shake=0;
+const resetCar=()=>{car.x=5.5*T;car.y=5.5*T;car.a=0;car.v=0};
+const solid=(x,y)=>{const c=Math.floor(x/T),r=Math.floor(y/T);return c<0||r<0||c>=COLS||r>=ROWS||grid[r][c]!==0};
+const target=()=>S.lvl<5?{x:LV[S.lvl].x*T,y:LV[S.lvl].y*T,i:S.lvl}:null;
+function step(dt){for(const n of npc){if(n.h){n.x+=n.v*dt;if(n.x<-20)n.x=21*T;if(n.x>21*T)n.x=-20}else{n.y+=n.v*dt;if(n.y<-20)n.y=ROWS*T;if(n.y>ROWS*T)n.y=-20}}
+ if(mode!=='drive'){car.v*=.85;return}
+ const MAX=290,ACC=430;if(keys.u)car.v=Math.min(MAX,car.v+ACC*dt);else if(keys.d)car.v=Math.max(-130,car.v-ACC*1.5*dt);else car.v*=Math.pow(.25,dt);
+ const tn=2.9*dt*Math.max(-1,Math.min(1,car.v/110));if(keys.l)car.a-=tn;if(keys.r)car.a+=tn;
+ const R=11,hit=(x,y)=>solid(x-R,y-R)||solid(x+R,y-R)||solid(x-R,y+R)||solid(x+R,y+R);const nx=car.x+Math.cos(car.a)*car.v*dt,ny=car.y+Math.sin(car.a)*car.v*dt;let b=false;
+ if(!hit(nx,car.y))car.x=nx;else b=true;if(!hit(car.x,ny))car.y=ny;else b=true;if(b){if(Math.abs(car.v)>150){sfx.thud();shake=.2}car.v*=.55}
+ for(const n of npc){const dx=car.x-n.x,dy=car.y-n.y,d=Math.hypot(dx,dy);if(d<24){if(Math.abs(car.v)>60){sfx.thud();shake=.25}car.v*=-.3;const px=car.x+dx/d*4,py=car.y+dy/d*4;if(!hit(px,py)){car.x=px;car.y=py}}}
+ const m=target();if(m){const d=Math.hypot(car.x-m.x,car.y-m.y);if(cool&&d>70)cool=false;if(!cool&&d<30)arrive(m.i);const t=`Drive to <b>${LV[m.i].place}</b> · ${Math.round(d/6/10)*10} m`;if(gt.innerHTML!==t)gt.innerHTML=t}
+ else if(gt.textContent[0]!=='C')gt.innerHTML='Case closed. Replay any mission from the <b>case board</b>.'}
+const gt=$('#gt');
+function arrive(i){car.v=0;tone(520,.1);tone(780,.14,'square',.05,.1);talk(LV[i].intro,()=>mission(i,false))}
+function toDrive(c){stopTimer();hide();cool=!!c;setMode('drive');hud();$('#taxi').hidden=S.lvl>=5}
+$('#taxi').onclick=()=>{const m=target();if(!m||mode!=='drive')return;car.x=m.x;car.y=m.y;car.v=0;cool=false};
+
+const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1;
+new ResizeObserver(()=>app.style.setProperty('--hh',$('.hud').offsetHeight-14+'px')).observe($('.hud'));
+const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr)};new ResizeObserver(fit).observe(cv);
+function drawCar(g,x,y,a,col,me,t){g.save();g.translate(x,y);g.rotate(a);
+ if(me&&Math.abs(car.v)>5){const gr=g.createLinearGradient(16,0,110,0);gr.addColorStop(0,'rgba(255,240,180,.45)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.beginPath();g.moveTo(16,-8);g.lineTo(110,-38);g.lineTo(110,38);g.lineTo(16,8);g.fill()}
+ g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-16,-8,36,22);g.fillStyle=col;g.beginPath();g.roundRect(-18,-10,36,20,6);g.fill();g.fillStyle='#2a1a36';g.fillRect(-4,-8,12,16);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(-16,-9,30,2);
+ if(me){g.fillStyle='#fff6e6';g.fillRect(-14,-2,10,4);g.fillStyle=(t%600<300)?'#ff3b3b':'#3b8bff';g.fillRect(-2,-3,5,6)}
+ g.fillStyle='#ffe9a8';g.fillRect(15,-8,3,4);g.fillRect(15,4,3,4);g.fillStyle='#ff3355';g.fillRect(-18,-8,2,4);g.fillRect(-18,4,2,4);g.restore()}
+function draw(t){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;ctx.setTransform(dpr,0,0,dpr,0,0);const z=w<600?.78:1,vw=w/z,vh=h/z,WW=COLS*T,HH=ROWS*T;
+ let cx=WW>vw?Math.max(0,Math.min(WW-vw,car.x-vw/2)):(WW-vw)/2,cy=HH>vh?Math.max(0,Math.min(HH-vh,car.y-vh/2)):(HH-vh)/2;if(shake>0){cx+=(Math.random()-.5)*10;cy+=(Math.random()-.5)*10;shake-=1/60}
+ ctx.fillStyle='#0e3c52';ctx.fillRect(0,0,w,h);ctx.save();ctx.scale(z,z);ctx.translate(-cx,-cy);ctx.drawImage(city,0,0);
+ LV.forEach((l,i)=>{const x=l.x*T,y=l.y*T;if(i<S.lvl){ctx.fillStyle='#17a35a';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x-1,y+3);ctx.lineTo(x+4,y-3);ctx.stroke()}});
+ const m=target();if(m){const p=(t%1200)/1200;ctx.strokeStyle=`rgba(255,210,63,${1-p})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(m.x,m.y,14+p*30,0,7);ctx.stroke();ctx.fillStyle='rgba(255,210,63,.35)';ctx.beginPath();ctx.arc(m.x,m.y,22,0,7);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(m.x,m.y,10,0,7);ctx.fill();
+  const by=m.y-46-Math.sin(t/200)*5;ctx.beginPath();ctx.moveTo(m.x-10,by);ctx.lineTo(m.x+10,by);ctx.lineTo(m.x,by+14);ctx.fill();ctx.font='14px Bungee, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(LV[m.i].place).width+16;ctx.fillStyle='#160f24';ctx.fillRect(m.x-tw/2,by-30,tw,24);ctx.fillStyle='#ffd23f';ctx.fillText(LV[m.i].place,m.x,by-17)}
+ for(const n of npc)drawCar(ctx,n.x,n.y,n.h?(n.v>0?0:Math.PI):(n.v>0?Math.PI/2:-Math.PI/2),n.c,false,t);
+ drawCar(ctx,car.x,car.y,car.a,'#ff4f8b',true,t);ctx.restore();
+ const vg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);vg.addColorStop(0,'rgba(22,15,36,0)');vg.addColorStop(1,'rgba(22,15,36,.7)');ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+ if(m&&mode==='drive'){const sx=(m.x-cx)*z,sy=(m.y-cy)*z;if(sx<0||sy<0||sx>w||sy>h){const px=(car.x-cx)*z,py=(car.y-cy)*z,a=Math.atan2(sy-py,sx-px),ex=Math.max(30,Math.min(w-30,px+Math.cos(a)*Math.min(w,h)*.38)),ey=Math.max(90,Math.min(h-30,py+Math.sin(a)*Math.min(w,h)*.38));ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='#ffd23f';ctx.strokeStyle='#160f24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-13);ctx.lineTo(-4,0);ctx.lineTo(-10,13);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw(t);requestAnimationFrame(loop)}
+
+/* ---------- input ---------- */
+const KM={ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r'};
+addEventListener('keydown',e=>{const k=KM[e.key];if(k&&mode==='drive'){keys[k]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+$$('.pad button').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on')},off=()=>{keys[k]=false;b.classList.remove('on')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault())});
+if(matchMedia('(pointer:coarse)').matches)app.classList.add('touch');addEventListener('touchstart',()=>app.classList.add('touch'),{once:true,passive:true});
+
+/* ---------- boot ---------- */
+function start(data){if(data&&data.S)S={...S0,...data.S};else{try{const j=localStorage.getItem('ledgercity1');if(j)S={...S0,...JSON.parse(j)}}catch(e){}}
+ if(!Array.isArray(S.stars)||S.stars.length!==5)S.stars=[0,0,0,0,0];window.claude?.hot?.snapshot?.(()=>({S}));
+ buildCity();if(document.fonts)document.fonts.ready.then(buildCity);hud();title();requestAnimationFrame(loop)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
