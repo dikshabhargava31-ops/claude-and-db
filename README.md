@@ -62,4 +62,4 @@ The Creator Research Studio app (research, topics, scripts and content planning)
 
 ## Study games
 
-`games/ledger-city/index.html` is **Ledger City**, a story-driven driving game for Class 11 Accountancy (no build step). You drive around a city to five places, and each place is a mission: source documents, the accounting equation, journal entries, the bank reconciliation statement, and the trial balance with errors. Progress is saved in the browser.
+`games/ledger-city/index.html` is **Ledger City**, a story-driven side-scrolling platformer for Class 11 Accountancy (no build step). You run and jump through the city streets to five places, meeting the characters on the way, and each place is a mission: source documents, the accounting equation, journal entries, the bank reconciliation statement, and the trial balance with errors. Progress is saved in the browser.
