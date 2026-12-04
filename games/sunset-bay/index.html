@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunset Bay Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a breezy 1980s seaside crime story for Class 11 Accountancy; simple words, quick missions
+   IDEA a newcomer drives around a sunset bay town, doing jobs for his uncle's shop and catching a crook with fake books
+   PICTURE a top-down drivable town at sunset; story scenes with full-body characters; radio calls pop up mid-drive with questions
+   COLOUR sunset orange, flamingo pink and sea teal over dusky plum roads; questions on warm paper
+   TYPE Bungee for signs and titles, Rubik for text, Press Start 2P for the HUD numbers
+   LAYOUT full-screen map, HUD strip on top, objective bar under it, touch pad on phones */
+:root{color-scheme:dark;--ink:#1d1426;--paper:#fff6e6;--sun:#ff8a3d;--pink:#ff4f8b;--teal:#2ec4b6;--gold:#ffd23f;--ok:#17a35a;--bad:#d93035;--mut:#6b5a78}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#1a1030;color:var(--paper);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(14px,env(safe-area-inset-left))}
+.brand{font-family:Bungee,sans-serif;font-size:21px;color:var(--gold);text-shadow:0 3px 0 #c2355f,0 5px 0 var(--ink);white-space:nowrap}
+.pill{background:#1d1426e0;border:3px solid var(--ink);border-radius:10px;padding:7px 10px;font:11px 'Press Start 2P',monospace;white-space:nowrap}
+.pill.money{color:#7dffb0}
+.pill.tm.low{color:#ff6b6b}
+.hp{display:flex;align-items:center;gap:6px}
+.hp i{display:block;width:90px;height:10px;border-radius:5px;background:#ffffff25;overflow:hidden}
+.hp i b{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold))}
+.sp{flex:1}
+.hb{min-height:40px;padding:0 14px;border-radius:10px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:700;white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
+.hb.go{background:var(--gold)}
+.hb.alt{background:transparent;color:var(--ink);border-color:#1d142650;box-shadow:none}
+.gps{position:absolute;top:calc(var(--hh,58px) + 4px);left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:10px;align-items:center;background:#1d1426ee;border:3px solid var(--gold);border-radius:12px;padding:6px 14px;max-width:calc(100% - 28px);box-shadow:0 6px 0 #0006}
+.gps span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gps .hb{min-height:34px;margin-right:-8px}
+.gps b{color:var(--gold)}
+.toast{position:absolute;left:50%;top:calc(var(--hh,58px) + 64px);transform:translateX(-50%);z-index:3;background:var(--teal);color:var(--ink);font-weight:700;border:3px solid var(--ink);border-radius:12px;padding:8px 16px;box-shadow:0 5px 0 #0006;white-space:nowrap;animation:pop .25s ease-out;pointer-events:none}
+.toast[hidden]{display:none}
+@keyframes pop{from{transform:translate(-50%,-10px);opacity:0}}
+.pad{position:absolute;inset:auto 0 0 0;z-index:2;display:none;justify-content:space-between;padding:0 16px max(16px,env(safe-area-inset-bottom));pointer-events:none}
+.pad div{display:flex;gap:12px;pointer-events:auto}
+.pad button{width:72px;height:72px;border-radius:50%;border:3px solid var(--ink);background:#1d1426c0;box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.on{background:var(--pink)}
+.touch .pad{display:flex}
+#app:not([data-mode=drive]) .pad,#app:not([data-mode=drive]) .gps,#app[data-mode=title] .hud{display:none}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#0b0714c8;overflow:auto}
+.overlay[hidden]{display:none}
+.overlay.call{background:linear-gradient(#0b071400 20%,#0b0714d0);place-items:end center}
+.card{width:min(660px,100%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:0 10px 0 #0009;overflow:hidden;animation:up .25s ease-out;margin:auto 0}
+.call .card{margin:0 0 max(8px,env(safe-area-inset-bottom))}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.card>header{display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--paper);padding:10px 14px}
+.card>header .pt{width:56px;height:56px;border-width:2px}
+.card>header small{display:block;color:var(--gold);font:10px 'Press Start 2P',monospace;letter-spacing:.5px}
+.card>header strong{font:400 18px Bungee,sans-serif;line-height:1.2}
+.card .bd{padding:14px 16px 16px}
+.qq{font-size:18px;font-weight:500;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:16px;box-shadow:0 3px 0 var(--ink)}
+.opt:hover:not(:disabled){background:#fff0c8}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.ok{background:#c9f2d6;border-color:var(--ok);opacity:1}
+.opt.no{background:#ffd5d5;border-color:var(--bad);opacity:1}
+.exp{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f1e4cc}
+.exp b.y{color:var(--ok)}
+.exp b.n{color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;justify-content:flex-end}
+.big{font:400 30px Bungee,sans-serif;color:#c2355f;margin:0;line-height:1.1}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stats div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 14px}
+.stats b{display:block;font:400 24px Bungee,sans-serif}
+.pt{width:96px;height:96px;border-radius:14px;overflow:hidden;border:3px solid var(--ink);flex:none}
+.pt svg,.ch svg,.tcast svg{width:100%;height:100%;display:block}
+/* story scenes */
+.overlay.talk{background:#0b0714;padding:0;place-items:stretch;cursor:pointer}
+.cut{position:absolute;inset:0;overflow:hidden}
+.cut::before,.cut::after{content:"";position:absolute;left:0;right:0;height:5vh;background:#000;z-index:3}
+.cut::before{top:0}
+.cut::after{bottom:0}
+.scene{position:absolute;inset:0}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.cast{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);width:min(1000px,100%);display:flex;justify-content:space-between;align-items:flex-end;padding:0 3%;pointer-events:none;z-index:1}
+.cast.solo{justify-content:center}
+.ch{height:min(62vh,540px,calc(190vw / var(--n)));aspect-ratio:1/2;filter:brightness(.45) saturate(.6);transform-origin:50% 100%;transition:filter .3s,transform .3s}
+.ch.on{filter:none;transform:scale(1.05)}
+.ch svg{animation:bob 2.6s ease-in-out infinite}
+.ch:nth-child(2) svg{animation-delay:-1.3s}
+@keyframes bob{50%{transform:translateY(-1.2%)}}
+.mo{opacity:0}
+.speaking .mo{animation:mo .24s steps(1) infinite}
+@keyframes mo{50%{opacity:1}}
+.dlg{position:absolute;left:50%;bottom:calc(5vh + 12px);transform:translateX(-50%);width:min(780px,calc(100% - 32px));z-index:4;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px;box-shadow:0 10px 0 #0008}
+.who{font-family:Bungee,sans-serif;font-size:15px;color:#c2355f;line-height:1.2}
+.say{font-size:17px;margin:6px 0 8px;min-height:3.1em}
+.nextl{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--mut)}
+.nextl span{margin-right:auto}
+.chap{position:absolute;top:calc(5vh + 14px);left:50%;transform:translateX(-50%);z-index:4;font:400 clamp(16px,3vw,24px) Bungee,sans-serif;color:var(--gold);text-shadow:0 3px 0 #c2355f,0 5px 0 var(--ink);white-space:nowrap}
+/* title */
+.overlay.ttl{padding:0;background:#0b0714;place-items:stretch}
+.ttl .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1d1426c0,#1d142600 60%)}
+@media(max-width:600px){.ttl .scene::after{background:linear-gradient(#1d1426d0 10%,#1d142600 60%)}}
+.tbox{position:absolute;left:clamp(16px,6vw,80px);top:50%;transform:translateY(-55%);z-index:2;max-width:min(560px,calc(100% - 32px))}
+.logo{font:400 clamp(40px,8vw,84px)/.95 Bungee,sans-serif;color:var(--gold);text-shadow:0 4px 0 #c2355f,0 8px 0 var(--ink);margin:0}
+.logo span{color:var(--pink);text-shadow:0 4px 0 #7a1f45,0 8px 0 var(--ink)}
+.tag{font-size:clamp(16px,2.2vw,20px);margin:16px 0 22px;color:#fff;text-shadow:0 2px 6px #000}
+.tbox .acts{justify-content:flex-start}
+.tbox .hb{min-height:48px;font-size:17px}
+.tcast{position:absolute;right:2%;bottom:-4px;display:flex;align-items:flex-end;z-index:1}
+.tcast div{--h:clamp(150px,30vw,300px);height:var(--h);width:calc(var(--h) / 2);margin-left:-26px}
+.keys{font-size:13px;color:#fff;opacity:.85;margin-top:14px;text-shadow:0 1px 3px #000}
+@media(max-width:600px){
+ .cast{bottom:calc(5vh + 130px)}.ch{height:min(48vh,calc(190vw / var(--n)))}
+ .dlg{grid-template-columns:60px minmax(0,1fr);gap:10px}.dlg .pt{width:60px;height:60px}.say{font-size:16px}
+ .tbox{top:9%;transform:none}.tcast{right:-6px}.tcast div{--h:170px;margin-left:-36px}
+ .hud .brand{display:none}.hud .hb{min-height:36px;padding:0 10px;font-size:14px}.pill{padding:6px 8px;font-size:10px}.hp i{width:60px}
+ .gps{font-size:14px}.card>header .pt{width:46px;height:46px}.qq{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" data-mode="title">
+  <canvas id="cv" aria-label="Sunset Bay town map: drive to the glowing marker"></canvas>
+  <div class="hud">
+    <span class="brand">Sunset Bay</span>
+    <span class="pill money" id="hm">₹200</span>
+    <span class="pill" id="hmi">Free roam</span>
+    <span class="pill tm" id="htm" hidden></span>
+    <span class="pill hp" id="hhp" hidden>CAR <i><b id="hpb"></b></i></span>
+    <span class="sp"></span>
+    <button class="hb" id="mbtn" type="button">Sound on</button>
+  </div>
+  <div class="gps" id="gps"><span id="gt"></span><button class="hb" id="taxi" type="button">Skip drive</button></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="pad" aria-hidden="true">
+    <div><button data-k="l"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z" fill="#fff6e6"/></svg></button><button data-k="r"><svg width="30" height="30" viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z" fill="#fff6e6"/></svg></button></div>
+    <div><button data-k="d"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 8l8 10 8-10z" fill="#fff6e6"/></svg></button><button data-k="u"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 16l8-10 8 10z" fill="#fff6e6"/></svg></button></div>
+  </div>
+  <div class="overlay" id="ov" hidden></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+
+/* ---------- state ---------- */
+const S0={m:0,money:200,mute:false,intro:false,right:0,asked:0};
+let S={...S0};
+const save=()=>{try{localStorage.setItem('sunsetbay1',JSON.stringify(S))}catch(e){}};
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d=.12,type='square',v=.05,when=0){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={ok(){tone(660,.1);tone(990,.16,'square',.05,.08)},bad(){tone(190,.25,'sawtooth',.07);tone(120,.3,'sawtooth',.06,.12)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.2,'square',.05,i*.1))},blip(){tone(880,.04,'square',.025)},thud(){tone(90,.15,'triangle',.12)},ring(){[0,.18].forEach(w=>{tone(1200,.08,'square',.03,w);tone(1500,.08,'square',.03,w+.08)})},coin(){tone(988,.06);tone(1319,.14,'square',.05,.06)}};
+
+/* ---------- cast ---------- */
+const CAST={
+ KABIR:{name:'Kabir',bg:'#ff4f8b',skin:'#c98d5e',hair:'#2a1a12',st:'short',hood:1,cl:'#ff4f8b'},
+ DEV:{name:'Uncle Dev',bg:'#ffb347',skin:'#a86a44',hair:'#d8d8d8',st:'bald',glasses:1,mus:1,cl:'#f3e3c3'},
+ MAYA:{name:'Maya, Hotel Coral',bg:'#2ec4b6',skin:'#e0b08a',hair:'#3a1f18',st:'bob',cl:'#1f8a80'},
+ KANE:{name:'Victor Kane',bg:'#e5383b',skin:'#d9a77c',hair:'#141018',st:'slick',shades:1,smirk:1,cl:'#f4f0e6'}};
+function head(k){const c=CAST[k],o='stroke="#1d1426" stroke-width="2.5"';let s='';
+ if(c.hood)s+=`<path d="M22 60c-2-30 12-44 26-44s28 14 26 44z" fill="#c2355f" ${o}/>`;
+ if(c.st==='bob')s+=`<path d="M24 62c-4-30 8-42 24-42s28 12 24 42z" fill="${c.hair}" ${o}/>`;
+ s+=`<rect x="41" y="60" width="14" height="14" fill="${c.skin}"/><ellipse cx="48" cy="45" rx="20" ry="23" fill="${c.skin}" ${o}/>`;
+ if(c.st==='short')s+=`<path d="M28 42c0-16 9-21 20-21s20 5 20 21c-6-6-14-9-22-8-7 1-12 4-18 8z" fill="${c.hair}" ${o}/>`;
+ if(c.st==='slick')s+=`<path d="M27 44c-1-17 9-23 21-23s22 6 21 23c-3-9-10-13-20-13-6 0-12 2-15 6-3 2-5 4-7 7z" fill="${c.hair}" ${o}/>`;
+ if(c.st==='bob')s+=`<path d="M28 44c0-16 9-22 20-22s20 6 20 22c-8-8-28-10-40 0z" fill="${c.hair}" ${o}/>`;
+ if(c.st==='bald')s+=`<path d="M28 44c-2-6 0-10 3-12M68 44c2-6 0-10-3-12" stroke="${c.hair}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+ if(c.shades)s+=`<rect x="31" y="40" width="15" height="9" rx="3" fill="#1d1426"/><rect x="50" y="40" width="15" height="9" rx="3" fill="#1d1426"/><path d="M46 44h4" stroke="#1d1426" stroke-width="2"/><path d="M34 41l8-1" stroke="#ffffff70" stroke-width="2"/>`;
+ else s+=`<ellipse cx="40" cy="46" rx="2.6" ry="3.2" fill="#1d1426"/><ellipse cx="56" cy="46" rx="2.6" ry="3.2" fill="#1d1426"/><path d="M35 39l9-1M52 38l9 1" stroke="#1d1426" stroke-width="2.4" stroke-linecap="round"/>`;
+ if(c.mus)s+=`<path d="M38 56c4-3 7-2 10 0 3-2 6-3 10 0" stroke="${c.hair}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ if(c.smirk)s+=`<path d="M41 59c5 2 10 1 15-3" stroke="#1d1426" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+ else s+=`<path d="M41 ${c.mus?61:58}c4 3 10 3 14 0" stroke="#1d1426" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+ s+=`<ellipse class="mo" cx="48" cy="${c.mus?62:59}" rx="5" ry="3.8" fill="#5a1a2a" stroke="#1d1426" stroke-width="1.5"/>`;
+ if(c.glasses)s+=`<circle cx="40" cy="46" r="7" fill="none" ${o}/><circle cx="56" cy="46" r="7" fill="none" ${o}/><path d="M47 46h2" ${o}/>`;
+ return s}
+function face(k){const c=CAST[k],o='stroke="#1d1426" stroke-width="2.5"';return `<svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="${c.bg}"/><path d="M8 96c4-20 18-27 40-27s36 7 40 27z" fill="${c.cl}" ${o}/>${head(k)}</svg>`}
+const OUT={
+ KABIR:{top:'#ff4f8b',legs:'#2f4a7a',shoe:'#fff6e6',style:'hood'},
+ DEV:{top:'#f3e3c3',legs:'#e9dcc0',shoe:'#8a5a3a',style:'kurta',prop:'ledger'},
+ MAYA:{top:'#1f8a80',legs:'#155e58',shoe:'#1d1426',style:'blazer',skirt:1,lap:'#155e58',prop:'files'},
+ KANE:{top:'#f4f0e6',legs:'#e9e2d2',shoe:'#1d1426',style:'suit',prop:'case'}};
+function body(k,flip){const c=CAST[k],u=OUT[k],o='stroke="#1d1426" stroke-width="3" stroke-linejoin="round"',len=u.style==='kurta'?300:236;
+ let s=`<svg viewBox="0 0 200 400" aria-hidden="true"><g${flip?' transform="translate(200 0) scale(-1 1)"':''}><ellipse cx="100" cy="386" rx="66" ry="10" fill="#00000055"/>`;
+ if(u.skirt)s+=`<rect x="76" y="280" width="20" height="90" fill="${c.skin}" ${o}/><rect x="104" y="280" width="20" height="90" fill="${c.skin}" ${o}/>`;
+ else s+=`<path d="M68 226h31l-3 144H72z" fill="${u.legs}" ${o}/><path d="M101 226h31l-4 144h-24z" fill="${u.legs}" ${o}/>`;
+ s+=`<path d="M70 366h28v16H56c0-10 6-16 14-16z" fill="${u.shoe}" ${o}/><path d="M102 366h28c8 0 14 6 14 16h-42z" fill="${u.shoe}" ${o}/>`;
+ if(u.skirt)s+=`<path d="M60 222h80l12 78H48z" fill="${u.legs}" ${o}/>`;
+ const arm=d=>`<path d="${d}" stroke="#1d1426" stroke-width="26" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${u.top}" stroke-width="20" stroke-linecap="round" fill="none"/>`;
+ s+=arm('M62 124c-16 8-22 52-24 100')+arm('M138 124c16 8 22 52 24 100');
+ s+=`<path d="M60 118Q100 104 140 118L146 196L140 ${len}H60L54 196Z" fill="${u.top}" ${o}/>`;
+ if(u.style==='hood')s+=`<path d="M100 122v114" stroke="#1d1426" stroke-width="2.5"/><path d="M72 188h56l6 36H66z" fill="#e23d78" ${o}/><path d="M90 118v26M110 118v26" stroke="#fff6e6" stroke-width="3" stroke-linecap="round"/><path d="M70 150l14-8 8 10" stroke="#ffd23f" stroke-width="4" fill="none"/>`;
+ if(u.style==='kurta')s+=`<path d="M100 116v70" stroke="#1d1426" stroke-width="2.5"/>${[132,150,168].map(y=>`<circle cx="100" cy="${y}" r="3" fill="#c8902c"/>`).join('')}<path d="M58 118c10 20 26 10 34 2l-6 40c-12 4-24-10-28-42z" fill="#ff8a5c" ${o}/>`;
+ if(u.style==='blazer')s+=`<path d="M86 112 100 168 114 112z" fill="#fff" ${o}/><path d="M84 112 100 176 76 150zM116 112 100 176 124 150z" fill="${u.lap}" ${o}/><circle cx="100" cy="196" r="4" fill="#ffd23f"/><path d="M118 132l6 6" stroke="#ffd23f" stroke-width="4"/>`;
+ if(u.style==='suit')s+=`<path d="M86 112 100 172 114 112z" fill="#1d1426" ${o}/><path d="M84 112 100 180 74 150zM116 112 100 180 126 150z" fill="#e0d8c4" ${o}/><path d="M97 118h6l-1 40h-4z" fill="#e5383b"/><rect x="120" y="148" width="14" height="6" fill="#ff4f8b"/>`;
+ s+=`<circle cx="38" cy="230" r="11" fill="${c.skin}" ${o}/><circle cx="162" cy="230" r="11" fill="${c.skin}" ${o}/>`;
+ if(u.prop==='ledger')s+=`<rect x="138" y="200" width="46" height="58" rx="3" fill="#7a2e2e" ${o}/><path d="M146 212h30M146 220h22" stroke="#ffd23f" stroke-width="3"/><circle cx="162" cy="230" r="11" fill="${c.skin}" ${o}/>`;
+ if(u.prop==='files')s+=`<rect x="138" y="198" width="48" height="56" fill="#f3dfb5" ${o} transform="rotate(8 162 226)"/><rect x="140" y="204" width="48" height="56" fill="#ff8fb3" ${o}/><circle cx="162" cy="230" r="11" fill="${c.skin}" ${o}/>`;
+ if(u.prop==='case')s+=`<rect x="138" y="238" width="58" height="42" rx="4" fill="#1d1426" ${o}/><path d="M154 238v-6h26v6" stroke="#1d1426" stroke-width="3" fill="none"/><rect x="163" y="252" width="8" height="6" fill="#ffd23f"/>`;
+ s+=`<g transform="translate(28 2) scale(1.5)">${head(k)}</g>`;
+ return s+'</g></svg>'}
+
+/* ---------- story scenes ---------- */
+function wrap(wall,floor,inner,defs=''){return `<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>${defs}</defs><rect width="1200" height="700" fill="${wall}"/><rect y="540" width="1200" height="160" fill="${floor}"/><rect y="540" width="1200" height="8" fill="#0000003a"/>${inner}</svg>`}
+const SKY='<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a4a"/><stop offset=".45" stop-color="#c2355f"/><stop offset=".75" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffc861"/></linearGradient>';
+function palm(x,y,h,c='#1d1426'){let s=`<path d="M${x} ${y}q${-h*.12} ${-h*.5} ${h*.08} ${-h}" stroke="${c}" stroke-width="${h*.07}" fill="none" stroke-linecap="round"/>`;const tx=x+h*.08,ty=y-h;
+ for(const[a,l]of[[-160,1],[-125,.9],[-60,.9],[-20,1],[-95,.7],[160,.8],[20,.8]]){const r=a*Math.PI/180,ex=tx+Math.cos(r)*h*.45*l,ey=ty+Math.sin(r)*h*.3*l+h*.14;s+=`<path d="M${tx} ${ty}Q${(tx+ex)/2} ${ty-h*.12} ${ex} ${ey}Q${(tx+ex)/2} ${ty-h*.02} ${tx} ${ty}" fill="${c}"/>`}return s}
+function sunset(y=430){let s=`<circle cx="860" cy="${y-30}" r="130" fill="#ffd56b"/>`;for(let i=0;i<6;i++)s+=`<rect x="720" y="${y-70+i*16}" width="280" height="${2+i}" fill="#ff8a3d"/>`;
+ s+=`<rect y="${y}" width="1200" height="${540-y}" fill="#4a2a6a"/>`;for(let i=0;i<8;i++)s+=`<rect x="${790-i*6+(i%2)*20}" y="${y+8+i*12}" width="${140-i*10}" height="4" fill="#ffd56b" opacity="${.8-i*.08}"/>`;return s}
+const SCN={
+ arrive(){return wrap('url(#sky)','#6a3a5a',`${sunset()}${palm(110,560,330)}${palm(1120,560,280)}${palm(1010,560,200)}<rect x="600" y="300" width="12" height="245" fill="#1d1426"/><rect x="536" y="250" width="140" height="64" rx="8" fill="#2ec4b6" stroke="#1d1426" stroke-width="6"/><text x="606" y="290" text-anchor="middle" font-family="Bungee" font-size="22" fill="#1d1426">BUS STOP</text><rect x="420" y="500" width="160" height="12" fill="#1d1426"/><rect x="430" y="512" width="10" height="30" fill="#1d1426"/><rect x="560" y="512" width="10" height="30" fill="#1d1426"/><rect x="680" y="470" width="70" height="72" rx="8" fill="#8a5a3a" stroke="#1d1426" stroke-width="5"/>`,SKY)},
+ shop(){let s='';const shelf=x=>{let r=`<rect x="${x}" y="150" width="300" height="390" fill="none" stroke="#2a1a10" stroke-width="12"/>`;for(const y of[270,400])r+=`<rect x="${x}" y="${y}" width="300" height="12" fill="#2a1a10"/>`;for(const y of[150,270,400])for(let i=0;i<3;i++)r+=`<ellipse cx="${x+55+i*95}" cy="${y+80}" rx="42" ry="34" fill="${['#d9b38a','#f0d27a','#e9a16a'][i]}" stroke="#8a6a4a" stroke-width="4"/>`;return r};
+  return wrap('#8a4f30','#4a3028',s+shelf(40)+shelf(860)+`<rect x="380" y="60" width="440" height="80" rx="10" fill="#1d1426"/><text x="600" y="112" text-anchor="middle" font-family="Bungee" font-size="30" fill="#ffd23f">DEV &amp; SONS TRADERS</text><text x="600" y="168" text-anchor="middle" font-family="Bungee" font-size="16" fill="#ffd23f" opacity=".8">EST. 1961 · HONEST BOOKS</text><rect x="420" y="440" width="360" height="100" fill="#6b3f22" stroke="#2a1a10" stroke-width="6"/><rect x="470" y="400" width="90" height="40" fill="#c9d1da" stroke="#1d1426" stroke-width="4"/><rect x="620" y="418" width="110" height="22" fill="#7a2e2e" stroke="#1d1426" stroke-width="4"/>`)},
+ hotel(){let s='';for(let x=0;x<1200;x+=80)s+=`<rect x="${x}" y="0" width="40" height="540" fill="#ffffff10"/>`;
+  return wrap('#1f6f78','#e8d5b0',s+`<rect x="330" y="150" width="540" height="250" fill="url(#sky)" stroke="#123f44" stroke-width="14"/><circle cx="700" cy="330" r="60" fill="#ffd56b"/><rect x="337" y="330" width="526" height="63" fill="#4a2a6a"/><path d="M600 150v250" stroke="#123f44" stroke-width="10"/><text x="600" y="100" text-anchor="middle" font-family="Bungee" font-size="54" fill="#ff8fb3" stroke="#ff4f8b" stroke-width="2">HOTEL CORAL</text><rect x="360" y="450" width="480" height="90" rx="10" fill="#ff8fb3" stroke="#1d1426" stroke-width="6"/><circle cx="600" cy="440" r="14" fill="#ffd23f" stroke="#1d1426" stroke-width="4"/>${palm(120,540,260,'#2c7a4f')}${palm(1080,540,260,'#2c7a4f')}<rect x="80" y="500" width="80" height="44" fill="#c2355f"/><rect x="1040" y="500" width="80" height="44" fill="#c2355f"/>`+[...Array(15)].map((_,i)=>`<path d="M${i*80} 600l40 -30 40 30 -40 30z" fill="#d9c094"/>`).join(''),SKY)},
+ docks(){let s='';for(let x=0;x<1200;x+=40)s+=`<rect x="${x}" y="540" width="4" height="160" fill="#4a3026"/>`;
+  const crate=(x,y)=>`<rect x="${x}" y="${y}" width="120" height="90" fill="#a8754f" stroke="#4a3026" stroke-width="6"/><path d="M${x} ${y}l120 90M${x+120} ${y}l-120 90" stroke="#4a3026" stroke-width="5"/><rect x="${x+12}" y="${y+33}" width="96" height="24" fill="#1d1426"/><text x="${x+60}" y="${y+51}" text-anchor="middle" font-family="Bungee" font-size="13" fill="#ff4f8b">KANE IMP.</text>`;
+  return wrap('url(#sky)','#6b4a3a',`${sunset(400)}<path d="M640 410h440l-40 70H690z" fill="#fff6e6" stroke="#1d1426" stroke-width="5"/><rect x="760" y="350" width="170" height="60" fill="#e5383b" stroke="#1d1426" stroke-width="5"/><text x="860" y="460" text-anchor="middle" font-family="Bungee" font-size="26" fill="#1d1426">KANE IMPORTS</text>${crate(40,450)}${crate(160,450)}${crate(100,360)}<rect x="560" y="220" width="10" height="320" fill="#1d1426"/><circle cx="565" cy="215" r="18" fill="#ffd56b"/>`+s,SKY)},
+ bank(){let s='';for(const x of[90,330,830,1070])s+=`<rect x="${x-30}" y="120" width="60" height="420" fill="#fffaf0" stroke="#b9a98c" stroke-width="6"/><rect x="${x-44}" y="110" width="88" height="20" fill="#d9ccb0"/>`;
+  return wrap('#efe4cf','#b9a98c',`<path d="M0 0h1200v110H0z" fill="#d9ccb0"/><text x="600" y="78" text-anchor="middle" font-family="Bungee" font-size="46" fill="#1f6f78">SUNSET BAY BANK</text>${s}<circle cx="600" cy="330" r="150" fill="#9aa3ad" stroke="#4a5058" stroke-width="16"/><circle cx="600" cy="330" r="40" fill="#ffd23f" stroke="#4a5058" stroke-width="8"/>${[0,60,120,180,240,300].map(a=>`<path d="M600 330l${Math.cos(a*Math.PI/180)*110} ${Math.sin(a*Math.PI/180)*110}" stroke="#4a5058" stroke-width="10"/>`).join('')}<rect x="400" y="470" width="400" height="70" fill="#7a5a3a" stroke="#3a2414" stroke-width="6"/>`)}};
+
+/* ---------- places (tile coordinates) ---------- */
+const P=Math.PI;
+const PL={
+ GARAGE:{x:5.5,y:5.5,n:'Bay Garage',a:0},
+ SHOP:{x:2.5,y:10.5,n:'Dev & Sons',a:0},
+ HOTEL:{x:12.5,y:5.5,n:'Hotel Coral',a:0},
+ BANK:{x:7.5,y:15.5,n:'Sunset Bank',a:0},
+ DOCKS:{x:23.5,y:10.5,n:'Kane Docks',a:P},
+ DINER:{x:17.5,y:10.5,n:"Rosa's Diner",pay:3000},
+ RADIO:{x:10.5,y:12.5,n:'Lucky Radio',pay:4000},
+ GYM:{x:5.5,y:2.5,n:'Palm Gym',pay:1900}};
+
+/* ---------- missions ---------- */
+/* each question: q, a (right answer first), why */
+const MS=[
+{t:'Welcome to Sunset Bay',giver:'GARAGE',from:'GARAGE',end:'SHOP',kind:'go',stops:['SHOP'],time:0,s0:'arrive',s1:'shop',chap:'Chapter 1 · Welcome to Sunset Bay',
+ intro:[['DEV','Kabir! Welcome to Sunset Bay, beta. Twelve hours on that bus, hai na?'],['KABIR','Twelve hours, Uncle Dev. I have ₹200 and one bag. Where do I start?'],['DEV','At my shop, Dev & Sons Traders. Forty years, and every rupee written in the book.'],['DEV','Take my old car. Follow the yellow arrow to the shop. I will call you on the car radio on the way. Keep your brain switched on!']],
+ radio:[{at:.3,who:'DEV',q:'Quick one! I started my shop with ₹1,00,000 of my own cash. Which entry did I pass?',a:['Cash A/c Dr. To Capital A/c','Capital A/c Dr. To Cash A/c','Cash A/c Dr. To Sales A/c'],why:'Cash comes into the business (debit Cash). The owner gave it, so the business owes it to him (credit Capital).'},
+        {at:.65,who:'DEV',q:'My shop owns a weighing machine. What type of account is Machinery A/c?',a:['Real account','Personal account','Nominal account'],why:'Things you can own — cash, machinery, furniture, buildings — are real accounts.'}],
+ outro:[['DEV','You found it! First rule of business: every deal goes in the book.'],['DEV','This morning I bought new stock for ₹20,000 and paid cash. Tell me how I write it.']],
+ qwho:'DEV',q:{q:'Goods bought for cash, ₹20,000. The journal entry is:',a:['Purchases A/c Dr. To Cash A/c','Goods A/c Dr. To Cash A/c','Cash A/c Dr. To Purchases A/c'],why:'Goods bought to sell again go to Purchases A/c (debit). Cash goes out, so credit Cash A/c.'}},
+{t:'Rush Delivery',giver:'SHOP',from:'SHOP',end:'HOTEL',kind:'go',stops:['HOTEL'],time:60,s0:'shop',s1:'hotel',chap:'Chapter 2 · Rush Delivery',
+ intro:[['DEV','Rush order! Hotel Coral wants twenty sacks of rice right now.'],['DEV','Maya will pay at the end of the month. A credit sale.'],['KABIR','How long have I got?'],['DEV','Sixty seconds before her lunch rush. Go, go, go!']],
+ radio:[{at:.3,who:'DEV',q:'I gave you a paper listing the goods and their price for Maya. On credit, that paper is called:',a:['An invoice (bill)','A cash memo','A receipt'],why:'A credit sale is backed by an invoice. A cash memo is for cash sales; a receipt is given when money is received.'},
+        {at:.65,who:'DEV',q:'"Debit what comes in, credit what goes out." This rule is for:',a:['Real accounts','Personal accounts','Nominal accounts'],why:'Real accounts: debit what comes in, credit what goes out. Personal: debit the receiver, credit the giver. Nominal: debit expenses and losses, credit incomes and gains.'}],
+ outro:[['MAYA','Right on time! I am Maya, I run Hotel Coral. Put the rice on my account.'],['MAYA','And be careful, Kabir. Victor Kane wants every shop on this bay — your uncle\'s too.'],['KABIR','Noted. Now, how does Uncle Dev write a credit sale to you?']],
+ qwho:'MAYA',q:{q:'Goods sold on credit to Hotel Coral, ₹15,000. The entry is:',a:['Hotel Coral A/c Dr. To Sales A/c','Cash A/c Dr. To Sales A/c','Sales A/c Dr. To Hotel Coral A/c'],why:'Hotel Coral receives the goods and now owes money, so debit Hotel Coral (the receiver). Credit Sales A/c.'}},
+{t:'Collect the Dues',giver:'SHOP',from:'SHOP',end:'SHOP',kind:'go',stops:['GYM','RADIO','DINER'],back:'SHOP',time:100,s0:'shop',s1:'shop',chap:'Chapter 3 · Collect the Dues',
+ intro:[['DEV','Three customers still owe me: Palm Gym, Lucky Radio and Rosa\'s Diner.'],['DEV','Kane offered to buy my dues for half price. Never! Go and collect them yourself.'],['KABIR','Three stops, then back here. Any order?'],['DEV','Any order. Each one will ask you a question before paying — they test everyone. Hurry!']],
+ sq:{GYM:{who:'DEV',q:'Palm Gym owes ₹2,000 but pays ₹1,900 in full settlement. The ₹100 is:',a:['Discount allowed — a loss for us','Discount received — a gain for us','Trade discount — not recorded'],why:'We let go of ₹100 to get paid quickly. That is discount allowed, a loss, debited to Discount Allowed A/c.'},
+     RADIO:{who:'DEV',q:'Lucky Radio pays ₹4,000 by cheque, and we deposit it in the bank the same day. Which account is debited?',a:['Bank A/c','Cash A/c','Lucky Radio A/c'],why:'The money lands in the bank, so debit Bank A/c. Credit Lucky Radio A/c, because they are the giver.'},
+     DINER:{who:'DEV',q:'Rosa\'s Diner pays the ₹3,000 it owed, in cash. Which account is credited?',a:['Rosa\'s Diner A/c','Sales A/c','Cash A/c'],why:'Rosa is the giver, so credit her personal account. The sale was already recorded when the goods went out.'}},
+ outro:[['KABIR','All three paid, uncle! ₹8,900 collected.'],['DEV','Shabash! But tell me — did collecting this money make my business any bigger?']],
+ qwho:'DEV',q:{q:'Debtors pay ₹8,900 in cash. What happens to the total assets?',a:['No change — cash goes up, debtors go down','They go up by ₹8,900','They go down by ₹8,900'],why:'One asset (Cash) rises and another asset (Debtors) falls by the same amount. Assets = Liabilities + Capital stays balanced.'}},
+{t:'Tail Kane',giver:'HOTEL',from:'HOTEL',end:'DOCKS',kind:'tail',s0:'hotel',s1:'docks',chap:'Chapter 4 · Tail Kane',
+ intro:[['MAYA','Kabir, look at this. Kane\'s company shows huge sales — but his warehouse is empty.'],['MAYA','His white car leaves Kane Imports every evening. Follow it. Not too close, not too far.'],['KABIR','A tail job. I\'ll stay in the green ring.'],['MAYA','I\'ll call you on the radio with what I find. Go!']],
+ radio:[{t:5,who:'MAYA',q:'Kane has an invoice for a ₹50,000 sale, but no goods ever left his warehouse. Should it be recorded?',a:['No — no real transaction happened','Yes — any invoice is proof','Yes, if Kane signed it'],why:'Only real transactions, backed by genuine source documents, go into the books. A fake invoice is not a transaction.'},
+        {t:12,who:'MAYA',q:'His clerk "forgot" to record a ₹10,000 purchase completely. This error is called an error of:',a:['Omission','Commission','Principle'],why:'Leaving a transaction out of the books entirely is an error of omission.'}],
+ outro:[['KANE','Load the boxes. Tomorrow the bank sees our "sales" — two lakh rupees of them!'],['KANE','Not one sale is real. Ha! The bank will give me a fat loan.'],['KABIR','(whispering) Fake sales... and the proof is in that red ledger on the crate.']],
+ qwho:'KABIR',q:{q:'Kane added ₹2,00,000 of sales that never happened. What does that do to his profit?',a:['Profit is overstated (shown too high)','Profit is understated (shown too low)','No effect — it is only on paper'],why:'More sales means more profit on paper. Fake sales make the business look richer than it really is.'}},
+{t:'Bank Run',giver:'DOCKS',from:'DOCKS',end:'BANK',kind:'run',stops:['BANK'],time:60,s0:'docks',s1:'bank',chap:'Chapter 5 · Bank Run',
+ intro:[['KABIR','Got the ledger! Now to Sunset Bank before they notice.'],['KANE','Hey! Who took my book? Stop that car!'],['KABIR','The bank shuts in sixty seconds. Don\'t let them ram me!']],
+ radio:[{at:.3,who:'DEV',q:'Kabir, I am at the bank! I took ₹5,000 cash out of the bank for the shop. Which entry?',a:['Cash A/c Dr. To Bank A/c','Bank A/c Dr. To Cash A/c','Drawings A/c Dr. To Bank A/c'],why:'Cash comes in, bank balance goes down. Both accounts belong to the business, so it is a contra entry.'},
+        {at:.65,who:'DEV',q:'And I took ₹2,000 cash from the shop for my own home. Which entry?',a:['Drawings A/c Dr. To Cash A/c','Expenses A/c Dr. To Cash A/c','Cash A/c Dr. To Capital A/c'],why:'Money taken by the owner for personal use is drawings. It reduces capital, not a business expense.'}],
+ outro:[['MAYA','Kabir! The auditor is inside. Hand him the ledger!'],['KABIR','Here it is. And Uncle Dev\'s ₹50,000 cash for deposit, too.'],['MAYA','Then fill in the deposit slip — and the entry, Mr Accountant.']],
+ qwho:'MAYA',q:{q:'₹50,000 cash deposited into the bank. The entry is:',a:['Bank A/c Dr. To Cash A/c — a contra entry','Cash A/c Dr. To Bank A/c — a contra entry','Bank A/c Dr. To Capital A/c'],why:'Bank receives the money (debit Bank), cash goes out (credit Cash). Both sides are cash and bank, so it is a contra entry, marked "C".'}}];
+const ENDING=[['KANE','Those invoices... were just a small mistake!'],['MAYA','Two lakh rupees of sales that never happened is not a small mistake, Mr Kane. The police are outside.'],['DEV','Kabir, you came here with ₹200. From today you are my partner. Dev & Kabir Traders!'],['KABIR','Honest books and fast wheels. Sunset Bay, here we come!']];
+
+/* ---------- ui helpers ---------- */
+const app=$('#app'),ov=$('#ov');let mode='title';const keys={u:false,d:false,l:false,r:false};
+function setMode(m){mode=m;app.dataset.mode=m;for(const k in keys)keys[k]=false;$$('.pad button').forEach(b=>b.classList.remove('on'))}
+function show(html,cls=''){ov.className='overlay '+cls;ov.hidden=false;ov.onclick=null;ov.innerHTML=html;ov.scrollTop=0}
+function hide(){ov.hidden=true;ov.innerHTML='';ov.onclick=null}
+let tt=0;function toast(msg){const e=$('#toast');e.textContent=msg;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2400)}
+function hud(){$('#hm').textContent=fmt(S.money);$('#hmi').textContent=R?`M${R.i+1} · ${R.m.t}`:S.m>=5?'Free roam':'Next: '+MS[S.m].t;
+ const tm=$('#htm');tm.hidden=!(R&&R.time);if(R&&R.time){const s=Math.max(0,Math.ceil(R.time));tm.textContent='⏱ '+s+'s';tm.classList.toggle('low',s<=10)}
+ $('#hhp').hidden=!(R&&R.m.kind==='run');if(R)$('#hpb').style.width=Math.max(0,R.hp)+'%';$('#mbtn').textContent=S.mute?'Sound off':'Sound on'}
+$('#mbtn').onclick=()=>{S.mute=!S.mute;save();hud();sfx.blip()};
+new ResizeObserver(()=>app.style.setProperty('--hh',$('.hud').offsetHeight-14+'px')).observe($('.hud'));
+
+/* ---------- story scenes ---------- */
+function talk(lines,scene,done,chap=''){setMode('dialog');let i=0,timer=null,full='';
+ const who=[...new Set(lines.map(l=>l[0]))].sort((a,b)=>(b==='KABIR')-(a==='KABIR'));
+ show(`<div class="cut"><div class="scene">${SCN[scene]()}</div>${chap?`<div class="chap">${chap}</div>`:''}<div class="cast${who.length<2?' solo':''}" style="--n:${who.length}">${who.map((k,j)=>`<div class="ch" data-k="${k}">${body(k,j>0)}</div>`).join('')}</div><div class="dlg" role="dialog" aria-label="Story"><div class="pt" id="pt"></div><div><div class="who" id="whon"></div><p class="say" id="say" aria-live="polite"></p><div class="nextl"><span id="cnt"></span><button class="hb alt" id="skip" type="button">Skip scene</button></div></div></div></div>`,'talk');
+ const quiet=()=>$$('.ch').forEach(c=>c.classList.remove('speaking'));
+ const render=()=>{const[w,txt]=lines[i];full=txt;$('#pt').innerHTML=face(w);$('#whon').textContent=CAST[w].name;$('#cnt').textContent=`${i+1} / ${lines.length} · tap or press Space`;
+  $$('.ch').forEach(c=>{const on=c.dataset.k===w;c.classList.toggle('on',on);c.classList.toggle('speaking',on)});
+  let k=0;const el=$('#say');el.textContent='';clearInterval(timer);timer=setInterval(()=>{k+=2;el.textContent=full.slice(0,k);if(k>=full.length){clearInterval(timer);timer=null;quiet()}},16);sfx.blip()};
+ const adv=()=>{if(timer){clearInterval(timer);timer=null;$('#say').textContent=full;quiet();return}i++;if(i>=lines.length)end();else render()};
+ const kh=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();adv()}else if(e.key==='Escape')end()};
+ const end=()=>{clearInterval(timer);removeEventListener('keydown',kh);hide();done&&done()};
+ ov.onclick=e=>{if(e.target.closest('#skip'))end();else adv()};
+ addEventListener('keydown',kh);render()}
+
+/* ---------- questions ---------- */
+/* opts: {label, title, final, reward(right)->text, buttons(right)->[[label,fn,cls]]} */
+function ask(Q,who,opts){setMode(opts.final?'quiz':'call');if(!opts.final)sfx.ring();
+ const choices=shuffle(Q.a.map((t,i)=>({t,ok:i===0})));
+ show(`<section class="card" role="dialog" aria-label="${opts.label}"><header><span class="pt">${face(who)}</span><div><small>${opts.label}</small><strong>${opts.title}</strong></div></header><div class="bd"><p class="qq">${Q.q}</p><div class="opts">${choices.map((c,i)=>`<button class="opt" type="button" data-i="${i}">${String.fromCharCode(65+i)}. ${c.t}</button>`).join('')}</div><div id="res"></div></div></section>`,opts.final?'':'call');
+ const btns=$$('.opt');btns[0].focus();
+ btns.forEach(b=>b.onclick=()=>{const c=choices[+b.dataset.i],right=c.ok;btns.forEach((x,j)=>{x.disabled=true;if(choices[j].ok)x.classList.add('ok')});if(!right)b.classList.add('no');
+  S.asked++;if(right){S.right++;sfx.ok()}else sfx.bad();const extra=opts.reward(right);save();hud();
+  const bl=opts.buttons(right);
+  $('#res').innerHTML=`<p class="exp">${right?'<b class="y">Correct!</b>':'<b class="n">Not quite.</b> The answer is <b>'+Q.a[0]+'</b>.'} ${Q.why}${extra?'<br><b>'+extra+'</b>':''}</p><div class="acts">${bl.map((x,j)=>`<button class="hb ${x[2]||''}" type="button" data-b="${j}">${x[0]}</button>`).join('')}</div>`;
+  $$('[data-b]').forEach(x=>x.onclick=()=>bl[+x.dataset.b][1]());$$('[data-b]').at(-1).focus()})}
+
+/* ---------- missions ---------- */
+let R=null,cool=false;
+function begin(i){const m=MS[i],p=PL[m.from];hide();car.x=p.x*T;car.y=p.y*T;car.a=p.a||0;car.v=0;
+ R={i,m,time:m.time||0,hp:100,left:m.stops?[...m.stops]:[],back:false,qi:0,d0:0,t:0,lost:0,spot:0,inv:0,chasers:[],trail:[],tr:0};
+ if(m.kind==='tail')R.kane={x:15.5*T,y:2.5*T,wi:1,a:P/2};
+ toDrive()}
+function toDrive(c){hide();if(c)cool=true;setMode('drive');hud();syncTaxi()}
+function syncTaxi(){$('#taxi').hidden=!(R?(R.m.kind==='go'&&!R.time):S.m<5)}
+$('#taxi').onclick=()=>{if(mode!=='drive')return;let p;if(R){p=PL[R.left[0]]}else if(S.m<5)p=PL[MS[S.m].giver];if(!p)return;car.x=p.x*T;car.y=p.y*T;car.v=0;cool=false};
+function radio(r){const k=R.m.kind;ask(r,r.who,{label:'📻 Radio call',title:CAST[r.who].name+' calling…',
+ reward:ok=>{if(!ok)return R.time?'No bonus. The clock keeps ticking!':'';S.money+=250;if(R.time)R.time+=8;return R.time?'+₹250 and +8 seconds!':'+₹250 bonus!'},
+ buttons:()=>[[k==='tail'?'Back on his tail':'Keep driving',()=>{hide();setMode('drive');hud()},'go']]})}
+function reach(n){const m=R.m;R.left=R.left.filter(x=>x!==n);car.v*=.3;const p=PL[n];
+ if(p.pay){S.money+=p.pay;sfx.coin();toast(`${p.n} paid ${fmt(p.pay)}`)}
+ const next=()=>{if(R.left.length)return;if(m.back&&!R.back){R.back=true;R.left=[m.back];R.d0=0;toast('All paid! Drive back to Dev & Sons');return}complete()};
+ if(m.sq&&m.sq[n]){const q=m.sq[n];ask(q,q.who,{label:'💬 '+p.n,title:p.n+' asks before paying',reward:ok=>{if(!ok)return 'They paid anyway — but no tip.';S.money+=250;R.time+=8;return 'Tip of ₹250 and +8 seconds!'},buttons:()=>[['Next stop',()=>{hide();setMode('drive');hud();next()},'go']]})}
+ else next()}
+function complete(){const i=R.i,m=R.m;R=null;car.v=0;sfx.win();hud();
+ talk(m.outro,m.s1,()=>ask(m.q,m.qwho,{final:1,label:'Mission passed!',title:m.t,
+  reward:ok=>{S.money+=1000+(ok?500:0);S.m=Math.max(S.m,i+1);return `Mission reward ${fmt(1000)}${ok?' + '+fmt(500)+' bonus':''}.`},
+  buttons:()=>{if(i===4)return[['Finish the story',ending,'go']];const n=MS[i+1];
+   return n.giver===m.end?[['Drive around',()=>toDrive(true),'alt'],['Next mission: '+n.t,()=>talk(n.intro,n.s0,()=>begin(i+1),n.chap),'go']]:[['Drive to '+PL[n.giver].n,()=>toDrive(true),'go']]}}))}
+function fail(why){const i=R.i;setMode('fail');car.v=0;sfx.bad();
+ show(`<section class="card" role="dialog" aria-label="Mission failed"><header><span class="pt">${face('KABIR')}</span><div><small>Mission failed</small><strong>${MS[i].t}</strong></div></header><div class="bd"><p class="big">${why}</p><div class="acts"><button class="hb alt" id="bk" type="button">Back to town</button><button class="hb go" id="rt" type="button">Retry mission</button></div></div></section>`);
+ $('#rt').focus();$('#rt').onclick=()=>begin(i);$('#bk').onclick=()=>{R=null;car.v=0;toDrive(true)}}
+const KANEW=[[15.5,2.5],[15.5,5.5],[15.5,10.5],[10.5,10.5],[10.5,15.5],[20.5,15.5],[20.5,10.5],[23.5,10.5]];
+function runMission(dt){const m=R.m;R.t+=dt;if(R.inv>0)R.inv-=dt;
+ if(R.time){R.time-=dt;if(R.time<=0){R.time=0;hud();return fail(m.kind==='run'?'The bank shut its doors.':'Too slow! The clock ran out.')}}
+ if(m.kind==='tail'){const k=R.kane;
+  if(m.radio&&R.qi<m.radio.length&&R.t>=m.radio[R.qi].t)return radio(m.radio[R.qi++]);
+  if(R.t>1.5){let mv=128*dt;while(mv>0&&k.wi<KANEW.length){const tx=KANEW[k.wi][0]*T,ty=KANEW[k.wi][1]*T,dx=tx-k.x,dy=ty-k.y,d=Math.hypot(dx,dy);k.a=Math.atan2(dy,dx);if(d<=mv){k.x=tx;k.y=ty;k.wi++;mv-=d}else{k.x+=dx/d*mv;k.y+=dy/d*mv;mv=0}}}
+  const d=Math.hypot(car.x-k.x,car.y-k.y);if(d>520)R.lost+=dt;else R.lost=Math.max(0,R.lost-dt);if(d<70)R.spot+=dt;else R.spot=Math.max(0,R.spot-dt*.5);
+  if(R.lost>2.5)return fail('You lost Kane in traffic.');if(R.spot>2)return fail('Kane spotted you! Too close.');
+  if(k.wi>=KANEW.length&&d<520)return complete();
+  setGT(R.spot>0.3?'<b>Too close!</b> Drop back':R.lost>0.3?'<b>Losing him!</b> Speed up':`Tail Kane's white car · stay in the green ring · ${Math.round(d/6)} m`);return}
+ if(m.kind==='run'){R.tr+=dt;if(R.tr>.05){R.tr=0;R.trail.push({x:car.x,y:car.y})}
+  if(R.chasers.length<2&&R.t>2.5+R.chasers.length*1.5&&R.trail.length){R.chasers.push({x:R.trail[0].x,y:R.trail[0].y,idx:0,a:P,stun:0});toast('Kane\'s men are on your tail!')}
+  for(const c of R.chasers){if(c.stun>0){c.stun-=dt;continue}let mv=255*dt;while(mv>0&&c.idx<R.trail.length){const p=R.trail[c.idx],dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy);if(d>.5)c.a=Math.atan2(dy,dx);if(d<=mv){c.x=p.x;c.y=p.y;c.idx++;mv-=d}else{c.x+=dx/d*mv;c.y+=dy/d*mv;mv=0}}
+   if(Math.hypot(car.x-c.x,car.y-c.y)<28&&R.inv<=0){R.hp-=25;R.inv=1.3;shake=.35;sfx.thud();c.stun=1;c.idx=Math.max(0,c.idx-30);const p=R.trail[c.idx];c.x=p.x;c.y=p.y;hud();if(R.hp<=0)return fail('Kane\'s men wrecked your car.')}}}
+ /* go and run: drive to the stops */
+ const tg=R.left.map(n=>({n,p:PL[n],d:Math.hypot(car.x-PL[n].x*T,car.y-PL[n].y*T)})).sort((a,b)=>a.d-b.d)[0];if(!tg)return;
+ if(m.radio&&R.qi<m.radio.length){if(!R.d0)R.d0=Math.max(tg.d,1);if(1-tg.d/R.d0>=m.radio[R.qi].at||tg.d<34)return radio(m.radio[R.qi++])}
+ if(tg.d<34)return reach(tg.n);
+ const many=R.left.length>1;setGT(`${many?'Collect from':'Drive to'} <b>${many?R.left.map(n=>PL[n].n).join(', '):tg.p.n}</b>${many?'':' · '+Math.round(tg.d/6)+' m'}`)}
+const gt=$('#gt');function setGT(h){if(gt.innerHTML!==h)gt.innerHTML=h}
+
+/* ---------- the town ---------- */
+const T=64,COLS=26,ROWS=16,grid=[];
+const NAMED=[{b:[0,0],n:'BAY GARAGE',c:'#5b6b9a',g:'#2ec4b6'},{b:[0,1],n:'DEV & SONS',c:'#c47a4a',g:'#ffd23f'},{b:[2,0],n:'HOTEL CORAL',c:'#ff8fb3',g:'#ff4f8b',pool:1},{b:[3,0],n:'KANE IMPORTS',c:'#efe7d6',g:'#e5383b'},{b:[1,2],n:'SUNSET BANK',c:'#7fd8c9',g:'#fff6e6'}];
+const PARKS=[[1,1],[3,2]];
+const SIGNS=[{x:17.5,y:9.25,n:"ROSA'S DINER",g:'#ff8a3d'},{x:12.6,y:12.5,n:'LUCKY RADIO',g:'#b79cff'},{x:7.6,y:2.5,n:'PALM GYM',g:'#7dffb0'}];
+for(let r=0;r<ROWS;r++){grid[r]=[];for(let c=0;c<COLS;c++)grid[r][c]=c>=21?((r===10&&c<=24)?0:3):(c%5===0||r%5===0)?0:1}
+const city=document.createElement('canvas');city.width=COLS*T;city.height=ROWS*T;
+function neon(g,cx,y,txt,col,size=17){g.font=size+'px Bungee, sans-serif';const tw=g.measureText(txt).width+24,sx=cx-tw/2;g.fillStyle='#1d1426';g.fillRect(sx,y,tw,size+17);g.strokeStyle=col;g.lineWidth=2.5;g.strokeRect(sx+3,y+3,tw-6,size+11);g.fillStyle=col;g.shadowColor=col;g.shadowBlur=10;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,cx,y+(size+17)/2+1);g.shadowBlur=0}
+function bld(g,x,y,w,h,col,hh,nm){g.fillStyle='rgba(20,8,30,.45)';g.beginPath();g.moveTo(x+w,y);g.lineTo(x+w+hh,y+hh);g.lineTo(x+w+hh,y+h+hh);g.lineTo(x+hh,y+h+hh);g.lineTo(x,y+h);g.lineTo(x+w,y+h);g.closePath();g.fill();
+ g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=5;g.strokeRect(x+3,y+3,w-6,h-6);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(x,y,w,3);g.fillRect(x,y,3,h);
+ g.fillStyle='rgba(255,255,255,.18)';for(let k=12;k<w-10;k+=18)g.fillRect(x+k,y+h-14,9,6);
+ if(!nm){const n=1+Math.floor(rnd()*3);for(let i=0;i<n;i++){const ax=x+10+rnd()*(w-34),ay=y+10+rnd()*(h-34);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(ax,ay,16,12);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(ax+16,ay+4,4,10)}if(rnd()<.5){g.fillStyle='#3fc1d6';g.fillRect(x+w-36,y+12,24,16)}return}
+ if(nm.pool){g.fillStyle='#3fc1d6';g.fillRect(x+20,y+h-80,w-40,52);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(x+20,y+h-80,w-40,52)}
+ neon(g,x+w/2,y+28,nm.n,nm.g)}
+function topPalm(g,px,py,s=1){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(px+7,py+7,17*s,11*s,0,0,7);g.fill();g.strokeStyle='#3fa86a';g.lineWidth=6*s;g.lineCap='round';for(let k=0;k<6;k++){const a=k*Math.PI/3+rnd();g.beginPath();g.moveTo(px,py);g.lineTo(px+Math.cos(a)*17*s,py+Math.sin(a)*17*s);g.stroke()}g.fillStyle='#8a5a3a';g.beginPath();g.arc(px,py,4*s,0,7);g.fill()}
+function park(g,x,y,w,h){g.fillStyle='#3f8a5a';g.fillRect(x,y,w,h);g.fillStyle='#e8c9a0';g.fillRect(x+w/2-6,y,12,h);g.fillRect(x,y+h/2-6,w,12);g.fillStyle='#3fc1d6';g.beginPath();g.arc(x+w/2,y+h/2,20,0,7);g.fill();
+ for(let i=0;i<10;i++){const px=x+16+rnd()*(w-32),py=y+16+rnd()*(h-32);if(Math.abs(px-x-w/2)<26||Math.abs(py-y-h/2)<26)continue;topPalm(g,px,py)}}
+function buildCity(){const g=city.getContext('2d');sd=11;g.fillStyle='#1e7f96';g.fillRect(0,0,city.width,city.height);g.strokeStyle='rgba(255,255,255,.15)';g.lineWidth=2;
+ for(let i=0;i<80;i++){const x=21*T+rnd()*5*T,y=rnd()*ROWS*T;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+10,y-5,x+20,y);g.stroke()}
+ g.fillStyle='#f2c98a';g.fillRect(21*T,0,22,ROWS*T);g.fillStyle='#d9a77c';g.fillRect(0,0,21*T,ROWS*T);
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]===0){if(c<21){g.fillStyle='#3a2d4a';g.fillRect(c*T,r*T,T,T)}else{g.fillStyle='#8a5a3a';g.fillRect(c*T,r*T+4,T,T-8);g.strokeStyle='#5a3a26';g.lineWidth=2;for(let k=8;k<T;k+=12){g.beginPath();g.moveTo(c*T+k,r*T+4);g.lineTo(c*T+k,r*T+T-4);g.stroke()}}}
+ g.strokeStyle='rgba(255,210,63,.55)';g.lineWidth=2;g.setLineDash([14,14]);for(const r of[0,5,10,15]){g.beginPath();g.moveTo(0,r*T+T/2);g.lineTo(21*T,r*T+T/2);g.stroke()}for(const c of[0,5,10,15,20]){g.beginPath();g.moveTo(c*T+T/2,0);g.lineTo(c*T+T/2,ROWS*T);g.stroke()}g.setLineDash([]);
+ for(const r of[0,5,10,15])for(const c of[0,5,10,15,20]){g.fillStyle='#43354f';g.fillRect(c*T,r*T,T,T);g.fillStyle='rgba(255,246,230,.6)';for(let k=6;k<T-6;k+=10){g.fillRect(c*T+k,r*T-8,5,6);g.fillRect(c*T+k,r*T+T+2,5,6)}}
+ for(let by=0;by<3;by++)for(let bx=0;bx<4;bx++){const x=(bx*5+1)*T,y=(by*5+1)*T,w=4*T,h=4*T,nm=NAMED.find(n=>n.b[0]===bx&&n.b[1]===by);
+  if(PARKS.some(p=>p[0]===bx&&p[1]===by)){park(g,x+6,y+6,w-12,h-12);continue}
+  for(const[cx,cy]of[[x+10,y+10],[x+w-10,y+10],[x+10,y+h-10],[x+w-10,y+h-10]])topPalm(g,cx,cy,.8);
+  if(nm){bld(g,x+22,y+22,w-56,h-56,nm.c,22,nm);continue}
+  const lay=Math.floor(rnd()*4),pal=['#ff9eb5','#7fd8c9','#ffc285','#b79cff','#f7e08a','#8fc1ff','#ffb3a1','#a8e6a1'],Pp=[];
+  if(lay===0)Pp.push([0,0,1,1]);else if(lay===1)Pp.push([0,0,.5,1],[.5,0,.5,1]);else if(lay===2)Pp.push([0,0,1,.5],[0,.5,1,.5]);else Pp.push([0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]);
+  for(const[a,b,c,d]of Pp)bld(g,x+18+a*(w-36)+4,y+18+b*(h-36)+4,c*(w-36)-22,d*(h-36)-22,pal[Math.floor(rnd()*pal.length)],10+rnd()*12)}
+ for(const s of SIGNS)neon(g,s.x*T,s.y*T-16,s.n,s.g,14);
+ for(const r of[0,5,10,15])for(const c of[0,5,10,15,20]){const cx=c*T+T/2,cy=r*T+T/2,gr=g.createRadialGradient(cx,cy,0,cx,cy,80);gr.addColorStop(0,'rgba(255,190,90,.25)');gr.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=gr;g.fillRect(cx-80,cy-80,160,160)}
+ const bx=25*T+8,byy=10*T-14;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(bx+30,byy+50,34,60,0,0,7);g.fill();g.fillStyle='#fff6e6';g.beginPath();g.moveTo(bx+24,byy-20);g.quadraticCurveTo(bx+50,byy+10,bx+46,byy+90);g.lineTo(bx+2,byy+90);g.quadraticCurveTo(bx-2,byy+10,bx+24,byy-20);g.fill();g.fillStyle='#e5383b';g.fillRect(bx+4,byy+40,40,7);g.fillStyle='#1d1426';g.fillRect(bx+12,byy+56,24,18)}
+const npc=[];{sd=3;const cols=['#ffd23f','#2ec4b6','#fff6e6','#b79cff','#ff8a5c','#7bd389','#8fc1ff'];for(let i=0;i<8;i++){const h=i%2===0,dir=rnd()<.5?1:-1,sp=(60+rnd()*60)*dir;if(h){const r=[0,5,10,15][i%4];npc.push({h,x:rnd()*21*T,y:r*T+T/2+(dir>0?14:-14),v:sp,c:cols[i%7]})}else{const c=[0,5,10,15,20][i%5];npc.push({h,x:c*T+T/2+(dir>0?-14:14),y:rnd()*ROWS*T,v:sp,c:cols[i%7]})}}}
+const car={x:5.5*T,y:5.5*T,a:0,v:0};let shake=0;
+const solid=(x,y)=>{const c=Math.floor(x/T),r=Math.floor(y/T);return c<0||r<0||c>=COLS||r>=ROWS||grid[r][c]!==0};
+function step(dt){for(const n of npc){if(n.h){n.x+=n.v*dt;if(n.x<-20)n.x=21*T;if(n.x>21*T)n.x=-20}else{n.y+=n.v*dt;if(n.y<-20)n.y=ROWS*T;if(n.y>ROWS*T)n.y=-20}}
+ if(mode!=='drive'){car.v*=.85;return}
+ const MAX=290,ACC=430;if(keys.u)car.v=Math.min(MAX,car.v+ACC*dt);else if(keys.d)car.v=Math.max(-130,car.v-ACC*1.5*dt);else car.v*=Math.pow(.25,dt);
+ const tn=2.9*dt*Math.max(-1,Math.min(1,car.v/110));if(keys.l)car.a-=tn;if(keys.r)car.a+=tn;
+ const RR=11,hit=(x,y)=>solid(x-RR,y-RR)||solid(x+RR,y-RR)||solid(x-RR,y+RR)||solid(x+RR,y+RR);const nx=car.x+Math.cos(car.a)*car.v*dt,ny=car.y+Math.sin(car.a)*car.v*dt;let b=false;
+ if(!hit(nx,car.y))car.x=nx;else b=true;if(!hit(car.x,ny))car.y=ny;else b=true;if(b){if(Math.abs(car.v)>150){sfx.thud();shake=.2}car.v*=.55}
+ for(const n of npc){const dx=car.x-n.x,dy=car.y-n.y,d=Math.hypot(dx,dy);if(d<24){if(Math.abs(car.v)>60){sfx.thud();shake=.25}car.v*=-.3;const px=car.x+dx/d*4,py=car.y+dy/d*4;if(!hit(px,py)){car.x=px;car.y=py}}}
+ if(R){runMission(dt);if(R&&R.time)hud();return}
+ if(S.m<5){const g=PL[MS[S.m].giver],d=Math.hypot(car.x-g.x*T,car.y-g.y*T);if(cool&&d>70)cool=false;
+  if(!cool&&d<30){car.v=0;const i=S.m;sfx.ok();talk(MS[i].intro,MS[i].s0,()=>begin(i),MS[i].chap);return}
+  setGT(`New mission at <b>${g.n}</b> · ${Math.round(d/6)} m`)}
+ else setGT('All missions done! Cruise around <b>Sunset Bay</b>')}
+
+const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1;
+const fit=()=>{dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr)};new ResizeObserver(fit).observe(cv);
+function drawCar(g,x,y,a,col,me,t,roof='#2a1a36'){g.save();g.translate(x,y);g.rotate(a);
+ if(me&&Math.abs(car.v)>5){const gr=g.createLinearGradient(16,0,110,0);gr.addColorStop(0,'rgba(255,240,180,.45)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.beginPath();g.moveTo(16,-8);g.lineTo(110,-38);g.lineTo(110,38);g.lineTo(16,8);g.fill()}
+ g.fillStyle='rgba(0,0,0,.4)';g.fillRect(-16,-8,36,22);g.fillStyle=col;g.beginPath();g.roundRect(-18,-10,36,20,6);g.fill();g.fillStyle=roof;g.fillRect(-4,-8,12,16);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(-16,-9,30,2);
+ if(me){g.fillStyle='#ffd23f';g.fillRect(-15,-2,9,4)}
+ g.fillStyle='#ffe9a8';g.fillRect(15,-8,3,4);g.fillRect(15,4,3,4);g.fillStyle='#ff3355';g.fillRect(-18,-8,2,4);g.fillRect(-18,4,2,4);g.restore()}
+function marker(x,y,label,t,col='#ffd23f'){const p=(t%1200)/1200;ctx.strokeStyle=col;ctx.globalAlpha=1-p;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,14+p*30,0,7);ctx.stroke();ctx.globalAlpha=.35;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();
+ const by=y-46-Math.sin(t/200)*5;ctx.beginPath();ctx.moveTo(x-10,by);ctx.lineTo(x+10,by);ctx.lineTo(x,by+14);ctx.fill();ctx.font='14px Bungee, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const tw=ctx.measureText(label).width+16;ctx.fillStyle='#1d1426';ctx.fillRect(x-tw/2,by-30,tw,24);ctx.fillStyle=col;ctx.fillText(label,x,by-17)}
+function draw(t){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;ctx.setTransform(dpr,0,0,dpr,0,0);const z=w<600?.78:1,vw=w/z,vh=h/z,WW=COLS*T,HH=ROWS*T;
+ let cx=WW>vw?Math.max(0,Math.min(WW-vw,car.x-vw/2)):(WW-vw)/2,cy=HH>vh?Math.max(0,Math.min(HH-vh,car.y-vh/2)):(HH-vh)/2;if(shake>0){cx+=(Math.random()-.5)*10;cy+=(Math.random()-.5)*10;shake-=1/60}
+ ctx.fillStyle='#1e7f96';ctx.fillRect(0,0,w,h);ctx.save();ctx.scale(z,z);ctx.translate(-cx,-cy);ctx.drawImage(city,0,0);
+ let goal=null;
+ if(R){if(R.m.kind==='tail'){const k=R.kane,d=Math.hypot(car.x-k.x,car.y-k.y);ctx.setLineDash([10,10]);ctx.lineWidth=3;ctx.strokeStyle=d>520?'#ff6b6b':'rgba(125,255,176,.8)';ctx.beginPath();ctx.arc(k.x,k.y,520,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(229,56,59,.25)';ctx.beginPath();ctx.arc(k.x,k.y,70,0,7);ctx.fill();ctx.strokeStyle='#e5383b';ctx.beginPath();ctx.arc(k.x,k.y,70,0,7);ctx.stroke();drawCar(ctx,k.x,k.y,k.a,'#f4f0e6',false,t,'#e5383b');ctx.font='12px Bungee, sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff6e6';ctx.fillText('KANE',k.x,k.y-24);goal={x:k.x,y:k.y}}
+  else{for(const n of R.left){const p=PL[n];marker(p.x*T,p.y*T,p.n,t)}const nb=R.left.map(n=>PL[n]).sort((a,b)=>Math.hypot(car.x-a.x*T,car.y-a.y*T)-Math.hypot(car.x-b.x*T,car.y-b.y*T))[0];if(nb)goal={x:nb.x*T,y:nb.y*T}}
+  for(const c of R.chasers)drawCar(ctx,c.x,c.y,c.a,'#2a2a34',false,t,(t%400<200)?'#e5383b':'#1d1426')}
+ else if(S.m<5&&S.intro){const g=PL[MS[S.m].giver];marker(g.x*T,g.y*T,'★ '+MS[S.m].t,t,'#ff8fb3');goal={x:g.x*T,y:g.y*T}}
+ for(const n of npc)drawCar(ctx,n.x,n.y,n.h?(n.v>0?0:P):(n.v>0?P/2:-P/2),n.c,false,t);
+ if(!(R&&R.inv>0&&Math.floor(t/90)%2))drawCar(ctx,car.x,car.y,car.a,'#ff4f8b',true,t);ctx.restore();
+ const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'rgba(255,120,60,.16)');sky.addColorStop(1,'rgba(90,30,120,.14)');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ const vg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);vg.addColorStop(0,'rgba(29,20,38,0)');vg.addColorStop(1,'rgba(29,20,38,.65)');ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+ if(goal&&mode==='drive'){const sx=(goal.x-cx)*z,sy=(goal.y-cy)*z;if(sx<0||sy<0||sx>w||sy>h){const px=(car.x-cx)*z,py=(car.y-cy)*z,a=Math.atan2(sy-py,sx-px),ex=Math.max(30,Math.min(w-30,px+Math.cos(a)*Math.min(w,h)*.38)),ey=Math.max(110,Math.min(h-30,py+Math.sin(a)*Math.min(w,h)*.38));ctx.save();ctx.translate(ex,ey);ctx.rotate(a);ctx.fillStyle='#ffd23f';ctx.strokeStyle='#1d1426';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-13);ctx.lineTo(-4,0);ctx.lineTo(-10,13);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw(t);requestAnimationFrame(loop)}
+
+/* ---------- input ---------- */
+const KM={ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r'};
+addEventListener('keydown',e=>{const k=KM[e.key];if(k&&mode==='drive'){keys[k]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+$$('.pad button').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on')},off=()=>{keys[k]=false;b.classList.remove('on')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault())});
+if(matchMedia('(pointer:coarse)').matches)app.classList.add('touch');addEventListener('touchstart',()=>app.classList.add('touch'),{once:true,passive:true});
+
+/* ---------- title and ending ---------- */
+function title(){setMode('title');const cont=S.intro;
+ show(`<div class="cut"><div class="scene">${SCN.arrive()}</div><div class="tbox"><h1 class="logo">Sunset Bay<br><span>Stories</span></h1><p class="tag">1986. A new kid in a seaside town, a crook with fake books, and five missions. Drive, collect, chase — and answer the accounts questions your crew radios in.</p><div class="acts">${cont?`<button class="hb go" id="cont" type="button">Continue · ${S.m>=5?'Free roam':'Mission '+(S.m+1)}</button><button class="hb" id="neu" type="button">New game</button>`:`<button class="hb go" id="neu" type="button">Start the story</button>`}</div><p class="keys">Drive with the arrow keys or WASD. On a phone, use the on-screen pad.</p></div><div class="tcast">${['KANE','MAYA','DEV','KABIR'].map((k,i)=>`<div>${body(k,i<2)}</div>`).join('')}</div></div>`,'ttl');
+ $('#neu').onclick=()=>{S={...S0,mute:S.mute};S.intro=true;save();R=null;talk(MS[0].intro,'arrive',()=>begin(0),MS[0].chap)};
+ if(cont){$('#cont').onclick=()=>{R=null;car.x=PL.GARAGE.x*T;car.y=PL.GARAGE.y*T;car.a=0;car.v=0;if(S.m===0)begin(0);else toDrive(true)};$('#cont').focus()}else $('#neu').focus()}
+function ending(){talk(ENDING,'bank',()=>{setMode('end');sfx.win();
+ show(`<section class="card" role="dialog" aria-label="The end"><header><span class="pt">${face('DEV')}</span><div><small>The end</small><strong>Dev &amp; Kabir Traders</strong></div></header><div class="bd"><p class="big">Case closed, partner!</p><p>Kane's fake sales are out in the open, and Sunset Bay has one honest shop with two owners.</p><div class="stats"><div><b>${fmt(S.money)}</b>money in hand</div><div><b>${S.right}/${S.asked}</b>questions right</div></div><div class="acts"><button class="hb alt" id="again" type="button">Play again</button><button class="hb go" id="roam" type="button">Free drive</button></div></div></section>`);
+ $('#roam').focus();$('#roam').onclick=()=>toDrive(true);$('#again').onclick=()=>{S={...S0,mute:S.mute};save();title()}},'The end')}
+
+/* ---------- boot ---------- */
+function start(data){if(data&&data.S)S={...S0,...data.S};else{try{const j=localStorage.getItem('sunsetbay1');if(j)S={...S0,...JSON.parse(j)}}catch(e){}}
+ window.claude?.hot?.snapshot?.(()=>({S}));window.__sb={car,get R(){return R},get S(){return S},get mode(){return mode}};buildCity();hud();title();requestAnimationFrame(loop)}
+if(document.fonts&&document.fonts.load)document.fonts.load('17px Bungee').finally(()=>{buildCity()});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

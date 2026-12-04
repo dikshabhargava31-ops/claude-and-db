@@ -63,3 +63,5 @@ The Creator Research Studio app (research, topics, scripts and content planning)
 ## Study games
 
 `games/ledger-city/index.html` is **Ledger City**, a story-driven side-scrolling platformer for Class 11 Accountancy (no build step). You run and jump through the city streets to five places, meeting the characters on the way, and each place is a mission: source documents, the accounting equation, journal entries, the bank reconciliation statement, and the trial balance with errors. Progress is saved in the browser.
+
+`games/sunset-bay/index.html` is **Sunset Bay Stories**, a simple top-down open-town driving game with a story (no build step). It opens with a story scene, then five driving missions (a first drive, a timed delivery, collecting dues, tailing a crook and a bank run with a chase). Questions come during each mission, not only at the end: characters call on the car radio partway through a drive, each customer asks one before paying, and every mission ends with one more. Progress is saved in the browser.
