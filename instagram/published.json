@@ -677,6 +677,13 @@
       "published_at": "2026-12-04T12:30+00:00",
       "media_id": "18355939372269824",
       "permalink": "https://www.instagram.com/reel/DghtTfEScOK/"
+    },
+    "parthu-20261205-1800-95jz": {
+      "account": "parthu",
+      "type": "carousel",
+      "published_at": "2026-12-05T12:31+00:00",
+      "media_id": "18093550880258665",
+      "permalink": "https://www.instagram.com/p/DgkSO-RHDtw/"
     }
   },
   "failed": {
@@ -691,10 +698,5 @@
       "last_try": "2026-10-28T10:53+00:00"
     }
   },
-  "claims": {
-    "parthu-20261205-1800-95jz": {
-      "run": "47497282026",
-      "at": "2026-12-05T12:30:00+00:00"
-    }
-  }
+  "claims": {}
 }
