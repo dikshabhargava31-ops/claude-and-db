@@ -364,13 +364,13 @@ function loginBox(opts) {
   let body = '';
   if (L.step === 'phone') body = `
     ${o.reason ? `<div class="note">${esc(o.reason)}</div>` : ''}
-    <div><h2>${esc(o.heading || 'Log in or sign up')}</h2><p class="muted" style="margin-top:6px">We'll send a 6-digit code on WhatsApp. No password needed.</p></div>
+    <div><h2>${esc(o.heading || 'Log in or sign up')}</h2><p class="muted" style="margin-top:6px">Get a code on WhatsApp.</p></div>
     <label class="field"><span>WhatsApp number</span><div class="phone"><span>+91</span><input data-in="phone" value="${esc(L.phone)}" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number"></div></label>
     ${L.err ? `<span class="err" role="alert">${esc(L.err)}</span>` : ''}
     <button class="btn lg" data-act="sendOtp">Send code on WhatsApp</button>
     <div class="or">or</div>
     <button class="btn lg line" style="color:var(--ink);border-color:var(--bd)" data-act="google"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--p);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--p)">G</span>Continue with Google</button>
-    <p class="sub" style="text-align:center;line-height:1.5">New here? The same steps create your free account. By continuing you agree to IPA's terms and privacy policy.</p>`;
+    <p class="sub" style="text-align:center;line-height:1.5">New here? This creates your account.</p>`;
   else if (L.step === 'otp') body = `
     <div><h2>Enter the code</h2><p class="muted" style="margin-top:6px">Sent on WhatsApp to +91 ${esc(masked)}. <button class="btn ghost" style="min-height:32px;padding:0;color:var(--p)" data-act="loginBack">Change number</button></p></div>
     <label class="field"><span>6-digit code</span><input class="otp" data-in="otp" value="${esc(L.otp)}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
@@ -379,7 +379,7 @@ function loginBox(opts) {
     <button class="btn ghost" style="color:var(--p)" data-act="resend">${L.resent ? 'Code sent again' : 'Resend code'}</button>
     <p class="sub" style="text-align:center">Demo: any 6 digits work.</p>`;
   else if (L.step === 'setup') body = `
-    <div><span style="font-size:13px;font-weight:600;color:var(--p)">First time only</span><h2 style="margin-top:4px">Tell us about you</h2><p class="muted" style="margin-top:6px;font-size:14px">So we show the right papers and tests.</p></div>
+    <div><h2>About you</h2></div>
     <label class="field"><span>Full name</span><input class="input" data-in="name" value="${esc(L.name)}" autocomplete="name" placeholder="Your name"></label>
     <div class="field"><span>Class</span><div class="chips">${['Class 10', 'Class 11', 'Class 12', 'Dropper'].map((c) => `<button class="chip" aria-pressed="${L.klass === c}" data-act="klass" data-v="${c}">${c}</button>`).join('')}</div></div>
     <div class="field"><span>Preparing for</span><div class="chips">${['Class 10 Boards', 'JEE Main 2027', 'JEE Main 2028'].map((c) => `<button class="chip" aria-pressed="${L.target === c}" data-act="target" data-v="${c}">${c}</button>`).join('')}</div></div>
@@ -410,41 +410,31 @@ function welcomePage() {
       <div class="hero">
         <div class="hero-copy">
           <span class="badge">IPA Institute, Ajmer · <span style="color:var(--s)">Class 10 and JEE Main</span></span>
-          <h1>Practise, revise and play. All in one place.</h1>
-          <p class="lead">Free Class 10 papers with solutions, NTA-style JEE Main mock tests with deep analysis, and quick games that make revision stick. One free login for all of it.</p>
+          <h1>Tests, papers and games. One place.</h1>
+          <p class="lead">Class 10 papers and JEE Main mock tests, free.</p>
           <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px">
-            <a class="btn o lg" href="#login">Create free account</a>
-            <a class="btn lg" style="background:transparent;border:1.5px solid rgba(255,255,255,.6)" href="#/resources">Browse free papers first</a>
+            <a class="btn o lg" href="#login">Sign up free</a>
+            <a class="btn lg" style="background:transparent;border:1.5px solid rgba(255,255,255,.6)" href="#/resources">Browse papers</a>
           </div>
-          <div class="ticks">${tick('No password, just WhatsApp')}${tick('Free to start')}${tick('Works on phone and laptop')}</div>
         </div>
-        <div style="flex:1 1 400px;display:flex;justify-content:center">${loginBox()}</div>
+        <div style="flex:1 1 300px;min-width:0;display:flex;justify-content:center">${loginBox()}</div>
       </div>
     </div>
   </section>
   <section style="padding:72px 24px 24px"><div class="wrap" style="display:flex;flex-direction:column;gap:32px">
-    <div style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center"><h2 style="font-size:clamp(28px,3vw,38px)">Everything you need, under one login</h2><p class="muted" style="font-size:17px;max-width:640px">Your tests, papers and games share one account, so your progress, mistakes and XP follow you everywhere.</p></div>
+    <div style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center"><h2 style="font-size:clamp(28px,3vw,38px)">What you get</h2></div>
     <div class="feature-grid">
-      <article class="feature" id="tests"><span class="ico" style="background:var(--t);color:var(--pd)">JEE</span><h3 style="font-size:22px">JEE Main Test Series</h3><p class="muted">NTA-style interface with a timer and question palette, +4/−1 marking and a full result after every test.</p><ul><li>Full Syllabus Mocks</li><li>Major Tests</li><li>PYQ Paper Mocks</li><li>PYQ Chapter Practice</li></ul><a class="btn line" style="align-self:flex-start" href="#/tests">See tests</a></article>
-      <article class="feature" id="papers"><span class="ico" style="background:#FFF4CC;color:#5C4200">PDF</span><h3 style="font-size:22px">Free Resources for Class 10</h3><p class="muted">Pick class, subject, resource and chapter. Every paper comes with its solution.</p><ul><li>CBSE sample, board and compartment papers</li><li>IPA sample papers and chapter tests</li><li>Case study and assertion–reason sheets</li><li>Facts and formula sheets</li></ul><a class="btn line" style="align-self:flex-start" href="#/resources">Browse papers</a></article>
-      <article class="feature" id="games"><span class="ico" style="background:#FFE3CC;color:#8A4A12">${svg(I.games, 26)}</span><h3 style="font-size:22px">Study games</h3><p class="muted">30-second rounds that turn formulas and facts into muscle memory, with XP for every right answer.</p><ul><li>Formula Flash</li><li>Math Rush</li><li>Element Match</li><li>Light Quest</li></ul><a class="btn line" style="align-self:flex-start" href="#/games">Play a game</a></article>
-    </div>
-  </div></section>
-  <section style="padding:48px 24px"><div class="wrap card" style="padding:40px;display:flex;flex-direction:column;gap:28px">
-    <h2 style="font-size:32px">Start in under a minute</h2>
-    <div class="steps3">
-      <div style="display:flex;gap:16px"><span class="num">1</span><div><div style="font-weight:600;font-size:18px">Enter your WhatsApp number</div><p class="muted" style="margin-top:4px">Or continue with Google. No password to remember.</p></div></div>
-      <div style="display:flex;gap:16px"><span class="num">2</span><div><div style="font-weight:600;font-size:18px">Type the 6-digit code</div><p class="muted" style="margin-top:4px">It arrives on WhatsApp in a few seconds.</p></div></div>
-      <div style="display:flex;gap:16px"><span class="num">3</span><div><div style="font-weight:600;font-size:18px">Tell us your class</div><p class="muted" style="margin-top:4px">First time only. We show the papers and tests that fit you.</p></div></div>
+      <article class="feature" id="tests"><span class="ico" style="background:var(--t);color:var(--pd)">JEE</span><h3 style="font-size:22px">JEE Main tests</h3><p class="muted">Timed, NTA-style mocks.</p><a class="btn line" style="align-self:flex-start" href="#/tests">See tests</a></article>
+      <article class="feature" id="papers"><span class="ico" style="background:#FFF4CC;color:#5C4200">PDF</span><h3 style="font-size:22px">Class 10 papers</h3><p class="muted">Papers with solutions.</p><a class="btn line" style="align-self:flex-start" href="#/resources">Browse papers</a></article>
+      <article class="feature" id="games"><span class="ico" style="background:#FFE3CC;color:#8A4A12">${svg(I.games, 26)}</span><h3 style="font-size:22px">Games</h3><p class="muted">30-second revision rounds.</p><a class="btn line" style="align-self:flex-start" href="#/games">Play a game</a></article>
     </div>
   </div></section>
   <section id="about" style="padding:24px 24px 72px"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:36px;align-items:center">
     <img src="${PHOTO}" alt="Dr. Priyanka Rathore" style="width:220px;height:220px;border-radius:50%;object-fit:cover;border:6px solid #fff">
     <div style="flex:1 1 380px;display:flex;flex-direction:column;gap:12px">
-      <span class="cap">Made by your teacher</span>
       <h2 style="font-size:34px">Dr. Priyanka Rathore</h2>
-      <p style="font-size:17px;line-height:1.6;color:#39415F;max-width:640px">IPA Institute, Ajmer.</p>
-      <a class="btn" style="align-self:flex-start" href="#login">Start practising free</a>
+      <p class="muted">IPA Institute, Ajmer</p>
+      <a class="btn" style="align-self:flex-start" href="#login">Start free</a>
     </div>
   </div></section>
   <footer class="site"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between"><span>© ${new Date().getFullYear()} Dr. Priyanka Rathore · IPA Institute, Ajmer</span><a href="#/resources">Free resources</a></div></footer>`;
@@ -455,11 +445,10 @@ function loginPage(params) {
     <section class="grid-bg" style="color:#fff;padding:36px 48px;display:flex;flex-direction:column;gap:28px">
       <a class="brand" href="#/" style="margin:0;align-self:flex-start"><img src="${LOGO}" alt=""><span><b>IPA</b><small>Back to home</small></span></a>
       <div style="margin:auto 0;display:flex;flex-direction:column;gap:18px;max-width:520px">
-        <h1 style="font-size:clamp(32px,4vw,46px);line-height:1.1">One login for tests, papers and games.</h1>
-        <p style="font-size:18px;color:var(--on)">Log in once and pick up where you left off, on your phone or laptop.</p>
-        ${row('JEE', '#fff', 'var(--p)', 'Your mock scores, accuracy and mistakes to revise')}
-        ${row('PDF', 'var(--s)', 'var(--ink)', 'Free papers and solutions, with your saved list')}
-        ${row('XP', 'var(--a)', 'var(--ink)', 'Game scores, XP and your daily streak')}
+        <h1 style="font-size:clamp(32px,4vw,46px);line-height:1.1">Log in to IPA</h1>
+        ${row('JEE', '#fff', 'var(--p)', 'Mock tests')}
+        ${row('PDF', 'var(--s)', 'var(--ink)', 'Free papers')}
+        ${row('XP', 'var(--a)', 'var(--ink)', 'Games')}
       </div>
     </section>
     <section style="display:flex;align-items:center;justify-content:center;padding:40px 16px">${loginBox({ heading: 'Log in to continue', reason: params.reason })}</section>
@@ -479,7 +468,7 @@ function shell(page, inner) {
       <div class="me">
         ${u ? `<div style="display:flex;align-items:center;gap:12px;padding:0 6px"><span class="avatar">${esc(initials())}</span><span style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name.toUpperCase())}</b><small style="color:var(--on)">${esc(u.klass)}${u.city ? ' · ' + esc(u.city) : ''}</small></span></div>
         <button class="btn" style="background:transparent;border:1.5px solid rgba(255,255,255,.5)" data-act="logout">${svg(I.logout, 18)}Log out</button>`
-        : `<p style="font-size:14px;color:var(--on);padding:0 6px">Log in to save your scores, papers and XP.</p><a class="btn o" href="#/login">Log in or sign up</a>`}
+        : `<a class="btn o" href="#/login">Log in or sign up</a>`}
       </div>
     </aside>
     <main class="main" id="main">
@@ -531,7 +520,7 @@ function homeView() {
     <div style="flex:999 1 380px;display:flex;flex-direction:column;gap:14px">
       <span class="badge" style="font-size:14px">${esc(dateLine())}${S.user ? ` · <span style="color:var(--s)">Target: ${esc(S.user.target)}</span>` : ''}</span>
       <h1>${hero}</h1>
-      <p style="font-size:17px;color:var(--on)">${isJee() ? 'Consistency beats intensity. One test a day keeps the rank going up.' : 'A paper a day makes the boards easy.'}</p>
+      <p style="font-size:17px;color:var(--on)">${isJee() ? 'One test a day.' : 'One paper a day.'}</p>
       <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:6px">
         ${isJee() ? `<a class="btn o lg" href="#/test/fsm3">Start a mock test ${svg(I.arrow, 18)}</a><span style="color:var(--on)">Next up: Full Syllabus Mock 3</span>` : `<a class="btn o lg" href="${rlink('Mathematics', 'CBSE Sample Papers')}">Open a sample paper ${svg(I.arrow, 18)}</a>`}
       </div>
@@ -552,13 +541,13 @@ function homeView() {
     <section class="card wide"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:22px;font-weight:600">Up next today</h2><span class="sub">${doneN} of 3 done</span></div>
       ${ups.map((u) => `<div class="row" style="opacity:${S.done[u.id] ? .55 : 1}"><label style="width:44px;height:44px;display:grid;place-items:center;cursor:pointer"><input type="checkbox" data-act="toggleDone" data-v="${u.id}" ${S.done[u.id] ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--p)"><span class="sr">Mark ${esc(u.name)} done</span></label><div class="grow"><div class="title" style="text-decoration:${S.done[u.id] ? 'line-through' : 'none'}">${esc(u.name)}</div><div class="sub">${esc(u.meta)}</div></div><span class="pill" style="background:${u.bg};color:${u.fg}">${u.pill}</span><a class="btn line sm" href="${u.href}">${u.cta}</a></div>`).join('')}
     </section>
-    <section class="daily narrow"><span class="cap" style="color:#8A4A12">Daily game</span><h2 style="font-size:22px">Formula Flash</h2><p style="color:#6B3A10;font-size:14px;max-width:240px">30 seconds of physics formulas. 10 XP for every right answer.</p><a class="btn o" style="align-self:flex-start;margin-top:auto" href="#/game/formula">Play now</a></section>
+    <section class="daily narrow"><span class="cap" style="color:#8A4A12">Daily game</span><h2 style="font-size:22px">Formula Flash</h2><p style="color:#6B3A10;font-size:14px;max-width:240px">30 seconds · 10 XP each</p><a class="btn o" style="align-self:flex-start;margin-top:auto" href="#/game/formula">Play now</a></section>
   </div></div>`;
 }
 function testsView() {
   const list = TESTS.filter((t) => T.testFilter === 'All' || t.kind === T.testFilter);
   return `<section class="card" style="display:flex;flex-direction:column;gap:18px">
-    <div><h1 style="font-size:30px">JEE Main Test Series</h1><p class="muted" style="margin-top:6px">NTA-style tests with instant analysis. +4 for a right answer, −1 for a wrong one, 0 if skipped.</p></div>
+    <div><h1 style="font-size:30px">JEE Main Test Series</h1><p class="muted" style="margin-top:6px">+4 right · −1 wrong</p></div>
     <div class="chips">${TEST_KINDS.map((k) => `<button class="chip" aria-pressed="${T.testFilter === k}" data-act="testFilter" data-v="${k}">${k}</button>`).join('')}</div>
     <div>${list.map((t) => { const b = S.best[t.id]; return `<div class="row"><span style="width:48px;height:48px;border-radius:12px;background:var(--t);color:var(--pd);display:grid;place-items:center;font-weight:700;font-size:13px">${t.mark}</span><div class="grow"><div class="title" style="font-size:16px">${esc(t.name)}</div><div class="sub">${esc(t.meta)}</div></div><span class="sub" style="width:130px">${b != null ? 'Best ' + b + ' / ' + t.qs.length * 4 : 'Not attempted'}</span><a class="btn line sm" href="#/test/${t.id}">${b != null ? 'Reattempt' : 'Start'}</a></div>`; }).join('')}</div>
   </section>`;
@@ -638,7 +627,7 @@ function resourcesView() {
   const n = (on, k) => `<span class="n${on ? ' on' : ''}">${k}</span>`;
   return `<div style="display:flex;flex-direction:column;gap:20px">
   <section class="card" style="display:flex;flex-direction:column;gap:22px">
-    <div><h1 style="font-size:30px">Free Resources</h1><p class="muted" style="margin-top:6px">Sample papers, CBSE papers, chapter tests and practice sheets for Class 10, with solutions.</p></div>
+    <div><h1 style="font-size:30px">Free Resources</h1><p class="muted" style="margin-top:6px">Class 10 · with solutions</p></div>
     ${S.user ? '' : `<div class="note">Browsing as a guest. <a href="#/login?next=${encodeURIComponent('#/resources')}" style="font-weight:600">Log in</a> to download papers.</div>`}
     <div class="step">${n(true, 1)}<div><span class="cap">Class</span><div class="chips" style="align-items:center"><button class="chip" aria-pressed="true">Class 10</button><span class="sub">Preparing for JEE? <a href="#/tests" style="font-weight:600">Go to the test series</a></span></div></div></div>
     <div class="step">${n(!!T.rSubject, 2)}<div><span class="cap">Subject</span><div class="chips">${Object.keys(CHAPTERS).map((c) => `<button class="chip" aria-pressed="${T.rSubject === c}" data-act="rSubject" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div></div></div>
@@ -650,7 +639,7 @@ function resourcesView() {
 }
 function gamesView() {
   return `<section class="card" style="display:flex;flex-direction:column;gap:18px">
-    <div><h1 style="font-size:30px">Games</h1><p class="muted" style="margin-top:6px">30-second rounds. Every right answer earns 10 XP${S.user ? '' : ' once you log in'}.</p></div>
+    <div><h1 style="font-size:30px">Games</h1><p class="muted" style="margin-top:6px">30 seconds · 10 XP each</p></div>
     <div class="games">${GAMES.map((g) => `<div class="gcard"><div class="art" style="background:${g.tint}">${esc(g.mark)}</div><div class="in"><b style="font-size:17px">${esc(g.name)}</b><span class="sub">${esc(g.meta)}</span><span style="font-size:13px;color:var(--p);font-weight:600">${S.gameBest[g.id] ? 'Your best: ' + S.gameBest[g.id] + ' right' : 'Not played yet'}</span><a class="btn o sm" style="align-self:flex-start" href="#/game/${g.id}">Play</a></div></div>`).join('')}</div>
   </section>`;
 }
