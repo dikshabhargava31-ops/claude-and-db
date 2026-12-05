@@ -1,0 +1,46 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Inter',sans-serif}
+#root .abs{position:absolute}
+#root .chip{position:absolute;left:0;width:1080px;text-align:center}
+#root .chip span{display:inline-block;padding:18px 36px;border-radius:999px;font:900 54px/1.05 'Inter',sans-serif;
+  letter-spacing:-.01em;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+#root .card{position:absolute;border-radius:34px;box-shadow:0 14px 0 rgba(0,0,0,.14),0 24px 50px rgba(0,0,0,.18)}
+#root .bub{position:absolute;background:#fff;border-radius:34px;padding:22px 30px;font:800 40px/1.2 'Inter',sans-serif;color:#28233A;
+  box-shadow:0 10px 0 rgba(0,0,0,.12);text-align:center}
+#root .bub:after{content:'';position:absolute;bottom:-26px;left:var(--tail,60px);border:16px solid transparent;border-top:20px solid #fff;border-bottom:0}
+#root .em{color:#E8553B}
+#root .em2{color:#7A3CC8}
+</style>
+  <div id="root" data-composition-id="s10" data-width="1080" data-height="1920" data-layout-allow-overlap data-layout-allow-overflow>
+    <div id="s10-stage" class="abs" style="inset:0;background:#CDEBDF">
+      
+  <div class="abs" style="inset:0;background:#CDEBDF"></div>
+  <div class="abs" style="left:0;top:0;width:1080px;height:1920px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 60px,transparent 60px 120px)"></div>
+  <div class="abs" style="left:60px;top:520px;width:200px;height:240px;border-radius:16px;background:#9FD4E8;border:14px solid #FFFFFF;box-shadow:0 6px 0 rgba(0,0,0,.08)">
+     <div class="abs" style="left:78px;top:0;width:16px;height:212px;background:#fff"></div></div>
+  <div class="abs" style="left:840px;top:540px;width:170px;height:200px;">
+     <div class="abs" style="left:0;top:60px;width:170px;height:14px;background:#8A5A36;border-radius:6px"></div>
+     <div class="abs" style="left:14px;top:0;width:26px;height:60px;background:#E8553B;border-radius:4px"></div>
+     <div class="abs" style="left:44px;top:10px;width:22px;height:50px;background:#127A73;border-radius:4px"></div>
+     <div class="abs" style="left:70px;top:4px;width:28px;height:56px;background:#F4C542;border-radius:4px"></div>
+     <div class="abs" style="left:110px;top:20px;width:40px;height:40px;background:#6BB36B;border-radius:50% 50% 8px 8px"></div></div>
+  <div class="abs" style="left:0;top:1180px;width:1080px;height:740px;background:#B9875A"></div>
+  <div class="abs" style="left:0;top:1180px;width:1080px;height:18px;background:#8F6440"></div>
+  <div class="abs" style="left:0;top:1198px;width:1080px;height:722px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 4px,transparent 4px 180px)"></div>
+  <div id="s10-bk" class="abs" style="left:330px;top:600px;width:420px;height:546px;border-radius:10px;background:#3D63C9;
+      box-shadow:0 8px 0 rgba(0,0,0,.2);transform:rotate(0deg);color:#fff;font:900 63px/1.05 Inter;display:flex;align-items:center;justify-content:center;text-align:center">
+      <div style="border:4px solid rgba(255,255,255,.7);padding:25px;border-radius:6px">BADI COACHING<br>KA PLAN</div></div><div id="s10-x" class="abs" style="left:290px;top:620px;width:500px;font:900 520px/1 Inter;color:#E8553B;text-align:center;opacity:0;text-shadow:0 10px 0 rgba(0,0,0,.15)">✕</div><div id="s10-c1" class="chip" style="top:260px"><span id="s10-c1-in" style="background:#E8553B;color:#fff;font-size:60px;transform:rotate(0deg)"><span style="background:#fff;color:#E8553B;padding:0 10px;border-radius:10px">COPY</span> mat kijiye</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s10-stage",{x:1080},{x:0,duration:0.22,ease:"power2.out"},0);
+    tl.fromTo("#s10-bk",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(2.2)"},0.100);
+    tl.fromTo("#s10-x",{scale:1.8,opacity:0},{scale:1,opacity:1,duration:.18,ease:"power3.in"},0.900);
+    tl.fromTo("#s10-c1-in",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(2.2)"},0.300);
+    tl.to("#s10-stage",{x:-1080,duration:0.22,ease:"power2.in"},2.709);
+    tl.set("#s10-stage",{},2.929);
+    window.__timelines["s10"] = tl;
+  </script>
+</template>

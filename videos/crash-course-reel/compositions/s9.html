@@ -1,0 +1,41 @@
+<template>
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Inter',sans-serif}
+#root .abs{position:absolute}
+#root .chip{position:absolute;left:0;width:1080px;text-align:center}
+#root .chip span{display:inline-block;padding:18px 36px;border-radius:999px;font:900 54px/1.05 'Inter',sans-serif;
+  letter-spacing:-.01em;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+#root .card{position:absolute;border-radius:34px;box-shadow:0 14px 0 rgba(0,0,0,.14),0 24px 50px rgba(0,0,0,.18)}
+#root .bub{position:absolute;background:#fff;border-radius:34px;padding:22px 30px;font:800 40px/1.2 'Inter',sans-serif;color:#28233A;
+  box-shadow:0 10px 0 rgba(0,0,0,.12);text-align:center}
+#root .bub:after{content:'';position:absolute;bottom:-26px;left:var(--tail,60px);border:16px solid transparent;border-top:20px solid #fff;border-bottom:0}
+#root .em{color:#E8553B}
+#root .em2{color:#7A3CC8}
+</style>
+  <div id="root" data-composition-id="s9" data-width="1080" data-height="1920" data-layout-allow-overlap data-layout-allow-overflow>
+    <div id="s9-stage" class="abs" style="inset:0;background:linear-gradient(180deg,#FFE6D6,#FFD1BD)">
+      <div id="s9-c1" class="chip" style="top:250px"><span id="s9-c1-in" style="background:#28233A;color:#fff;font-size:46px;transform:rotate(0deg)">PSYCHOLOGY</span></div><div id="s9-card" class="card" style="left:100px;top:560px;width:880px;background:#fff;overflow:hidden">
+      <div style="background:#127A73;color:#fff;padding:30px 40px;font:900 58px/1 Inter;letter-spacing:.02em">HAWTHORNE EFFECT</div>
+      <div style="padding:40px 44px 50px;font:900 70px/1.2 Inter;color:#28233A"><span id="s9-w0" style="opacity:0;display:inline-block;margin-right:14px">People</span><span id="s9-w1" style="opacity:0;display:inline-block;margin-right:14px">do</span><span id="s9-w2" style="opacity:0;display:inline-block;margin-right:14px"><span class="em">better</span></span><span id="s9-w3" style="opacity:0;display:inline-block;margin-right:14px">when</span><span id="s9-w4" style="opacity:0;display:inline-block;margin-right:14px">they</span><span id="s9-w5" style="opacity:0;display:inline-block;margin-right:14px">feel</span><span id="s9-w6" style="opacity:0;display:inline-block;margin-right:14px"><span class="em2">noticed.</span></span></div>
+      <div id="s9-eye" class="abs" style="right:40px;bottom:30px;font:400 110px/1 Inter">👁️</div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s9-stage",{x:1080},{x:0,duration:0.22,ease:"power2.out"},0);
+    tl.fromTo("#s9-c1-in",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(2.2)"},0.050);
+    tl.fromTo("#s9-card",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(2.2)"},0.300);
+    tl.set("#s9-eye",{opacity:0},0);
+    tl.to("#s9-w0",{opacity:1,duration:.12},3.13);
+    tl.to("#s9-w1",{opacity:1,duration:.12},3.37);
+    tl.to("#s9-w2",{opacity:1,duration:.12},3.60);
+    tl.to("#s9-w3",{opacity:1,duration:.12},3.84);
+    tl.to("#s9-w4",{opacity:1,duration:.12},4.08);
+    tl.to("#s9-w5",{opacity:1,duration:.12},4.32);
+    tl.to("#s9-w6",{opacity:1,duration:.12},4.55);
+    tl.fromTo("#s9-eye",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(2.2)"},4.791);
+    tl.to("#s9-stage",{x:-1080,duration:0.22,ease:"power2.in"},5.899);
+    tl.set("#s9-stage",{},6.119);
+    window.__timelines["s9"] = tl;
+  </script>
+</template>
