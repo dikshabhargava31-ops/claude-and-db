@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JEE Main practice portal: static ads</title>
+<style>
+  /* ---- Edit these two lines to rebrand every ad ---- */
+  :root { --brand: "YourApp"; }
+  /* --------------------------------------------------- */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #222; display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; font-family: "Inter", sans-serif; }
+  .ad { width: 1080px; height: 1350px; position: relative; overflow: hidden; flex: none; }
+  .display { font-family: "Inter Display", "Inter", sans-serif; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .brand::before { content: var(--brand); }
+  .cta { display: inline-flex; align-items: center; gap: 14px; padding: 26px 44px; border-radius: 999px;
+         font: 700 34px "Inter Display", sans-serif; letter-spacing: -0.01em; white-space: nowrap; }
+
+  /* ===== 1. Periodic table ===== */
+  #ad1 { background: radial-gradient(circle at 50% 42%, #1b2a6b 0%, #0b1030 62%, #060818 100%); color: #fff; }
+  #ad1 .eyebrow { position: absolute; top: 90px; left: 0; right: 0; text-align: center; font: 600 26px "JetBrains Mono"; letter-spacing: .3em; color: #8ea2ff; }
+  #ad1 .row { position: absolute; top: 200px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; }
+  #ad1 .el { width: 180px; height: 210px; border: 3px solid #34407e; border-radius: 14px; padding: 16px 18px; color: #5a68a8; display: flex; flex-direction: column; }
+  #ad1 .el .n { font: 600 22px "JetBrains Mono"; }
+  #ad1 .el .s { font: 800 86px "Inter Display"; line-height: 1; margin-top: 14px; }
+  #ad1 .el .nm { font: 500 20px "Inter"; margin-top: auto; }
+  #ad1 .hero { position: absolute; top: 470px; left: 50%; transform: translateX(-50%); width: 470px; height: 520px;
+               background: linear-gradient(160deg, #ffd84d, #ff9f1c); border-radius: 30px; color: #1a1300; padding: 32px 38px;
+               box-shadow: 0 0 0 10px rgba(255,200,60,.15), 0 0 120px 30px rgba(255,170,40,.45); display: flex; flex-direction: column; }
+  #ad1 .hero .top { display: flex; justify-content: space-between; font: 700 40px "JetBrains Mono"; }
+  #ad1 .hero .s { font: 900 230px "Inter Display"; line-height: .9; letter-spacing: -0.04em; margin-top: 20px; }
+  #ad1 .hero .nm { font: 800 44px "Inter Display"; margin-top: 14px; }
+  #ad1 .hero .mass { font: 500 24px "JetBrains Mono"; margin-top: auto; opacity: .75; }
+  #ad1 .copy { position: absolute; bottom: 90px; left: 80px; right: 80px; text-align: center; }
+  #ad1 h1 { font: 800 60px/1.08 "Inter Display"; letter-spacing: -0.02em; }
+  #ad1 p { font: 500 30px "Inter"; color: #b8c3ff; margin-top: 22px; }
+  #ad1 .brand { color: #ffd84d; font-weight: 800; }
+
+  /* ===== 2. OMR sheet ===== */
+  #ad2 { background: #fbf6ea; color: #2b1b1b; }
+  #ad2 .sheet { position: absolute; inset: 56px; border: 4px solid #d2475a; border-radius: 8px; }
+  #ad2 .hdr { display: flex; justify-content: space-between; align-items: center; padding: 26px 36px; border-bottom: 3px solid #d2475a; color: #d2475a; }
+  #ad2 .hdr b { font: 800 30px "Inter Display"; letter-spacing: .06em; }
+  #ad2 .roll { display: flex; gap: 6px; }
+  #ad2 .roll span { width: 34px; height: 42px; border: 2px solid #d2475a; font: 700 24px "JetBrains Mono"; display: grid; place-items: center; color: #2b1b1b; }
+  #ad2 h1 { font: 900 74px/1.02 "Inter Display"; letter-spacing: -0.03em; padding: 46px 40px 0; }
+  #ad2 h1 em { font-style: normal; color: #d2475a; }
+  #ad2 .grid { display: grid; grid-template-columns: repeat(31, 27px); gap: 2px; justify-content: center; margin-top: 50px; }
+  #ad2 .b { width: 27px; height: 27px; border-radius: 50%; border: 2px solid #e29aa4; font: 600 11px "Inter"; color: #e29aa4; display: grid; place-items: center; }
+  #ad2 .b.on { background: #1d1414; border-color: #1d1414; color: transparent; }
+  #ad2 .ins { margin: 44px 40px 0; border: 2px dashed #e29aa4; border-radius: 8px; padding: 26px 30px; }
+  #ad2 .ins b { font: 800 22px "JetBrains Mono"; color: #d2475a; letter-spacing: .12em; }
+  #ad2 .ins ol { margin: 14px 0 0 30px; font: 500 28px/1.55 "Inter"; }
+  #ad2 .foot { position: absolute; left: 40px; right: 40px; bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end; }
+  #ad2 .foot p { font: 500 30px/1.35 "Inter"; max-width: 520px; }
+  #ad2 .foot .brand { font-weight: 800; color: #d2475a; }
+  #ad2 .cta { background: #d2475a; color: #fff; }
+
+  /* ===== 3. Notebook equation ===== */
+  #ad3 { background-color: #fdfdf8;
+         background-image: linear-gradient(90deg, transparent 138px, #ef8a8a 138px, #ef8a8a 141px, transparent 141px),
+                           repeating-linear-gradient(180deg, transparent 0 53px, #b9d3ee 53px 55px);
+         color: #14213d; }
+  #ad3 .holes { position: absolute; left: 44px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
+  #ad3 .holes i { width: 40px; height: 40px; border-radius: 50%; background: #222; box-shadow: inset 0 4px 6px #000; }
+  #ad3 .wrap { position: absolute; left: 190px; right: 70px; top: 120px; }
+  #ad3 .q { font: 600 30px "JetBrains Mono"; color: #ef6b6b; }
+  #ad3 .eq { font-family: "DejaVu Serif", serif; font-style: italic; margin-top: 60px; display: flex; align-items: center; gap: 24px; font-size: 96px; }
+  #ad3 .eq2 { font-family: "DejaVu Serif", serif; font-style: italic; font-size: 110px; margin: 30px 0 0 60px; }
+  #ad3 .lim { display: inline-flex; flex-direction: column; align-items: center; font-style: normal; }
+  #ad3 .lim small { white-space: nowrap; font-size: 34px; font-style: italic; margin-top: -6px; }
+  #ad3 .eq .hl { background: linear-gradient(180deg, transparent 55%, #ffe36e 55%); padding: 0 8px; }
+  #ad3 .proof { margin-top: 90px; font: 500 38px/1.75 "DejaVu Serif", serif; font-style: italic; color: #33415c; }
+  #ad3 .proof b { font-style: normal; color: #14213d; }
+  #ad3 .qed { margin-top: 40px; font: 700 52px "DejaVu Serif"; color: #2a9d5c; }
+  #ad3 .bottom { position: absolute; left: 190px; right: 70px; bottom: 90px; display: flex; align-items: center; justify-content: space-between; }
+  #ad3 .bottom p { font: 600 30px "Inter"; }
+  #ad3 .bottom .brand { color: #2a5bd7; font-weight: 800; }
+  #ad3 .cta { background: #14213d; color: #fff; }
+
+  /* ===== 4. Boarding pass ===== */
+  #ad4 { background: linear-gradient(180deg, #0e7c86 0%, #0a4f63 100%); color: #fff; }
+  #ad4 h1 { position: absolute; top: 100px; left: 80px; right: 80px; font: 900 78px/1.02 "Inter Display"; letter-spacing: -0.03em; }
+  #ad4 h1 span { color: #ffd166; }
+  #ad4 .pass { position: absolute; top: 420px; left: 80px; right: 80px; height: 560px; background: #fff; border-radius: 32px; color: #10242b; display: flex; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,.35); }
+  #ad4 .main { flex: 1; padding: 40px 46px; position: relative; }
+  #ad4 .stub { width: 260px; border-left: 4px dashed #c9d6da; padding: 40px 30px; background: #f4f8f9; display: flex; flex-direction: column; }
+  #ad4 .lbl { font: 600 18px "JetBrains Mono"; letter-spacing: .15em; color: #6b8b94; }
+  #ad4 .val { font: 800 32px "Inter Display"; margin-top: 6px; }
+  #ad4 .airline { display: flex; justify-content: space-between; align-items: center; font: 800 28px "Inter Display"; color: #0e7c86; }
+  #ad4 .route { display: flex; align-items: center; justify-content: space-between; margin-top: 40px; }
+  #ad4 .city { font: 900 96px "Inter Display"; letter-spacing: -0.03em; line-height: 1; }
+  #ad4 .plane { flex: 1; margin: 0 24px; border-top: 4px dotted #9fb8be; position: relative; }
+  #ad4 .plane::after { content: "✈"; position: absolute; left: 50%; top: -34px; transform: translateX(-50%); font-size: 52px; color: #0e7c86; background: #fff; padding: 0 10px; font-family: "DejaVu Sans"; }
+  #ad4 .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px 20px; margin-top: 50px; }
+  #ad4 .bar { margin-top: auto; height: 120px; background: repeating-linear-gradient(90deg, #10242b 0 4px, transparent 4px 7px, #10242b 7px 9px, transparent 9px 14px, #10242b 14px 20px, transparent 20px 23px); }
+  #ad4 .notch { position: absolute; width: 56px; height: 56px; background: #0b5d70; border-radius: 50%; right: 232px; }
+  #ad4 .foot { position: absolute; bottom: 100px; left: 80px; right: 80px; display: flex; justify-content: space-between; align-items: center; }
+  #ad4 .foot p { font: 500 30px/1.35 "Inter"; max-width: 520px; color: #cfeef0; }
+  #ad4 .foot .brand { color: #fff; font-weight: 800; }
+  #ad4 .cta { background: #ffd166; color: #10242b; }
+
+  /* ===== 5. Lock screen ===== */
+  #ad5 { background: linear-gradient(200deg, #ff7a59 0%, #c2357a 45%, #3b1c71 100%); color: #fff; }
+  #ad5 .sub { position: absolute; top: 280px; left: 80px; font: 600 34px "Inter"; opacity: .92; }
+  #ad5 h1 { position: absolute; top: 90px; left: 80px; right: 60px; font: 900 80px/1 "Inter Display"; letter-spacing: -0.035em; }
+  #ad5 .phone { position: absolute; top: 380px; left: 50%; transform: translateX(-50%); width: 720px; height: 1180px; border-radius: 80px; background: rgba(10,6,30,.55); border: 14px solid #0d0a1c; padding: 70px 34px; box-shadow: 0 40px 100px rgba(0,0,0,.45); }
+  #ad5 .time { text-align: center; font: 300 130px "Inter Display"; letter-spacing: -0.04em; line-height: 1; }
+  #ad5 .date { text-align: center; font: 500 28px "Inter"; opacity: .8; margin-top: 8px; }
+  #ad5 .n { margin-top: 22px; background: rgba(255,255,255,.88); color: #15121f; border-radius: 30px; padding: 22px 26px; display: flex; gap: 20px; }
+  #ad5 .n:first-of-type { margin-top: 44px; }
+  #ad5 .ic { width: 66px; height: 66px; border-radius: 16px; flex: none; display: grid; place-items: center; font: 900 30px "Inter Display"; color: #fff; }
+  #ad5 .n .t { display: flex; justify-content: space-between; font: 700 22px "Inter"; color: #6a6478; }
+  #ad5 .n .m { font: 600 27px/1.3 "Inter"; margin-top: 4px; }
+  #ad5 .tag { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font: 600 30px "Inter"; z-index: 2; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
+
+  /* ===== 6. Question 1 of 4000 ===== */
+  #ad6 { background: #ffe14d; color: #111; }
+  #ad6 .count { position: absolute; top: 110px; left: 80px; font: 700 32px "JetBrains Mono"; }
+  #ad6 .count span { background: #111; color: #ffe14d; padding: 6px 16px; border-radius: 8px; }
+  #ad6 .big { position: absolute; top: 200px; left: 56px; font: 900 440px/0.86 "Inter Display"; letter-spacing: -0.06em; }
+  #ad6 .of { position: absolute; top: 590px; left: 80px; font: 800 64px "Inter Display"; letter-spacing: -0.02em; }
+  #ad6 .of b { font-weight: 900; }
+  #ad6 .track { position: absolute; top: 720px; left: 80px; right: 80px; height: 40px; border: 5px solid #111; border-radius: 999px; }
+  #ad6 .track i { position: absolute; left: 4px; top: 4px; bottom: 4px; width: 22px; background: #111; border-radius: 999px; }
+  #ad6 .pct { position: absolute; top: 780px; left: 80px; right: 80px; display: flex; justify-content: space-between; font: 600 24px "JetBrains Mono"; }
+  #ad6 h1 { position: absolute; top: 880px; left: 80px; right: 80px; font: 900 96px/0.98 "Inter Display"; letter-spacing: -0.04em; }
+  #ad6 .foot { position: absolute; bottom: 90px; left: 80px; right: 80px; display: flex; justify-content: space-between; align-items: center; }
+  #ad6 .foot p { font: 600 30px/1.35 "Inter"; max-width: 480px; }
+  #ad6 .foot .brand { font-weight: 900; }
+  #ad6 .cta { background: #111; color: #ffe14d; }
+</style>
+</head>
+<body>
+
+<!-- 1. Periodic table -->
+<div class="ad" id="ad1">
+  <div class="eyebrow">THE PERIODIC TABLE OF JEE</div>
+  <div class="row">
+    <div class="el"><span class="n">01</span><span class="s">Ph</span><span class="nm">Physics</span></div>
+    <div class="el"><span class="n">02</span><span class="s">Ch</span><span class="nm">Chemistry</span></div>
+    <div class="el"><span class="n">03</span><span class="s">Ma</span><span class="nm">Maths</span></div>
+  </div>
+  <div class="hero">
+    <div class="top"><span>4000+</span><span>JEE</span></div>
+    <div class="s">Pr</div>
+    <div class="nm">Practice</div>
+    <div class="mass">Atomic mass: your rank</div>
+  </div>
+  <div class="copy">
+    <h1>The one element every topper has in common.</h1>
+    <p>4000+ JEE Main questions. Practise them all on <span class="brand"></span>.</p>
+  </div>
+</div>
+
+<!-- 2. OMR sheet -->
+<div class="ad" id="ad2">
+  <div class="sheet">
+    <div class="hdr"><b>JEE MAIN · PRACTICE SHEET</b>
+      <div class="roll"><span>4</span><span>0</span><span>0</span><span>0</span><span>+</span></div></div>
+    <h1>Fill 4000 bubbles <em>before</em> you fill the real ones.</h1>
+    <div class="grid" id="omr"></div>
+    <div class="ins"><b>INSTRUCTIONS TO CANDIDATES</b>
+      <ol><li>Solve one chapter at a time.</li><li>Review every wrong answer.</li><li>Repeat until 4000 feels easy.</li></ol></div>
+    <div class="foot">
+      <p>4000+ JEE Main questions, ready when you are on <span class="brand"></span>.</p>
+      <span class="cta">Start practising →</span>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Notebook equation -->
+<div class="ad" id="ad3">
+  <div class="holes"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="q">Q. Prove that you're JEE-ready.</div>
+    <div class="eq">
+      <span class="lim">lim<small>n → 4000</small></span>
+      <span>Practice(n)</span>
+    </div>
+    <div class="eq2">= <span class="hl" style="background:linear-gradient(180deg,transparent 55%,#ffe36e 55%);padding:0 10px">Your Rank</span></div>
+    <div class="proof">
+      Given: <b>4000+ JEE Main questions</b><br>
+      Let: a little better than yesterday<br>
+      Then: concepts ⟶ speed ⟶ confidence
+    </div>
+    <div class="qed">∴ Hence proved. ∎</div>
+  </div>
+  <div class="bottom">
+    <p>Do the proof on <span class="brand"></span>.</p>
+    <span class="cta">Start practising →</span>
+  </div>
+</div>
+
+<!-- 4. Boarding pass -->
+<div class="ad" id="ad4">
+  <h1>Your boarding pass is <span>4000 questions</span> long.</h1>
+  <div class="pass">
+    <div class="main">
+      <div class="airline"><span class="brand"></span><span class="mono" style="font-size:22px;color:#6b8b94">BOARDING PASS</span></div>
+      <div class="route">
+        <div><div class="lbl">FROM</div><div class="city">C12</div><div class="val" style="font-size:22px;color:#6b8b94">Class 12</div></div>
+        <div class="plane"></div>
+        <div style="text-align:right"><div class="lbl">TO</div><div class="city">IIT</div><div class="val" style="font-size:22px;color:#6b8b94">or the NIT you want</div></div>
+      </div>
+      <div class="grid4">
+        <div><div class="lbl">FLIGHT</div><div class="val">JEE-MAIN</div></div>
+        <div><div class="lbl">GATE</div><div class="val">Practice</div></div>
+        <div><div class="lbl">SEAT</div><div class="val">Yours</div></div>
+        <div><div class="lbl">LUGGAGE</div><div class="val">4000+ Qs</div></div>
+        <div><div class="lbl">CLASS</div><div class="val">PCM</div></div>
+        <div><div class="lbl">BOARDING</div><div class="val">Now</div></div>
+      </div>
+    </div>
+    <div class="stub">
+      <div class="lbl">PASSENGER</div><div class="val">You</div>
+      <div class="lbl" style="margin-top:28px">QUESTIONS</div><div class="val">4000+</div>
+      <div class="lbl" style="margin-top:28px">DEPARTS</div><div class="val">Today</div>
+      <div class="bar"></div>
+    </div>
+  </div>
+  <div class="foot">
+    <p>Check in on <span class="brand"></span> and start solving.</p>
+    <span class="cta">Board now →</span>
+  </div>
+</div>
+
+<!-- 5. Lock screen -->
+<div class="ad" id="ad5">
+  <h1>Your syllabus is texting you.</h1>
+  <div class="sub">Answer every message on <b class="brand"></b> →</div>
+  <div class="phone">
+    <div class="time">6:00</div>
+    <div class="date">Saturday · Study day</div>
+    <div class="n"><div class="ic" style="background:#3a6df0">Ph</div><div style="flex:1"><div class="t"><span>PHYSICS</span><span>now</span></div><div class="m">Rotational motion is still waiting for you 🌀</div></div></div>
+    <div class="n"><div class="ic" style="background:#16a37f">Ch</div><div style="flex:1"><div class="t"><span>CHEMISTRY</span><span>2m ago</span></div><div class="m">You skipped Organic again 👀</div></div></div>
+    <div class="n"><div class="ic" style="background:#e8590c">Ma</div><div style="flex:1"><div class="t"><span>MATHS</span><span>5m ago</span></div><div class="m">Integration won't integrate itself ∫</div></div></div>
+    <div class="n"><div class="ic" style="background:#111">Q</div><div style="flex:1"><div class="t"><span class="brand" style="text-transform:uppercase"></span><span>8m ago</span></div><div class="m"><b>4000+ JEE Main questions</b> are ready. Reply with practice.</div></div></div>
+  </div>
+  
+</div>
+
+<!-- 6. Question 1 of 4000 -->
+<div class="ad" id="ad6">
+  <div class="count"><span>JEE MAIN</span>&nbsp; PRACTICE MODE</div>
+  <div class="big">Q.1</div>
+  <div class="of">of <b>4000+</b></div>
+  <div class="track"><i></i></div>
+  <div class="pct"><span>0.025% done</span><span>3999 to go</span></div>
+  <h1>Every topper started on question one.</h1>
+  <div class="foot">
+    <p>Start yours today on <span class="brand"></span>.</p>
+    <span class="cta">Start Q.1 →</span>
+  </div>
+</div>
+
+<script>
+  // Brand name can also be set with ?brand=Name in the URL.
+  const b = new URLSearchParams(location.search).get('brand');
+  if (b) document.documentElement.style.setProperty('--brand', JSON.stringify(b));
+
+  // OMR grid: dot-matrix "4000+" made of filled bubbles.
+  const G = {
+    '4': ['00010','00110','01010','10010','11111','00010','00010'],
+    '0': ['01110','10001','10011','10101','11001','10001','01110'],
+    '+': ['00000','00100','00100','11111','00100','00100','00000'],
+  };
+  const text = '4000+', cols = 31, rows = 11, omr = document.getElementById('omr');
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const d = document.createElement('div'); d.className = 'b';
+    d.textContent = 'ABCD'[(r + c) % 4];
+    const gr = r - 2, gc = c - 1, ch = Math.floor(gc / 6), cc = gc % 6;
+    if (gr >= 0 && gr < 7 && gc >= 0 && ch < 5 && cc < 5 && G[text[ch]][gr][cc] === '1') d.classList.add('on');
+    omr.appendChild(d);
+  }
+</script>
+</body>
+</html>
