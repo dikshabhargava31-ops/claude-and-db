@@ -33,28 +33,15 @@ def L(key, scene_key):
 def room_bg(extra=""):
     return f'''
   <div class="abs" style="inset:0;background:{MINT}"></div>
-  <div class="abs" style="left:0;top:0;width:1080px;height:1920px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 60px,transparent 60px 120px)"></div>
-  <div class="abs" style="left:60px;top:520px;width:200px;height:240px;border-radius:16px;background:#9FD4E8;border:14px solid #FFFFFF;box-shadow:0 6px 0 rgba(0,0,0,.08)">
-     <div class="abs" style="left:78px;top:0;width:16px;height:212px;background:#fff"></div></div>
-  <div class="abs" style="left:840px;top:540px;width:170px;height:200px;">
-     <div class="abs" style="left:0;top:60px;width:170px;height:14px;background:#8A5A36;border-radius:6px"></div>
-     <div class="abs" style="left:14px;top:0;width:26px;height:60px;background:{CORAL};border-radius:4px"></div>
-     <div class="abs" style="left:44px;top:10px;width:22px;height:50px;background:{TEAL};border-radius:4px"></div>
-     <div class="abs" style="left:70px;top:4px;width:28px;height:56px;background:{GOLD};border-radius:4px"></div>
-     <div class="abs" style="left:110px;top:20px;width:40px;height:40px;background:#6BB36B;border-radius:50% 50% 8px 8px"></div></div>
   <div class="abs" style="left:0;top:1180px;width:1080px;height:740px;background:{FLOOR}"></div>
   <div class="abs" style="left:0;top:1180px;width:1080px;height:18px;background:#8F6440"></div>
-  <div class="abs" style="left:0;top:1198px;width:1080px;height:722px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 4px,transparent 4px 180px)"></div>
   {extra}'''
 
 
 def hall_bg(sign=True):
     s = f'''
   <div class="abs" style="inset:0;background:{HALL}"></div>
-  <div class="abs" style="left:0;top:0;width:1080px;height:1920px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 90px)"></div>
   <div class="abs" style="left:0;top:1240px;width:1080px;height:680px;background:#1F2533"></div>'''
-    for i, x in enumerate([140, 400, 680, 940]):
-        s += f'<div class="abs" style="left:{x-60}px;top:30px;width:120px;height:16px;border-radius:8px;background:#E9F2FF;box-shadow:0 0 40px 10px rgba(220,235,255,.35)"></div>'
     return s
 
 
@@ -95,20 +82,10 @@ def s1():
     char(sc, "ro", student("ro", "boy", shirt="#fff", tie=CORAL), 470, 700, 250)
     char(sc, "pr", student("pr", "girl", shirt="#fff", tie=TEAL, hair="#2A1A12"), 720, 700, 250)
     sc.add(table(1080))
-    # calendar flipping months
-    sc.add('''<div id="s1-cal" class="card" style="left:560px;top:500px;width:200px;height:170px;background:#fff;text-align:center;overflow:hidden">
-      <div style="background:#E8553B;color:#fff;font:900 28px/48px Inter">2026</div>
-      <div style="position:relative;height:122px">''' + "".join(
-        f'<div id="s1-m{k}" class="abs" style="left:0;top:0;width:200px;font:900 54px/122px Inter;color:#28233A;opacity:{1 if k == 0 else 0}">{m}</div>'
-        for k, m in enumerate(["APR", "JUL", "SEP", "NOV", "JAN"])) + '</div></div>')
-    sc.pop("#s1-cal", 0.25)
-    for k in range(1, 5):
-        sc.tw(f'tl.set("#s1-m{k-1}",{{opacity:0}},{0.5+k*0.45:.2f}).set("#s1-m{k}",{{opacity:1}},{0.5+k*0.45:.2f});')
     sc.alive("t"); sc.alive("ro", 0.5); sc.alive("pr", 1.1)
     tl = L("s1_leave", "s1")
     sc.hide("#s1-c1-in", tl - 0.1)
     sc.chip("c2", 'Crash course? <span style="background:#fff;color:#28233A;padding:0 8px;border-radius:10px">BADI COACHING</span>', 250, tl, bg=CORAL, fg="#fff", size=50)
-    sc.hide("#s1-cal", tl)
     # students turn and walk out right
     for i, p in enumerate(["ro", "pr"]):
         sc.tw(f'tl.to("#{p}-wrap",{{x:{700 - i*80},duration:1.1,ease:"power2.in"}},{tl+0.6+i*0.15:.2f});')
@@ -146,7 +123,6 @@ def s3():
     sc.add('''<div id="s3-bld" class="abs" style="left:190px;top:560px;width:700px;height:680px;background:#3A4560;border-radius:20px 20px 0 0">
       <div id="s3-sign" class="abs" style="left:40px;top:-40px;width:620px;height:120px;border-radius:24px;background:#141824;border:6px solid #FFD23F;
          box-shadow:0 0 40px rgba(255,210,63,.6);color:#FFD23F;font:900 48px/108px Inter;text-align:center;letter-spacing:0;white-space:nowrap">TOP RANK CLASSES</div>''' +
-        "".join(f'<div class="abs" style="left:{60+c*160}px;top:{130+r*150}px;width:110px;height:100px;border-radius:10px;background:#9FC2F0;opacity:.75"></div>' for r in range(3) for c in range(4)) +
         '<div class="abs" style="left:290px;top:560px;width:120px;height:120px;background:#1F2533;border-radius:10px 10px 0 0"></div></div>')
     sc.rise("#s3-bld", 0.1, 120)
     sc.tw('tl.fromTo("#s3-sign",{opacity:.3},{opacity:1,duration:.08,repeat:4,yoyo:true},0.45);')
@@ -157,7 +133,8 @@ def s3():
       <div>Day 1–10: Algebra</div><div>Day 11–20: Geometry</div><div>Day 21–30: Mock Tests</div>
       <div style="margin-top:8px;height:10px;background:repeating-linear-gradient(90deg,#BFC6D6 0 30px,transparent 30px 40px)"></div></div>''')
     sc.drop("#s3-plan", p)
-    sc.chip("c2", 'Aur ek <span style="background:#FFD23F;padding:0 8px;border-radius:8px">LIKHA HUA PLAN</span>', 360, p + 0.2, bg="#fff", fg=INK, size=48)
+    sc.hide("#s3-c1-in", p - 0.1)
+    sc.chip("c2", 'Aur ek <span style="background:#FFD23F;padding:0 8px;border-radius:8px">LIKHA HUA PLAN</span>', 250, p + 0.1, bg="#fff", fg=INK, size=48)
     return sc
 
 # ============================================================ S4 who is the plan for
@@ -181,15 +158,15 @@ def s5():
     k = "s5"; d = ends[4] - starts[4]
     sc = Scene(k, d + 0.22, HALL)
     sc.add(hall_bg())
-    cols, rows = 9, 5
+    cols, rows = 7, 4
     figs = []
     pal = ["#5C6B8A", "#6E7C9C", "#56627E"]
     skins = ["#D9A07A", "#E3AC86", "#C98E68", "#DDA47E"]
     for r in range(rows):
         for c in range(cols):
             i = r * cols + c
-            x = 40 + c * 112 + (r % 2) * 20
-            y = 560 + r * 112
+            x = 90 + c * 130 + (r % 2) * 20
+            y = 600 + r * 120
             figs.append(f'<div id="s5-f{i}" class="abs" style="left:{x}px;top:{y}px;width:96px;height:128px">{mini_student(pal[i%3], skins[i%4], book="#3D63C9" )}</div>')
     sc.add("".join(figs))
     for r in range(rows):
@@ -199,8 +176,7 @@ def s5():
     sc.pop("#s5-cnt-in", 0.1)
     sc.tw('const o5={v:0};tl.to(o5,{v:500,duration:1.1,ease:"power2.out",onUpdate:()=>{document.querySelector("#s5-num").textContent=Math.round(o5.v)}},0.2);')
     b = L("s5_book", k)
-    sc.chip("c2", 'Sabke haath mein <span style="background:#FFD23F;color:#28233A;padding:0 8px;border-radius:8px">EK HI</span> booklet', 390, b, bg="#fff", fg=INK, size=46)
-    sc.add(booklet("s5-bk", 460, 1110, 160, rot=-4))
+    sc.add(booklet("s5-bk", 460, 1100, 160, rot=-4))
     sc.tw(f'tl.fromTo("#s5-bk",{{y:200,opacity:0,scale:.6}},{{y:0,opacity:1,scale:1.3,duration:.4,ease:"back.out(1.6)"}},{b+0.1:.2f});')
     sc.tw(f'tl.to("#s5-bk",{{opacity:0,duration:.2}},{d-0.6:.2f});')
     return sc
@@ -229,7 +205,6 @@ def s6():
     sc.alive("wk", 0.7, w)
     sc.add(f'<div id="s6-eq" class="abs" style="left:440px;top:1090px;width:200px;text-align:center;font:900 120px/1 Inter;color:#FFD23F">=</div>')
     sc.pop("#s6-eq", w + 0.7)
-    sc.chip("c1", '<span style="background:#FFD23F;padding:0 8px;border-radius:8px">SAME</span> booklet', 280, w + 0.8, bg="#fff", fg=INK)
     return sc
 
 # ============================================================ S7 nobody knows Rohan / Priya
@@ -237,28 +212,17 @@ def s7():
     k = "s7"; d = ends[6] - starts[6]
     sc = Scene(k, d + 0.22, HALL)
     sc.add(hall_bg())
-    figs = []
-    for r in range(3):
-        for c in range(8):
-            x = 30 + c * 130 + (r % 2) * 30
-            y = 1000 + r * 100
-            figs.append(f'<div class="abs" style="left:{x}px;top:{y}px;width:90px;height:120px;opacity:.55">{mini_student()}</div>')
-    sc.add("".join(figs))
     sc.chip("c1", 'Wahan <span style="background:#FFD23F;padding:0 8px;border-radius:8px">KISI KO</span> nahi pata', 250, 0.05, bg="#fff", fg=INK, size=50)
     char(sc, "r7", student("r7", "boy", shirt="#fff", tie=CORAL), 90, 660, 260)
     sc.slide_in("#r7-wrap", 0.5, -400)
     sc.mood("r7", "flat", 0.5); sc.brows("r7", "worry", 0.5)
     sc.alive("r7", 0.2)
-    sc.add(f'<div id="s7-n1" class="abs" style="left:120px;top:1170px;width:200px;text-align:center"><span style="background:#fff;color:{INK};font:900 34px/1 Inter;padding:10px 20px;border-radius:999px;display:inline-block">ROHAN</span></div>')
-    sc.pop("#s7-n1", 0.7)
     sc.add(f'<div id="s7-b1" class="bub" style="left:60px;top:470px;width:420px;--tail:150px">Trigonometry<br><span class="em">sin θ? cos θ?</span> 😵</div>')
     sc.pop("#s7-b1", 1.2)
     p = L("s7_priya", k)
     char(sc, "p7", student("p7", "girl", shirt="#fff", tie=TEAL, hair="#2A1A12"), 730, 660, 260)
     sc.slide_in("#p7-wrap", p - 0.1, 400)
     sc.alive("p7", 0.9, p)
-    sc.add(f'<div id="s7-n2" class="abs" style="left:760px;top:1170px;width:200px;text-align:center"><span style="background:#fff;color:{INK};font:900 34px/1 Inter;padding:10px 20px;border-radius:999px;display:inline-block">PRIYA</span></div>')
-    sc.pop("#s7-n2", p + 0.1)
     sc.add(f'<div id="s7-b2" class="bub" style="left:600px;top:470px;width:420px;--tail:240px">Sirf<br><span class="em2">STATISTICS</span> 📊</div>')
     sc.pop("#s7-b2", p + 0.5)
     return sc
@@ -278,7 +242,8 @@ def s8():
     sc.add(f'<div id="s8-n2" class="abs" style="left:760px;top:560px;width:280px;text-align:center"><span style="display:inline-block;background:#FFD6E4;color:{INK};font:800 32px/1.25 Inter;padding:14px 18px;border-radius:8px;transform:rotate(4deg);box-shadow:0 6px 0 rgba(0,0,0,.12)">Priya:<br>sirf <b class="em2">Stats</b></span></div>')
     sc.pop("#s8-n1", 0.4); sc.pop("#s8-n2", 0.65)
     pw = L("s8_power", k)
-    sc.chip("c2", 'Sabse badi <span style="background:#fff;color:#127A73;padding:0 10px;border-radius:10px">TAAKAT</span> 💪', 360, pw + 0.3, bg=TEAL, fg="#fff", size=56)
+    sc.hide("#s8-c1-in", pw + 0.2)
+    sc.chip("c2", 'Sabse badi <span style="background:#fff;color:#127A73;padding:0 10px;border-radius:10px">TAAKAT</span> 💪', 250, pw + 0.3, bg=TEAL, fg="#fff", size=56)
     sc.tw(f'tl.fromTo("#t8-wrap",{{scale:1}},{{scale:1.06,duration:.3,ease:"back.out(2)",transformOrigin:"50% 100%"}},{pw+0.3:.2f});')
     return sc
 
@@ -398,17 +363,17 @@ def s14():
     sc.pop("#s14-ring", 0.6)
     sc.chip("c1", 'Hafte mein <span style="background:#FFD23F;padding:0 8px;border-radius:8px">1 BAAR</span>', 250, 0.3, bg="#fff", fg=INK, size=52)
     tw = L("s14_two", k)
-    sc.add(f'''<div id="s14-clock" class="abs" style="left:380px;top:640px;width:320px;height:150px;border-radius:28px;background:{INK};color:#FFD23F;font:900 96px/150px Inter;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.2)"><span id="s14-t">2:00</span></div>''')
+    sc.add(f'''<div id="s14-clock" class="abs" style="left:380px;top:470px;width:320px;height:150px;border-radius:28px;background:{INK};color:#FFD23F;font:900 96px/150px Inter;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.2)"><span id="s14-t">2:00</span></div>''')
+    sc.hide("#s14-wk", tw - 0.15); sc.hide("#s14-ring", tw - 0.15)
     sc.pop("#s14-clock", tw)
     sc.tw(f'const o14={{v:120}};tl.to(o14,{{v:0,duration:{max(1.0, d - tw - 0.6):.2f},ease:"none",onUpdate:()=>{{const s=Math.round(o14.v);document.querySelector("#s14-t").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}}}},{tw+0.3:.2f});')
     on = L("s14_one", k)
-    char(sc, "t14", teacher("t14"), 140, 830, 230)
-    char(sc, "r14", student("r14", "boy", shirt="#fff", tie=CORAL), 700, 900, 200, flip=False)
-    sc.add(table(1140, 200, 680))
+    char(sc, "t14", teacher("t14"), 160, 760, 280)
+    char(sc, "r14", student("r14", "boy", shirt="#fff", tie=CORAL), 660, 840, 250, flip=False)
+    sc.add(f'<div id="s14-tb" class="abs" style="inset:0">{table(1140, 200, 680)}</div>')
+    sc.tw(f'tl.set("#s14-tb",{{opacity:0}},0).to("#s14-tb",{{opacity:1,duration:.2}},{on - 0.1:.2f});')
     sc.rise("#t14-wrap", on - 0.1, 200); sc.rise("#r14-wrap", on, 200)
     sc.alive("t14", 0, on); sc.alive("r14", .5, on)
-    sc.add(f'<div id="s14-one" class="abs" style="left:380px;top:860px;width:320px;text-align:center"><span style="display:inline-block;background:{TEAL};color:#fff;font:900 40px/1.1 Inter;padding:14px 24px;border-radius:999px">Sirf 1 bachcha</span></div>')
-    sc.pop("#s14-one", on + 0.4)
     return sc
 
 # ============================================================ S15 made just for me -> stays
@@ -422,9 +387,8 @@ def s15():
     sc.pop("#s15-b", 0.5)
     sc.add(plan_card("s15-pc", 330, 1000, "ROHAN", CORAL, ["Trigonometry"], 420, "MERA PLAN"))
     sc.rise("#s15-pc", 0.3, 160)
-    sc.add('<div id="s15-heart" class="abs" style="left:700px;top:820px;font:400 90px/1 Inter">💛</div>')
-    sc.pop("#s15-heart", 1.0)
     st = L("s15_stay", k)
+    sc.hide("#s15-b", st + 0.3)
     sc.add(f'<div id="s15-door" class="abs" style="left:900px;top:600px;width:180px;height:580px;background:#2D3446;border-radius:16px 0 0 0"><div style="color:#FFD23F;font:900 30px/1.1 Inter;text-align:center;margin-top:30px">BADI<br>COACHING<br>→</div></div>')
     sc.slide_in("#s15-door", st - 0.3, 300)
     sc.add('<div id="s15-dx" class="abs" style="left:900px;top:760px;width:180px;font:900 200px/1 Inter;color:#E8553B;text-align:center;opacity:0">✕</div>')

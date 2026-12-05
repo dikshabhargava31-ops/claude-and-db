@@ -150,10 +150,9 @@ def find(groups, needle, word=None):
 
 
 def lips(t0, t1, scene_start):
-    import wave
-    w = wave.open(os.path.join(HERE, "raw", "voice_edit.wav"))
-    sr = w.getframerate()
-    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).reshape(-1, 2)[:, 0] / 32768
+    import soundfile as sf
+    x, sr = sf.read(os.path.join(HERE, "raw", "voice_edit.wav"), always_2d=True)
+    x = x[:, 0]
     out = []
     t = t0
     while t < t1:

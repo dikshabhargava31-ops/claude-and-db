@@ -16,18 +16,8 @@
     <div id="s11-stage" class="abs" style="inset:0;background:#CDEBDF">
       
   <div class="abs" style="inset:0;background:#CDEBDF"></div>
-  <div class="abs" style="left:0;top:0;width:1080px;height:1920px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 60px,transparent 60px 120px)"></div>
-  <div class="abs" style="left:60px;top:520px;width:200px;height:240px;border-radius:16px;background:#9FD4E8;border:14px solid #FFFFFF;box-shadow:0 6px 0 rgba(0,0,0,.08)">
-     <div class="abs" style="left:78px;top:0;width:16px;height:212px;background:#fff"></div></div>
-  <div class="abs" style="left:840px;top:540px;width:170px;height:200px;">
-     <div class="abs" style="left:0;top:60px;width:170px;height:14px;background:#8A5A36;border-radius:6px"></div>
-     <div class="abs" style="left:14px;top:0;width:26px;height:60px;background:#E8553B;border-radius:4px"></div>
-     <div class="abs" style="left:44px;top:10px;width:22px;height:50px;background:#127A73;border-radius:4px"></div>
-     <div class="abs" style="left:70px;top:4px;width:28px;height:56px;background:#F4C542;border-radius:4px"></div>
-     <div class="abs" style="left:110px;top:20px;width:40px;height:40px;background:#6BB36B;border-radius:50% 50% 8px 8px"></div></div>
   <div class="abs" style="left:0;top:1180px;width:1080px;height:740px;background:#B9875A"></div>
   <div class="abs" style="left:0;top:1180px;width:1080px;height:18px;background:#8F6440"></div>
-  <div class="abs" style="left:0;top:1198px;width:1080px;height:722px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 4px,transparent 4px 180px)"></div>
   <div id="s11-c1" class="chip" style="top:240px"><span id="s11-c1-in" style="background:#fff;color:#28233A;font-size:48px;transform:rotate(0deg)">Jo woh <span style="background:#FFD23F;padding:0 8px;border-radius:8px">500</span> ke saath<br>kar hi nahi sakte</span></div><div id="s11-c2" class="chip" style="top:260px"><span id="s11-c2-in" style="background:#127A73;color:#fff;font-size:52px;transform:rotate(0deg)">Har bachcha = <span style="background:#fff;color:#127A73;padding:0 10px;border-radius:10px">APNA PLAN</span></span></div><div id="s11-pc0" class="abs" style="left:150px;top:470px"><div style="transform:rotate(-2.7deg)"><div id="s11-p0" class="card" style="left:0px;top:0px;width:660px;background:#FFFDF6;overflow:hidden">
       <div style="background:#E8553B;color:#fff;padding:20px 28px;font:900 40px/1 Inter;display:flex;justify-content:space-between"><span>ROHAN</span><span style="font-size:28px;opacity:.9;align-self:center">APNA PLAN</span></div>
       <div style="padding:12px 28px 18px;font:800 34px/1.2 Inter;color:#28233A"><div id="s11-p0-l0" style="display:flex;gap:14px;align-items:center;margin:10px 0"><span style="width:38px;height:38px;border-radius:10px;background:#E8553B;color:#fff;font:900 26px/38px Inter;text-align:center">1</span><span>Trigonometry</span></div><div id="s11-p0-l1" style="display:flex;gap:14px;align-items:center;margin:10px 0"><span style="width:38px;height:38px;border-radius:10px;background:#E8553B;color:#fff;font:900 26px/38px Inter;text-align:center">2</span><span>Heights &amp; Distances</span></div></div></div></div></div><div id="s11-pc1" class="abs" style="left:210px;top:720px"><div style="transform:rotate(0.0deg)"><div id="s11-p1" class="card" style="left:0px;top:0px;width:660px;background:#FFFDF6;overflow:hidden">
@@ -41,13 +31,13 @@
     const tl = gsap.timeline({ paused: true });
         tl.fromTo("#s11-stage",{x:1080},{x:0,duration:0.22,ease:"power2.out"},0);
     tl.fromTo("#s11-c1-in",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(2.2)"},0.100);
-    tl.to("#s11-c1-in",{opacity:0,scale:.85,duration:0.2,ease:"power2.in"},3.357);
-    tl.fromTo("#s11-c2-in",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(2.2)"},3.507);
-    tl.fromTo("#s11-pc0",{y:500,opacity:0},{y:0,opacity:1,duration:.4,ease:"back.out(1.5)"},3.81);
-    tl.fromTo("#s11-pc1",{y:500,opacity:0},{y:0,opacity:1,duration:.4,ease:"back.out(1.5)"},4.06);
-    tl.fromTo("#s11-pc2",{y:500,opacity:0},{y:0,opacity:1,duration:.4,ease:"back.out(1.5)"},4.31);
-    tl.to("#s11-stage",{x:-1080,duration:0.22,ease:"power2.in"},6.413);
-    tl.set("#s11-stage",{},6.633);
+    tl.to("#s11-c1-in",{opacity:0,scale:.85,duration:0.2,ease:"power2.in"},3.369);
+    tl.fromTo("#s11-c2-in",{scale:0.6,opacity:0},{scale:1,opacity:1,duration:0.3,ease:"back.out(2.2)"},3.519);
+    tl.fromTo("#s11-pc0",{y:500,opacity:0},{y:0,opacity:1,duration:.4,ease:"back.out(1.5)"},3.82);
+    tl.fromTo("#s11-pc1",{y:500,opacity:0},{y:0,opacity:1,duration:.4,ease:"back.out(1.5)"},4.07);
+    tl.fromTo("#s11-pc2",{y:500,opacity:0},{y:0,opacity:1,duration:.4,ease:"back.out(1.5)"},4.32);
+    tl.to("#s11-stage",{x:-1080,duration:0.22,ease:"power2.in"},6.421);
+    tl.set("#s11-stage",{},6.641);
     window.__timelines["s11"] = tl;
   </script>
 </template>

@@ -2,6 +2,8 @@
 
 Third reel in the teacher case-study series, made to `Reel_Editing_Guide.md`.
 
+**v2:** echo removed from the voiceover; screens simplified (plain backgrounds, one chip at a time, nothing that only repeats the subtitle).
+
 | Reel | Final file | Length | Source audio |
 |---|---|---|---|
 | Crash course (Class 10 Maths, tuition teacher) | `renders/Crash_Course_Reel.mp4` | 1:28 | WhatsApp Audio 2026-12-05 23.29.35 |
@@ -16,11 +18,18 @@ Third reel in the teacher case-study series, made to `Reel_Editing_Guide.md`.
 - Ends after "bataiye" (1:40.86 original) with a 0.2 s fade. Final voice 1:26.55, plus a 1.4 s music tail = **1:27.95**.
 - Spoken wording differs from the written script in places; subtitles follow the recording: "paanch sau **se zyada** bachche", "sabke haath mein ek hi **plan**" (not booklet), "Topper ko bhi wahi **mila hai**", "Rohan Trigonometry mein **atak raha hai**", "agle do hafton mein **in pe focus karo**", "us bachche ke saath **baithiye**", "nahi kar **sakti**".
 
+## Echo removal (v2)
+The recording has room echo inside the words (the pauses are already clean). The voice now goes through `tools/voice.sh`:
+1. `tools/dereverb.py`: spectral late-reverb suppression (T60 0.5 s, strength 1.5, floor −16 dB).
+2. Polish chain (`tools/voice_chain.txt`): the guide's chain with gentler compression (ratio 2.2, makeup 2), less low warmth (+1 dB at 160 Hz), −4 dB at 320 Hz, and a soft downward expander last so the compressor can't lift the room sound back up.
+
+Measured on the edited voice: the room sound between syllables is about 6 dB lower than in v1 (dips at the 75th percentile went from 18.7 to 24.9 dB).
+
 ## Look
 | Element | Colour / style |
 |---|---|
-| Tuition room | Mint wall #CDEBDF with light stripes, window, book shelf, wooden floor #B9875A, orange table |
-| Big coaching | Slate hall #2D3446, strip lights, "TOP RANK CLASSES" sign (fictional), rows of identical students |
+| Tuition room | Plain mint wall #CDEBDF, wooden floor #B9875A, orange table |
+| Big coaching | Plain slate hall #2D3446, "TOP RANK CLASSES" sign (fictional), rows of identical students |
 | Cards | White cards with a coloured header; sticky notes for what the teacher knows |
 | Principle card | Peach background, teal header |
 | Accent | Teal #127A73, coral #E8553B, purple #7A3CC8 (Priya), yellow #FFD23F markers |
