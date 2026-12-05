@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heist Bay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a 1980s seaside crime thriller for Class 11 Accountancy: secret mission, heist, clues
+   IDEA an open-world crime game: 3D city at dusk, a detective on foot or at the wheel, cutscenes, radar and mission banners
+   PICTURE the live 3D city fills the screen; the HUD sits on top like a game, not a web page
+   COLOUR dusk sky from plum to orange, neon pink and teal signs, police-file yellow for clues; dark glass panels
+   TYPE Bebas Neue for banners, Oswald for HUD figures, Rubik for subtitles and questions
+   LAYOUT full screen; radar bottom-left (top-left on phones), status top-right, subtitles bottom-centre, touch controls on phones */
+:root{--ink:#120a1c;--gold:#ffcf3f;--pink:#ff3d8b;--teal:#28d7c4;--paper:#fff7ea;--glass:#120a1cd9}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#1a0f35 0%,#5c2465 38%,#e2546a 62%,#ffb067 80%,#ffd38a 100%);color:var(--paper);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{position:fixed;inset:0}
+#app canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;font:400 34px 'Bebas Neue',sans-serif;letter-spacing:2px;color:var(--gold);text-shadow:0 3px 0 #000}
+/* HUD */
+.st{position:absolute;top:14px;right:16px;z-index:2;display:grid;grid-template-columns:auto auto;gap:6px 12px;align-items:center;justify-items:end;text-shadow:0 2px 0 #000,0 0 6px #000}
+.wp{grid-row:span 3;width:72px;height:72px;border-radius:12px;background:#ffffff22;border:2px solid #ffffff55;display:grid;place-items:center}
+.clock{font:700 30px Oswald,sans-serif;letter-spacing:1px;line-height:1}
+.cash{font:700 26px Oswald,sans-serif;color:#7dff8f;line-height:1}
+.hpb{width:150px;height:12px;border:2px solid #000;background:#3a0f1f;border-radius:2px}
+.hpb i{display:block;height:100%;background:linear-gradient(#ff7aa8,#e0245e)}
+.stars{grid-column:1/-1;display:flex;gap:4px}
+.stars b{width:24px;height:24px;background:#00000080;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.stars b.on{background:var(--gold)}
+.obj{position:absolute;top:14px;left:16px;z-index:2;max-width:min(360px,calc(100% - 250px));background:var(--glass);border-left:4px solid var(--gold);padding:8px 12px;border-radius:4px;font-size:14px}
+.obj small{display:block;font:700 12px Oswald,sans-serif;letter-spacing:1px;color:var(--gold)}
+#radar{position:absolute;left:18px;bottom:18px;z-index:2;width:170px;height:170px;border-radius:50%;box-shadow:0 0 0 4px #000,0 0 0 6px #ffffff40,0 6px 20px #0008}
+.sub{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);z-index:4;width:min(820px,calc(100% - 32px));text-align:center;font-size:clamp(17px,2.2vw,22px);font-weight:500;text-shadow:0 2px 0 #000,0 0 8px #000;pointer-events:none}
+.sub b{color:var(--gold)}
+.sub em{font-style:normal;color:var(--teal)}
+.prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);z-index:3;background:var(--glass);border:2px solid var(--gold);border-radius:8px;padding:8px 14px;font-weight:700;white-space:nowrap}
+.banner{position:absolute;left:0;right:0;top:30%;z-index:4;text-align:center;pointer-events:none;animation:bn .5s ease-out}
+.banner h2{margin:0;font:400 clamp(44px,9vw,92px)/.95 'Bebas Neue',sans-serif;letter-spacing:3px;color:var(--gold);text-shadow:0 4px 0 #000,0 0 20px #000}
+.banner p{margin:6px 0 0;font:700 clamp(18px,3vw,28px) Oswald,sans-serif;text-shadow:0 2px 0 #000}
+.banner.red h2{color:#ff4b4b}
+@keyframes bn{from{transform:scale(1.3);opacity:0}}
+.lb{position:absolute;left:0;right:0;height:0;background:#000;z-index:3;transition:height .5s}
+.lb.t{top:0}.lb.b{bottom:0}
+.cine .lb{height:11vh}
+.cine .sub{bottom:calc(11vh + 14px)}
+.cine .st,.cine .obj,.cine #radar,.cine .pad,.cine .prompt{display:none}
+.skip{position:absolute;right:16px;bottom:calc(11vh + 12px);z-index:5;background:#0008;border:1px solid #fff6;border-radius:8px;padding:6px 12px;font-size:13px}
+.title-on .st,.title-on .obj,.title-on #radar,.title-on .pad,.title-on .sub{display:none}
+/* overlays */
+.ov{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;overflow:auto;background:#0a0512a0}
+.panel{width:min(640px,100%);background:var(--glass);border:2px solid #ffffff40;border-radius:14px;padding:18px 20px;box-shadow:0 20px 60px #000a;animation:bn .3s ease-out;margin:auto 0}
+.panel .kick{font:700 13px Oswald,sans-serif;letter-spacing:1.5px;color:var(--gold)}
+.panel h3{margin:2px 0 10px;font:400 34px/1 'Bebas Neue',sans-serif;letter-spacing:1.5px}
+.panel .q{font-size:18px;font-weight:500;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border-radius:10px;border:2px solid #ffffff35;background:#ffffff10;font-size:16px}
+.opt:hover:not(:disabled),.opt.hl{border-color:var(--gold);background:#ffcf3f22}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.ok{border-color:#3ddc84;background:#3ddc8433;opacity:1}
+.opt.no{border-color:#ff4b4b;background:#ff4b4b33;opacity:1}
+.exp{background:#ffffff12;border-radius:10px;padding:10px 12px;margin:6px 0 0}
+.exp .y{color:#3ddc84}.exp .n{color:#ff6b6b}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+.bt{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid #000;background:var(--gold);color:#120a1c;font:700 17px Oswald,sans-serif;letter-spacing:.5px;box-shadow:0 4px 0 #000}
+.bt.alt{background:transparent;color:var(--paper);border-color:#ffffff60;box-shadow:none}
+.ttl{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(18px,7vw,100px);background:linear-gradient(90deg,#0a0512d0,#0a051200 70%)}
+.logo{margin:0;font:400 clamp(64px,13vw,150px)/.85 'Bebas Neue',sans-serif;letter-spacing:4px;color:var(--gold);text-shadow:0 6px 0 #b0124f,0 10px 0 #000}
+.logo span{display:block;font-size:.38em;letter-spacing:6px;color:var(--teal);text-shadow:0 3px 0 #000}
+.ttl p{max-width:520px;font-size:clamp(16px,2vw,19px);text-shadow:0 2px 4px #000}
+.ttl .acts{justify-content:flex-start}
+.lvls{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px;max-width:620px}
+.lvls li{background:#0009;border:1px solid #ffffff40;border-radius:8px;padding:4px 10px;font-size:14px}
+.lvls li b{font:700 13px Oswald,sans-serif;color:var(--gold);margin-right:4px}
+.lvls li.done{border-color:#3ddc84}.lvls li.done b{color:#3ddc84}.lvls li.now{border-color:var(--gold);background:#ffcf3f26}
+.board{width:min(980px,100%)}
+.sus{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:6px 0 12px}
+.sc{background:#ffffff0d;border:2px solid #ffffff30;border-radius:12px;padding:8px;text-align:center}
+.sc img{display:block;width:100%;aspect-ratio:1;border-radius:8px;background:linear-gradient(#5c2465,#e2546a)}
+.sc b{display:block;margin-top:6px;font:700 17px Oswald,sans-serif}
+.sc small{display:block;font-size:12px;opacity:.75}
+.sc p{margin:6px 0 0;font-size:13px;line-height:1.35}
+.tag{display:inline-block;margin-top:6px;font:700 12px Oswald,sans-serif;letter-spacing:1px;padding:2px 8px;border-radius:6px;background:#666}
+.SUSPECT .tag{background:#e0245e}.SUSPECT{border-color:#e0245e}
+.PRIMESUSPECT .tag{background:#ff2b2b}.PRIMESUSPECT{border-color:#ff2b2b;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #ff2b2b55}}
+.CLEARED .tag{background:#2a9d5a}.CLEARED img{filter:saturate(.4)}
+.HELPER .tag{background:var(--teal);color:#120a1c}
+.THEMAGPIE .tag,.CAUGHT .tag{background:var(--gold);color:#120a1c}.THEMAGPIE{border-color:var(--gold)}
+.unk img{filter:brightness(.35)}
+.ev{background:#ffffff0d;border-radius:10px;padding:10px 14px}
+.ev ul{margin:6px 0 0;padding-left:20px}
+.ev li{margin:2px 0}
+.cliff{font:400 26px/1.15 'Bebas Neue',sans-serif;letter-spacing:1px;color:var(--gold);margin:12px 0 4px}
+.guess{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.guess .bt{min-height:40px;font-size:15px}
+.guess .bt.on{background:var(--gold);color:#120a1c;border-color:#000}
+.keys{font-size:13px;opacity:.85;max-width:520px}
+/* touch */
+.pad{display:none}
+.touch .pad{display:block}
+.joy{position:absolute;left:18px;bottom:18px;z-index:3;width:150px;height:150px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff50;touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#ffffff70}
+.tb{position:absolute;z-index:3;width:74px;height:74px;border-radius:50%;border:2px solid #000;background:#120a1cc0;font:700 15px Oswald,sans-serif;touch-action:none}
+.tb.on{background:var(--pink)}
+#tAct{right:18px;bottom:110px;background:#ffcf3fd0;color:#120a1c}
+#tCar{right:104px;bottom:24px}
+#tRun{right:18px;bottom:24px}
+.touch #radar{left:auto;right:auto;top:auto;bottom:auto;left:12px;top:12px;width:120px;height:120px}
+.touch .obj{left:144px}
+@media(max-width:700px){.st{top:10px;right:10px;gap:4px 8px}.wp{width:52px;height:52px}.wp svg{width:34px}.clock{font-size:22px}.cash{font-size:20px}.hpb{width:100px}.stars b{width:18px;height:18px}
+ .obj{top:auto;bottom:200px;left:12px!important;max-width:calc(100% - 24px);font-size:13px}.sub{bottom:13vh}.panel h3{font-size:28px}.panel .q{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" class="title-on">
+  <div class="load" id="load">Loading Heist Bay…</div>
+  <div class="st" aria-label="Status">
+    <div class="wp" aria-hidden="true"><svg width="44" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#ffcf3f" stroke-width="2.4"/><path d="m15 15 6 6" stroke="#ffcf3f" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="10" r="3" fill="#ffffff40"/></svg></div>
+    <div class="clock" id="clock">21:00</div>
+    <div class="cash" id="cash">₹0</div>
+    <div class="hpb" aria-label="Health"><i id="hp"></i></div>
+    <div class="stars" id="stars" aria-label="Clues found"></div>
+  </div>
+  <div class="obj" id="obj"><small>OBJECTIVE</small><span id="objt"></span></div>
+  <canvas id="radar" width="340" height="340" aria-label="Radar map"></canvas>
+  <div class="prompt" id="prompt" hidden></div>
+  <div class="sub" id="sub" aria-live="polite"></div>
+  <div class="lb t"></div><div class="lb b"></div>
+  <div id="ban"></div>
+  <div class="pad" aria-hidden="true"><div class="joy" id="joy"><i id="knob"></i></div><button class="tb" id="tAct" type="button">ACTION</button><button class="tb" id="tCar" type="button">CAR</button><button class="tb" id="tRun" type="button">RUN</button></div>
+  <div id="ov"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),ov=$('#ov');
+if(!window.THREE){$('#load').textContent='The 3D engine could not load. Check your connection and reload.';throw new Error('no three')}
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const S0={lv:0,st:0,money:0,hp:100,won:false,right:0,asked:0,guess:'',mute:false};
+let S={...S0};try{const j=localStorage.getItem('heistbay2');if(j)S={...S0,...JSON.parse(j)}}catch(e){}
+const save=()=>{try{localStorage.setItem('heistbay2',JSON.stringify(S))}catch(e){}};
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d=.12,type='square',v=.04,w=0){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={ok(){tone(660,.1);tone(990,.18,'square',.04,.08)},bad(){tone(180,.3,'sawtooth',.06)},win(){[392,523,659,784,1046].forEach((f,i)=>tone(f,.25,'square',.04,i*.12))},blip(){tone(900,.04,'square',.02)},door(){tone(140,.12,'triangle',.08)}};
+
+/* ---------- renderer ---------- */
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.domElement.className='gl';
+R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
+app.prepend(R.domElement);$('#load').remove();
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x9a4a78,70,300);
+const cam=new THREE.PerspectiveCamera(60,1,.1,700);
+scene.add(new THREE.HemisphereLight(0xffb48a,0x241640,.55));
+const sun=new THREE.DirectionalLight(0xff9a5a,.85);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:220});sun.shadow.bias=-.0008;scene.add(sun,sun.target);
+function fit(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+
+/* ---------- materials and helpers ---------- */
+const MC={};const M=(c,o)=>{const k=c+JSON.stringify(o||{});return MC[k]||(MC[k]=new THREE.MeshStandardMaterial({color:c,roughness:.8,flatShading:true,...o}))};
+function box(w,h,d,m,x=0,y=0,z=0,cs=true){const e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);e.position.set(x,y,z);e.castShadow=cs;e.receiveShadow=true;return e}
+function cyl(rt,rb,h,m,seg=12,x=0,y=0,z=0){const e=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);e.position.set(x,y,z);e.castShadow=true;return e}
+function cv(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+function sign(txt,col,w=10,h=2.2){const t=cv(512,Math.round(512*h/w),(g,W,H)=>{g.fillStyle='#120a1c';g.fillRect(0,0,W,H);g.strokeStyle=col;g.lineWidth=8;g.shadowColor=col;g.shadowBlur=18;g.strokeRect(10,10,W-20,H-20);g.font=`${Math.round(H*.55)}px "Bebas Neue",Oswald,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(txt,W/2,H/2+4);g.shadowBlur=0;g.fillStyle='#fff';g.globalAlpha=.55;g.fillText(txt,W/2,H/2+4)});return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}))}
+
+/* ---------- city layout ---------- */
+const ROADS=[-150,-90,-30,30,90,150],BC=[-120,-60,0,60,120],HALF=156;
+const BOX=[];const solid=(x0,x1,z0,z1,h=99)=>BOX.push({x0,x1,z0,z1,h});
+const WALK=[[-HALF-2,HALF+2,-HALF-2,HALF+2],[156,192,-100,-80],[156,196,25,35]];
+const walkable=(x,z)=>WALK.some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]);
+const city=new THREE.Group();scene.add(city);
+/* sea, land, beach */
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),new THREE.MeshStandardMaterial({color:0x1d6f8f,roughness:.25,metalness:.2}));sea.rotation.x=-Math.PI/2;sea.position.y=-.6;sea.receiveShadow=true;city.add(sea);
+const land=box(HALF*2+4,1,HALF*2+4,M(0x5e5470),0,-.5,0,false);city.add(land);
+city.add(box(14,1,HALF*2+4,M(0xe9c48e),HALF+9,-.55,0,false));
+/* roads */
+const roadTex=cv(64,256,(g,W,H)=>{g.fillStyle='#2d2838';g.fillRect(0,0,W,H);g.fillStyle='#3a3446';for(let i=0;i<300;i++)g.fillRect(Math.random()*W,Math.random()*H,2,2);g.fillStyle='#ffcf3f';g.fillRect(W/2-2,10,4,110);g.fillRect(W/2-2,138,4,110);g.fillStyle='#ffffffa0';g.fillRect(3,0,2,H);g.fillRect(W-5,0,2,H)});
+roadTex.wrapT=THREE.RepeatWrapping;roadTex.repeat.set(1,HALF*2/12);
+for(const r of ROADS)for(const v of[0,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(12,HALF*2),new THREE.MeshStandardMaterial({map:roadTex,roughness:.9}));m.rotation.x=-Math.PI/2;if(v)m.rotation.z=Math.PI/2;m.position.set(v?0:r,.02+v*.01,v?r:0);m.receiveShadow=true;city.add(m)}
+for(const x of ROADS)for(const z of ROADS)city.add(box(12,.05,12,M(0x2d2838),x,.04,z,false));
+/* windows texture */
+const winImg=document.createElement('canvas');winImg.width=64;winImg.height=64;{const g=winImg.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,64,64);for(let r=0;r<4;r++)for(let c=0;c<4;c++){g.fillStyle=Math.random()<.4?'#ffd890':'#2a3550';g.fillRect(4+c*16,5+r*16,9,9)}}
+const glowImg=document.createElement('canvas');glowImg.width=64;glowImg.height=64;{const g=glowImg.getContext('2d'),s=winImg.getContext('2d').getImageData(0,0,64,64).data;g.fillStyle='#000';g.fillRect(0,0,64,64);for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4;if(s[i]===255&&s[i+1]===216){g.fillStyle='#ffd890';g.fillRect(x,y,1,1)}}}
+function tower(x,z,w,d,h,col,roof=0x3a3046){const t=new THREE.CanvasTexture(winImg),e=new THREE.CanvasTexture(glowImg);for(const k of[t,e]){k.wrapS=k.wrapT=THREE.RepeatWrapping;k.repeat.set(Math.max(1,Math.round(w/7)),Math.max(1,Math.round(h/6)))}t.encoding=THREE.sRGBEncoding;
+ const side=new THREE.MeshStandardMaterial({color:col,map:t,emissive:0xffc070,emissiveMap:e,emissiveIntensity:.9,roughness:.7}),top=M(roof);
+ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,top,top,side,side]);b.position.set(x,h/2,z);b.castShadow=b.receiveShadow=true;city.add(b);city.add(box(w+.6,.6,d+.6,M(0xffffff,{roughness:.5}),x,h+.3,z,false));solid(x-w/2,x+w/2,z-d/2,z+d/2,h);return b}
+/* special places */
+const PAL=[0xe2607e,0x3fb5a5,0xe8964a,0x8a6ad8,0xd8b84a,0x5a8ad8,0xe07a6a,0x5fae6a,0xc85aa0];
+const SPECIAL={'-60,-120':'hq','0,-60':'bank','-60,60':'park','60,120':'diner','-120,0':'cinema','120,60':'park2'};
+for(const bx of BC)for(const bz of BC){const k=bx+','+bz,sp=SPECIAL[k];
+ city.add(box(48,.1,48,M(0x8a7d92),bx,.05,bz,false));
+ if(sp==='park'||sp==='park2'){city.add(box(40,.12,40,M(0x3f8a55),bx,.06,bz,false));continue}
+ if(sp)continue;
+ const lay=Math.floor(rnd()*3),L=lay===0?[[0,0,1,1]]:lay===1?[[0,0,.5,1],[.5,0,.5,1]]:[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]];
+ for(const[a,b,c,d]of L){const w=c*40-3,dd=d*40-3,cx=bx-20+a*40+c*20,cz=bz-20+b*40+d*20;tower(cx,cz,w,dd,8+rnd()*(lay===2?22:34),PAL[Math.floor(rnd()*PAL.length)])}}
+/* HQ: dark glass tower */
+tower(-60,-124,34,30,52,0x55607a,0x222838);{const s=sign('BUREAU OF SECRET MISSIONS','#28d7c4',22,2.4);s.position.set(-60,8,-108.9);city.add(s)}
+/* bank with columns and vault door */
+tower(0,-64,36,30,16,0xf2ead8,0xc9bfa8);{const s=sign('BAY CITY BANK','#ffcf3f',16,2.6);s.position.set(0,12.5,-48.9);city.add(s);for(let i=0;i<6;i++)city.add(cyl(.7,.8,10,M(0xfffaf0),12,-14+i*5.6,5,-47.6));city.add(box(38,1.2,4,M(0xe0d6c0),0,.6,-46.5,false))}
+const vault=cyl(1.9,1.9,.5,M(0xb8bec8,{metalness:.6,roughness:.4}),24);vault.rotation.x=Math.PI/2;vault.rotation.z=.3;vault.position.set(5,2,-43.2);city.add(vault);city.add(cyl(.4,.4,.3,M(0xffcf3f,{metalness:.7}),12,5,2,-42.9));solid(3.1,6.9,-44,-42.4);for(let i=0;i<6;i++)solid(-14.8+i*5.6,-13.2+i*5.6,-48.4,-46.8);
+/* diner */
+tower(60,124,30,22,7,0xff8fb3,0x7a2a4a);{const s=sign("ROSA'S DINER",'#ff3d8b',14,2.4);s.position.set(60,9,112.9);s.rotation.y=Math.PI;city.add(s);city.add(box(3,1,1.6,M(0xffffff),62,.9,99.2),cyl(.12,.12,.9,M(0x333333),8,62,.45,99.2));for(const dx of[-1.2,1.2])city.add(box(.7,.5,.7,M(0xff3d8b),62+dx,.35,99.2))}
+/* cinema */
+tower(-124,0,26,34,14,0x6a3aa0,0x2a1840);{const s=sign('PALACE CINEMA','#ff3d8b',18,2.6);s.position.set(-110.9,11,0);s.rotation.y=Math.PI/2;city.add(s);const p=new THREE.Mesh(new THREE.PlaneGeometry(4,5.5),new THREE.MeshBasicMaterial({map:cv(256,352,(g,W,H)=>{g.fillStyle='#ffcf3f';g.fillRect(0,0,W,H);g.fillStyle='#120a1c';g.font='54px "Bebas Neue",sans-serif';g.textAlign='center';g.fillText('THE',W/2,70);g.fillText('MAGPIE',W/2,125);g.font='28px Oswald,sans-serif';g.fillText('Opening ₹10,000',W/2,190);g.fillText('Received ₹25,000',W/2,230);g.fillText('Paid ₹18,000',W/2,270);g.fillText('Closing = ?',W/2,320)})}));p.position.set(-98.6,3.2,0);p.rotation.y=Math.PI/2;city.add(p,box(.4,6.2,4.6,M(0x2a1840),-98.9,3,0))}
+/* park: phone booth and fountain */
+city.add(cyl(4,4.4,1,M(0xe0d6c0),20,-60,.6,60));solid(-64,-56,56,64);city.add(cyl(3.4,3.4,.5,M(0x3fc1d6,{roughness:.2}),20,-60,1.1,60));
+const booth=new THREE.Group();booth.add(box(1.4,2.6,1.4,M(0xe03a3a),0,1.3,0),box(1.1,1.4,.05,M(0x9fd8ff,{roughness:.1,transparent:true,opacity:.6}),0,1.6,.71),box(1.5,.25,1.5,M(0xffffff),0,2.7,0));booth.position.set(-41,0,40);booth.rotation.y=Math.PI/4;city.add(booth);solid(-41.8,-40.2,39.2,40.8);
+/* docks and lighthouse */
+city.add(box(36,1,20,M(0x8a5a3a),174,-.4,-90,false));for(let i=0;i<5;i++)city.add(box(2.4,2.4,2.4,M(0xa8754f),178+(i%2)*3,1.2+(i>2?2.4:0),-96+i*2.6));solid(176.5,182,-97.5,-83);
+const crate=box(2.2,1.6,1.6,M(0x6b3f22),169,.8,-88);city.add(crate);solid(167.8,170.2,-89,-87);
+{const boat=new THREE.Group();boat.add(box(5,1.6,14,M(0xfff6e6),0,.2,0),box(3.6,1.6,5,M(0xe03a3a),0,1.8,-1),box(5.2,.3,14.2,M(0x28d7c4),0,1,0));boat.position.set(198,0,-90);city.add(boat)}
+city.add(box(40,1,10,M(0x8a5a3a),176,-.4,30,false));
+const LH=new THREE.Group();for(let i=0;i<6;i++)LH.add(cyl(2.6-i*.25,2.8-i*.25,3.2,M(i%2?0xe03a3a:0xfff6e6),16,0,1.6+i*3.2,0));LH.add(cyl(1.4,1.4,2,new THREE.MeshBasicMaterial({color:0xfff2a8}),12,0,21,0),cyl(.2,1.8,1.4,M(0x222222),12,0,22.7,0));
+const beam=new THREE.Mesh(new THREE.ConeGeometry(6,60,16,1,true),new THREE.MeshBasicMaterial({color:0xfff2a8,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.rotation.z=Math.PI/2;beam.position.x=30;const bp=new THREE.Group();bp.position.y=21;bp.add(beam);LH.add(bp);LH.position.set(191,0,30);city.add(LH);solid(188,194,27,33);
+/* palms and street lights (instanced) */
+const palmSpots=[];for(let z=-150;z<=150;z+=14)palmSpots.push([161,z+((z/14)%2?3:0)]);for(const[px,pz]of[[-60,60],[120,60]])for(let i=0;i<10;i++){const a=i/10*Math.PI*2;palmSpots.push([px+Math.cos(a)*13,pz+Math.sin(a)*13])}
+const trunkG=new THREE.CylinderGeometry(.18,.32,7,6);trunkG.translate(0,3.5,0);const leafG=new THREE.BoxGeometry(.9,.12,3.6);leafG.translate(0,0,1.8);
+const tI=new THREE.InstancedMesh(trunkG,M(0x8a5a3a),palmSpots.length),lI=new THREE.InstancedMesh(leafG,M(0x3fae6a),palmSpots.length*7);tI.castShadow=lI.castShadow=true;
+{const o=new THREE.Object3D();palmSpots.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set(.08,i,0);o.scale.set(1,1,1);o.updateMatrix();tI.setMatrixAt(i,o.matrix);for(let k=0;k<7;k++){o.position.set(x+.4,6.9,z+.4);o.rotation.set(.45,k/7*Math.PI*2+i,0,'YXZ');o.updateMatrix();lI.setMatrixAt(i*7+k,o.matrix)}})}
+city.add(tI,lI);palmSpots.forEach(([x,z])=>solid(x-.4,x+.4,z-.4,z+.4));
+const lamps=[];for(const r of ROADS)for(let t=-135;t<=135;t+=30){lamps.push([r+6.6,t]);lamps.push([t,r-6.6])}
+const poleG=new THREE.CylinderGeometry(.1,.12,6,6);poleG.translate(0,3,0);const bulbG=new THREE.SphereGeometry(.35,8,6);bulbG.translate(0,6.1,0);
+const pI=new THREE.InstancedMesh(poleG,M(0x2a2a33),lamps.length),uI=new THREE.InstancedMesh(bulbG,new THREE.MeshBasicMaterial({color:0xffe0a0}),lamps.length);{const o=new THREE.Object3D();lamps.forEach(([x,z],i)=>{o.position.set(x,0,z);o.updateMatrix();pI.setMatrixAt(i,o.matrix);uI.setMatrixAt(i,o.matrix)})}city.add(pI,uI);
+
+/* ---------- 3D characters ---------- */
+function person(o){const g=new THREE.Group(),sk=new THREE.MeshStandardMaterial({color:o.skin,roughness:.6}),top=M(o.top,{flatShading:false}),coat=o.coat?M(o.coat,{flatShading:false}):top,pants=M(o.pants,{flatShading:false}),shoe=M(o.shoe||0x1a1420,{roughness:.4}),hair=M(o.hair||0x1a1210,{flatShading:false});
+ const C=(rt,rb,h,m,x,y,z,sc)=>{const e=cyl(rt,rb,h,m,10,x,y,z);if(sc)e.scale.z=sc;return e},Sp=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const e=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);e.position.set(x,y,z);e.scale.set(sx,sy,sz);e.castShadow=true;return e};
+ const L=[],A=[];for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.11,.92,0);p.add(C(.1,.08,.84,pants,0,-.42,0),Sp(.09,pants,0,0,0),box(.17,.1,.3,shoe,0,-.86,.05));g.add(p);L.push(p)}
+ g.add(Sp(.2,pants,0,.95,0,1.15,.6,.85));
+ g.add(C(.27,.21,.62,coat,0,1.28,0,.62));
+ if(o.coat){g.add(C(.24,.33,.6,coat,0,.86,0,.72));g.add(C(.25,.25,.07,M(0x3a2414),0,1.06,0,.64));g.add(box(.14,.28,.02,top,0,1.44,.155))}
+ if(o.skirt)g.add(C(.23,.36,.52,M(o.skirt,{flatShading:false}),0,.78,0,.78));
+ if(o.tie)g.add(box(.06,.34,.02,M(o.tie),0,1.36,.165));
+ if(o.stripes)for(let i=0;i<3;i++)g.add(C(.26,.23,.05,M(0xffffff),0,1.1+i*.16,0,.64));
+ for(const s of[-1,1]){g.add(Sp(.1,coat,s*.27,1.54,0));const p=new THREE.Group();p.position.set(s*.31,1.53,0);p.add(C(.075,.06,.62,coat,0,-.31,0),Sp(.07,sk,0,-.66,0,1,1.2,1));g.add(p);A.push(p)}
+ g.add(C(.07,.08,.14,sk,0,1.64,0));
+ g.add(Sp(.16,sk,0,1.82,0,.95,1.12,1));
+ for(const s of[-1,1]){g.add(Sp(.035,sk,s*.155,1.81,0,.6,1,1));g.add(Sp(.024,M(o.mask?0xffffff:0x120a1c),s*.06,1.85,.135));g.add(box(.07,.015,.02,hair,s*.06,1.895,.14,false))}
+ g.add(Sp(.03,sk,0,1.8,.16,.9,1.3,1));g.add(box(.08,.014,.01,M(0x7a2a2a),0,1.74,.145,false));
+ if(o.mask)g.add(box(.34,.075,.04,M(0x111111),0,1.85,.125,false));
+ if(o.glasses)for(const s of[-1,1]){const r=new THREE.Mesh(new THREE.TorusGeometry(.04,.008,6,12),M(0x111111));r.position.set(s*.06,1.85,.15);g.add(r)}
+ g.add(Sp(.17,hair,0,1.86,-.02,.98,.85,1.02));if(o.long)g.add(Sp(.15,hair,0,1.68,-.1,1.05,1.7,.6));
+ if(o.hat==='fedora'){const hm=M(o.hatc||0x4a3424,{flatShading:false});g.add(cyl(.3,.3,.025,hm,20,0,1.97,0),cyl(.15,.18,.19,hm,16,0,2.07,0),cyl(.182,.182,.045,M(0x1a1210),16,0,2,0))}
+ if(o.hat==='cap'){const hm=M(o.hatc||0xe03a3a,{flatShading:false});const c=new THREE.Mesh(new THREE.SphereGeometry(.18,14,8,0,Math.PI*2,0,Math.PI/2),hm);c.position.y=1.9;g.add(c,box(.26,.025,.16,hm,0,1.9,.19))}
+ if(o.sack){const sg=new THREE.Group();sg.name='sack';sg.add(Sp(.32,M(0xc9a26a,{flatShading:false}),0,1.25,-.34,1,1.2,.8),box(.05,.4,.05,M(0x8a6a3a),0,1.6,-.25));g.add(sg)}
+ g.traverse(m=>{if(m.isMesh)m.castShadow=true});return{g,L,A,ph:0}}
+function anim(p,sp,dt){p.ph+=dt*sp*2.3;const a=sp>.1?Math.sin(p.ph)*Math.min(.85,.18+sp*.1):0;for(const[i,x]of p.L.entries())x.rotation.x+=((i?-a:a)-x.rotation.x)*Math.min(1,dt*14);for(const[i,x]of p.A.entries())x.rotation.x+=((i?a:-a)*.8-x.rotation.x)*Math.min(1,dt*14)}
+function carMesh(col){const g=new THREE.Group(),b=M(col,{roughness:.35,metalness:.3}),gl=M(0x1d2a44,{roughness:.1,metalness:.6});
+ g.add(box(2,.62,4.4,b,0,.66,0),box(1.72,.56,2.1,b,0,1.22,-.25),box(1.76,.44,2,gl,0,1.22,-.25),box(1.9,.08,1,gl,0,1.02,.95));
+ for(const[x,z]of[[1,1.4],[-1,1.4],[1,-1.4],[-1,-1.4]]){const w=cyl(.38,.38,.32,M(0x15121a),12,x,.38,z);w.rotation.z=Math.PI/2;g.add(w)}
+ for(const s of[-.68,.68]){g.add(box(.36,.18,.06,new THREE.MeshBasicMaterial({color:0xfff2c0}),s,.74,2.21,false),box(.36,.16,.06,new THREE.MeshBasicMaterial({color:0xff2244}),s,.74,-2.21,false))}
+ return g}
+
+/* ---------- cast in the world ---------- */
+const DET=person({skin:0xc58a5e,top:0xf4efe6,coat:0x9a7448,pants:0x3a3448,hair:0x1a1210,hat:'fedora',hatc:0x5a3e26,tie:0x8a1c2c});
+const DIR=person({skin:0xa86a44,top:0x2a2d3a,pants:0x2a2d3a,hair:0x8a8a8a,glasses:1,tie:0xffcf3f});
+const MAG=person({skin:0xd9a77c,top:0x1a1a22,stripes:1,pants:0x1a1a22,hat:'cap',hatc:0x111111,mask:1,sack:1,hair:0x111111});
+const KAP=person({skin:0xc58a5e,top:0x6a6f7a,pants:0x5a5f6a,hair:0x2a2a2a,glasses:1,tie:0x1f6f9a});
+const ROSA=person({skin:0xa86a44,top:0xff8fb3,pants:0x2a1a20,skirt:0x7a2a4a,hair:0x1a1210,long:1,sack:1});
+const SUNNY=person({skin:0x8a5a3a,top:0x2f6fb0,pants:0xe9dcc0,hat:'cap',hatc:0xffffff,hair:0x111111});
+const LEELA=person({skin:0xe0b08a,top:0x1f8a80,pants:0x2a1a20,skirt:0x155e58,hair:0x2a1a12,long:1,glasses:1});
+scene.add(DET.g,DIR.g);
+function put(o,x,z,r,y=0){o.g.position.set(x,y,z);if(r!==undefined)o.g.rotation.y=r}
+function vis(o,v){if(v)scene.add(o.g);else scene.remove(o.g)}
+function faceTo(o,x,z){o.g.rotation.y=Math.atan2(x-o.g.position.x,z-o.g.position.z)}
+const P={x:-60,z:-100,h:Math.PI/2,inCar:false};
+const CAR={g:carMesh(0x7a1f2e),x:-58,z:-92.5,h:Math.PI/2,v:0};scene.add(CAR.g);
+/* traffic */
+const TR=[];{const cols=[0xffcf3f,0x28d7c4,0xf4efe6,0x9ec9ff,0xff8a5c,0x7bd389,0xc0a6ff,0xff3d8b];sd=9;for(let i=0;i<14;i++){const ax=i%2?'x':'z',r=ROADS[i%6],dir=rnd()<.5?1:-1,c={g:carMesh(cols[i%8]),ax,r,dir,lane:r+(ax==='x'?dir*3:-dir*3),t:-150+rnd()*300,v:9+rnd()*5};scene.add(c.g);TR.push(c)}}
+/* pedestrians */
+const PEDS=[];{const sk=[0xc58a5e,0xa86a44,0xe0b08a,0x8a5a3a],tops=[0xff3d8b,0x28d7c4,0xffcf3f,0xf4efe6,0x9ec9ff,0xff8a5c,0xc0a6ff];for(let i=0;i<18;i++){const p=person({skin:sk[i%4],top:tops[i%7],pants:[0x3a3448,0x2f4a7a,0xe9dcc0][i%3],hair:[0x1a1210,0x5a3322,0x2a1a12][i%3],hat:i%5===0?'cap':''});const ax=i%2?'x':'z',r=ROADS[i%6]+(i%4<2?8.2:-8.2);const o={...p,ax,r,t:-140+rnd()*280,dir:rnd()<.5?1:-1,v:1.1+rnd()*.7};scene.add(p.g);PEDS.push(o)}}
+
+/* ---------- clue marker ---------- */
+const mk=new THREE.Group();{const mm=new THREE.MeshBasicMaterial({color:0xffcf3f,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false});
+ const ring=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.25,24,1,true),mm);ring.position.y=.15;const pil=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,60,16,1,true),new THREE.MeshBasicMaterial({color:0xffcf3f,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));pil.position.y=30;
+ const ar=new THREE.Mesh(new THREE.ConeGeometry(.45,.9,4),new THREE.MeshBasicMaterial({color:0xffcf3f}));ar.rotation.x=Math.PI;ar.position.y=3;ar.name='ar';mk.add(ring,pil,ar)}scene.add(mk);
+
+/* ---------- the five levels ---------- */
+/* a line is [speaker, text, camera?, look-at?, action?]; without a camera the shot frames the speaker */
+const NAMES={ARJUN:'Agent Arjun Rao',DIR:'Director Mehra',MAG:'The Magpie',KAP:'Mr Kapoor',ROSA:'Rosa',SUNNY:'Captain Sunny',LEELA:'Leela',VOICE:'Voice on the phone'};
+const WHO={ARJUN:DET,DIR,MAG,KAP,ROSA,SUNNY,LEELA};
+const SUS=[['KAP','Mr Kapoor','Bank manager'],['ROSA','Rosa','Owner, Rosa\'s Diner'],['SUNNY','Captain Sunny','Boat owner, the docks'],['LEELA','Leela','Bank accountant']];
+const LV=[
+{t:'The Silent Vault',
+ brief:()=>{put(MAG,-2,-42,Math.PI);vis(MAG,true);vis(LEELA,false);P.x=-60;P.z=-100;P.h=Math.PI/2;P.inCar=false;CAR.x=-58;CAR.z=-92.5;CAR.h=Math.PI/2;CAR.v=0;place();return[
+  ['','Bay City, 1986. Saturday night.',[-120,90,-200],[0,0,0]],
+  ['','Tonight ₹500 crore from the Reserve Vault was kept inside Bay City Bank.',[60,40,-120],[0,5,-60]],
+  ['MAG','Five hundred crore... and not one camera saw my face.',[1.5,2.3,-38],[-2,1.6,-42],()=>{MAG.g.rotation.y=Math.PI*.9}],
+  ['','Who is behind the mask? Nobody knows... yet.',[4,2.4,-35],[-2,1.5,-36],()=>run(MAG,-2,-20,6)],
+  ['DIR','Agent Rao. The government has a secret mission for you. No police. No press.'],
+  ['ARJUN','The bank robbery? Who did it?'],
+  ['DIR','The thief calls himself — or herself — the Magpie. Four people were near the bank tonight.'],
+  ['DIR','One of them is the Magpie. Every clue is locked with an accounts question. Follow the books, find the thief.'],
+  ['ARJUN','Then I start at the bank. My car is outside.']]},
+ stops:[
+  {n:'Bay City Bank',go:'Inspect the open vault at <b>Bay City Bank</b>',x:0,z:-41,lines:[
+    ['ARJUN','The vault was opened, not broken. The thief knew the code.',[7,3.4,-34],[3,2.2,-44]],
+    ['LEELA','Agent Rao? I\'m Leela, the bank\'s accountant. I\'ll help any way I can.'],
+    ['LEELA','The thief pinned this note to our balance sheet. *click, click goes her green pen*'],
+    ['ARJUN','A lock with a question. Let\'s open it.',[3,2,-38],[5,2,-43.2]]],
+   q:'The note says: "A balance sheet always balances. Which equation does it follow?"',a:['Assets = Liabilities + Capital','Assets = Capital − Liabilities','Liabilities = Assets + Capital'],why:'Everything a business owns (assets) is paid for either by outsiders (liabilities) or by the owner (capital).',
+   after:'The note opens: "Ask the manager where he was at 9 PM." Mr Kapoor is pacing in Palm Park.'},
+  {n:'Palm Park',go:'Question <b>Mr Kapoor</b> in Palm Park',x:-50,z:37.4,npc:'KAP',lines:[
+    ['ARJUN','Mr Kapoor? You manage Bay City Bank.'],
+    ['KAP','I locked the vault at eight o\'clock! The code was only in my head... and in the bank ledger.'],
+    ['KAP','I\'m an honest man, detective. Ask me anything!']],
+   q:'Mr Kapoor pays his staff ₹10,000 salary in cash. Which account is debited?',a:['Salaries A/c','Cash A/c','Kapoor\'s Capital A/c'],why:'Salary is an expense, a nominal account: debit all expenses and losses. Cash goes out, so Cash A/c is credited.',
+   after:'As Kapoor answers, a paper slips out of his pocket: "Received ₹40,000 from Gold Star Traders — 9 PM."'}],
+ end:()=>[['KAP','That... that is nothing! Just bank business!'],
+  ['ARJUN','₹40,000 at 9 PM. The exact hour of the heist, Mr Kapoor.'],
+  ['','But someone is watching from the roof of the bank...',[3,12,-38],[0,17.4,-51],()=>{put(MAG,0,-51,0,16.6);vis(MAG,true)}],
+  ['MAG','Looking at the wrong person, detective. Hee hee!',[1.8,18.3,-47.8],[0,18.2,-51]]],
+ board:{KAP:['SUSPECT','Got ₹40,000 at 9 PM, the hour of the heist.'],ROSA:['?','Not met yet.'],SUNNY:['?','Not met yet.'],LEELA:['HELPER','Bank accountant. Helping with the case.']},
+ ev:['The vault was opened with the right code.','Mr Kapoor received ₹40,000 from "Gold Star Traders" at 9 PM.'],
+ cliff:'Did the bank manager rob his own bank?'},
+{t:'The Phone Call',
+ brief:()=>[['DIR','Agent Rao. Gold Star Traders belongs to Rosa — the lady who runs Rosa\'s Diner.'],['DIR','And the red phone in Palm Park has been ringing for an hour. Nobody dares to pick it up.'],['DIR','You pick it up.']],
+ stops:[
+  {n:'Palm Park phone booth',go:'Answer the ringing phone in <b>Palm Park</b>',x:-38.6,z:42.6,lines:[
+    ['ARJUN','Hello? Who is this?',[-34,2.6,47],[-41,1.6,40]],
+    ['VOICE','Hello, detective. You\'re chasing the wrong person.',[-40,2.4,42],[-41,1.7,40]],
+    ['VOICE','I left you a gift in the coin slot. Read it right and you\'ll know where to go.',[-40,2.4,42],[-41,1.7,40]],
+    ['ARJUN','The line went dead. Just a torn paper: "Received ₹40,000 in cash." Signed — Rosa.',[-34,2.6,47],[-41,1.6,40]]],
+   q:'What kind of source document is this torn paper?',a:['A receipt','An invoice','A debit note'],why:'A receipt is proof that cash was received. An invoice is for a credit sale; a debit note is sent when goods are returned.',
+   after:'The receipt is from Rosa. Time to visit Rosa\'s Diner.'},
+  {n:'Rosa\'s Diner',go:'Question <b>Rosa</b> at Rosa\'s Diner',x:57,z:97.3,npc:'ROSA',lines:[
+    ['ARJUN','Rosa, why did your company pay Mr Kapoor ₹40,000 tonight?'],
+    ['ROSA','Pay Kapoor? No, no! I paid the bank. It was my loan instalment — every month, 9 PM, before the bank closes!'],
+    ['ROSA','Don\'t believe me? Test me with my own books, detective.']],
+   q:'Rosa repays ₹40,000 of her bank loan. In Rosa\'s books, which account is debited?',a:['Bank Loan A/c','Cash A/c','Sales A/c'],why:'The loan is a liability. Paying it back makes it smaller, so the Loan account is debited, and Cash is credited.',
+   after:'So the ₹40,000 was only a loan payment. Mr Kapoor is cleared!'}],
+ end:()=>[['ROSA','But detective... something strange happened tonight.'],
+  ['ROSA','A customer said someone bought a speedboat at the docks — paid in ₹500 notes stamped with a green M.'],
+  ['ARJUN','A green M. The Magpie\'s mark.'],
+  ['','Above them, on the diner roof, a masked figure hears every word...',[62,9.5,107.5],[60,8.6,114],()=>{put(MAG,60,114,Math.PI,7.6);vis(MAG,true)}],
+  ['MAG','Warmer, detective... but not warm enough.',[60.7,9.7,111.4],[60,9.3,114]]],
+ board:{KAP:['CLEARED','The ₹40,000 was Rosa\'s loan payment.'],ROSA:['SUSPECT','Knows a lot about the Magpie\'s money.'],SUNNY:['?','Sold a speedboat tonight?'],LEELA:['HELPER','Bank accountant. Helping with the case.']},
+ ev:['Gold Star is Rosa\'s company. The ₹40,000 was a loan payment.','The phone voice said: "You\'re chasing the wrong person."','The Magpie\'s notes are stamped with a green M.'],
+ cliff:'How does Rosa know so much about the Magpie\'s money?'},
+{t:'The Docks',
+ brief:()=>[['DIR','The docks, Agent Rao. Someone there sold a speedboat for stolen cash.'],['DIR','Find the seller. Find the buyer. And be careful — the Magpie may be close.']],
+ stops:[
+  {n:'Bay City Docks',go:'Search the brown crate at <b>Bay City Docks</b>',x:166.5,z:-88,lines:[
+    ['ARJUN','Shipping papers. A speedboat sold tonight for ₹3,00,000.',[163,3,-83],[169,1,-88]],
+    ['ARJUN','The buyer says it\'s "for business". Hmm.',[166,2,-86],[169,1,-88]]],
+   q:'The buyer bought the speedboat to use in the business. Which account is debited?',a:['Speedboat A/c (an asset)','Purchases A/c','Boat Expenses A/c'],why:'It was bought to use, not to sell, so it is capital expenditure: debit an asset account. Purchases A/c is only for goods bought to resell.',
+   after:'The papers name the seller: Captain Sunny. He\'s on the dock right now.'},
+  {n:'Captain Sunny',go:'Question <b>Captain Sunny</b> on the dock',x:169.3,z:-83,npc:'SUNNY',lines:[
+    ['SUNNY','Aye, I sold my old boat tonight. Cash, all of it — every note with a green M.'],
+    ['SUNNY','The buyer wore a mask. Small hands. Signed the paper in green ink, she did.'],
+    ['ARJUN','She? The Magpie is a woman?']],
+   q:'Sunny sells his boat for ₹3,00,000 cash. Which entry goes in Sunny\'s books?',a:['Cash A/c Dr. To Boat A/c','Boat A/c Dr. To Cash A/c','Cash A/c Dr. To Sales A/c'],why:'Cash comes in (debit Cash). The boat was Sunny\'s asset and now goes out (credit Boat A/c). It isn\'t a sale of goods, so not Sales A/c.',
+   after:'Sunny only sold his boat. Captain Sunny is cleared.'}],
+ end:()=>[['SUNNY','Look! Out on the water — that\'s her! On my old boat!'],
+  ['','The masked figure waves from the speedboat...',[184,4,-80],[198,2,-86],()=>{put(MAG,198,-85,-Math.PI/2,1);vis(MAG,true)}],
+  ['MAG','Too slow, detective! One more night and I\'m gone!',[195.6,2.8,-84.4],[198,2.6,-85]],
+  ['ARJUN','A woman. Writes in green ink. Who in Bay City writes in green?']],
+ board:{KAP:['CLEARED','The ₹40,000 was Rosa\'s loan payment.'],ROSA:['SUSPECT','Knows a lot about the Magpie\'s money.'],SUNNY:['CLEARED','Only sold his boat to the Magpie.'],LEELA:['HELPER','Bank accountant. Helping with the case.']},
+ ev:['The Magpie is a woman.','She signs her name in green ink.'],
+ cliff:'A woman who writes in green ink. Who could she be?',guess:1},
+{t:'The Torn Ledger',
+ brief:()=>[['DIR','A waiter at Rosa\'s Diner found a torn page under a table. It\'s from a ledger.'],['DIR','Get there before it disappears.']],
+ stops:[
+  {n:'Rosa\'s Diner table',go:'Look at the torn page at <b>Rosa\'s Diner</b>',x:63.2,z:96.6,lines:[
+    ['ARJUN','A torn page from the bank\'s own ledger... written in green ink.',[66,2.4,94],[62,1,99.2]],
+    ['ARJUN','The trial balance doesn\'t agree. The debit side is ₹9,000 short.',[61,1.9,96],[62,1,99.2]]],
+   q:'Until the error is found, where does the ₹9,000 difference go?',a:['Suspense A/c','Capital A/c','Profit and Loss A/c'],why:'A difference in the trial balance is put in a Suspense Account for now, and cleared once the errors are found.',
+   after:'Only someone inside the bank could have this page. Ask Leela to check the bank\'s books.'},
+  {n:'Bay City Bank',go:'Show the page to <b>Leela</b> at the bank',x:-8,z:-40.4,npc:'LEELA',lines:[
+    ['LEELA','A page from our ledger? Let me see... no, no. That\'s not my handwriting.'],
+    ['ARJUN','You write in green, don\'t you, Leela?'],
+    ['LEELA','Lots of people use green pens, Agent Rao! Here — test me, if you like.']],
+   q:'Leela asks: "A trial balance is a list of..."',a:['The balances of all ledger accounts','Only the cash and bank balances','All the journal entries'],why:'A trial balance lists the closing balance of every ledger account, debits on one side and credits on the other, to check that they agree.',
+   after:'Leela\'s answer is perfect. Maybe a little too perfect...'}],
+ end:()=>[['','Meanwhile, at Rosa\'s Diner...',[66,3,92],[58,1.5,100],()=>{put(ROSA,57,100,Math.PI);vis(ROSA,true);ROSA.g.getObjectByName('sack').visible=true}],
+  ['ROSA','Quick, quick! Nobody must see this sack before morning!',[60,2.2,96],[57,1.6,100],()=>{run(ROSA,80,92.5,3)}],
+  ['ARJUN','Rosa?! Where are you going with that heavy sack?'],
+  ['','Is Rosa the Magpie... or is someone setting her up?',[0,70,-140],[40,0,20]]],
+ board:{KAP:['CLEARED','The ₹40,000 was Rosa\'s loan payment.'],ROSA:['PRIME SUSPECT','Ran away with a heavy sack!'],SUNNY:['CLEARED','Only sold his boat to the Magpie.'],LEELA:['SUSPECT?','Writes in green. Says the page isn\'t hers.']},
+ ev:['The torn page is from the bank\'s ledger, in green ink.','Rosa ran off into the night with a heavy sack.'],
+ cliff:'Rosa ran. Leela writes in green. Only one of them is the Magpie.',guess:1},
+{t:'The Lighthouse',
+ brief:()=>[['DIR','The Palace Cinema put up a strange poster tonight. It has your name on it, Agent Rao.'],['DIR','This is the Magpie\'s last puzzle. Solve it and we end this tonight.']],
+ stops:[
+  {n:'Palace Cinema',go:'Read the poster at the <b>Palace Cinema</b>',x:-96,z:2,lines:[
+    ['ARJUN','A poster for a film called "The Magpie". Very funny.',[-90,3,5],[-98.6,3,0]],
+    ['ARJUN','Opening ₹10,000, received ₹25,000, paid ₹18,000. "Closing cash is the code."',[-94,3.2,1.5],[-98.6,3.2,0]]],
+   q:'What is the closing cash balance — the Magpie\'s code?',a:['₹17,000','₹53,000','₹3,000'],why:'Closing balance = opening + receipts − payments = 10,000 + 25,000 − 18,000 = ₹17,000.',
+   after:'17... the old lighthouse stands on Pier 17! The treasure — and the Magpie — are there.'},
+  {n:'the old lighthouse',go:'Confront the Magpie at <b>the old lighthouse</b>',x:181,z:30,npc:'MAG',final:1,lines:[
+    ['ARJUN','It\'s over, Magpie. Pier 17. I cracked your code.'],
+    ['MAG','Clever, clever detective. One last lock... solve it, and you may see my face.']],
+   q:'"Which error will NOT stop a trial balance from agreeing?"',a:['An error of omission (an entry left out completely)','A wrong total on the debit side','Posting a debit amount on the credit side'],why:'If a transaction is left out completely, both the debit and the credit are missing, so the trial balance still agrees. The other two errors make the totals differ.',
+   after:'"Fine," says the Magpie. "But first... you have to catch me!"'}]}];
+
+/* ---------- HUD ---------- */
+let mode='title',gameMin=21*60,objTxt='';
+const cur=()=>S.won||S.lv>4?null:LV[S.lv].stops[S.st]||null;
+function hud(){$('#cash').textContent=fmt(S.money);$('#hp').style.width=Math.max(0,S.hp)+'%';$('#stars').innerHTML=[0,1,2,3,4].map(i=>`<b class="${i<(S.won?5:S.lv)?'on':''}"></b>`).join('');$('#objt').innerHTML=objTxt}
+function setObj(t,flash=true){objTxt=t;hud();if(flash)say(t,5000)}
+let subT=0;function say(html,ms=4000){const s=$('#sub');s.innerHTML=html;clearTimeout(subT);if(ms)subT=setTimeout(()=>{if(s.innerHTML===html)s.innerHTML=''},ms)}
+function banner(h,p='',red=false,ms=2600){const b=$('#ban');b.innerHTML=`<div class="banner${red?' red':''}"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`;clearTimeout(b.t);b.t=setTimeout(()=>b.innerHTML='',ms)}
+function target(){if(mode==='chase')return{x:MAG.g.position.x,z:MAG.g.position.z,red:1};return cur()}
+function objFor(){if(S.won)return 'Case closed. Drive around Bay City as long as you like.';const s=cur();return s?`Level ${S.lv+1} · ${s.go}.`:'<b>Catch the Magpie!</b>'}
+
+/* ---------- cutscenes ---------- */
+let cut=null;
+function frame(o){const g=o.g,r=g.rotation.y,x=g.position.x,z=g.position.z,y=g.position.y;return{cam:[x+Math.sin(r)*2.3+Math.cos(r)*.8,y+1.85,z+Math.cos(r)*2.3-Math.sin(r)*.8],look:[x,y+1.62,z]}}
+function shots(lines){return lines.map(([w,t,c,l,act])=>({c,l,act,cut:1,line:[w,t],who:w}))}
+function cutscene(list,done){mode='cut';app.classList.remove('title-on');ov.innerHTML='';app.classList.add('cine');for(const k in K)K[k]=0;$('#prompt').hidden=true;mk.visible=false;cut={shots:list,i:-1,t:0,done,from:cam.position.clone()};
+ $('#ban').insertAdjacentHTML('afterend','<button class="skip" id="skip" type="button">Skip ▸▸</button>');$('#skip').onclick=e=>{e.stopPropagation();endCut()};nextShot()}
+function nextShot(){const c=cut;if(!c)return;c.i++;if(c.i>=c.shots.length)return endCut();const s=c.shots[c.i];s.act&&s.act();
+ if(!s.c){const f=frame(WHO[s.who]||DET);s.cam=f.cam;s.look=f.look}else{s.cam=s.c;s.look=s.l}
+ c.t=0;c.from.copy(cam.position);c.fromL=(c.look||new THREE.Vector3(...s.look)).clone();c.look=new THREE.Vector3(...s.look);if(s.cut)c.from.set(...s.cam),c.fromL.copy(c.look);
+ const[w,t]=s.line;say(w?`<b>${NAMES[w]}:</b> ${t}`:`<em>${t}</em>`,0);c.dur=s.dur||1.8+t.length*.05}
+function endCut(){if(!cut)return;const d=cut.done;cut=null;$('#skip')?.remove();app.classList.remove('cine');say('',0);RUNS.length=0;d&&d()}
+addEventListener('pointerdown',e=>{if(cut&&!e.target.closest('button'))nextShot()});
+const RUNS=[];function run(o,x,z,sp){for(let i=RUNS.length-1;i>=0;i--)if(RUNS[i].o===o)RUNS.splice(i,1);RUNS.push({o,x,z,sp})}
+
+/* ---------- story flow ---------- */
+function stage(){const lv=S.won?5:S.lv;put(DIR,-57,-100,-Math.PI/2);put(KAP,-50,40,Math.PI);put(SUNNY,172,-83,-Math.PI/2);put(LEELA,-8,-43,0);put(ROSA,57,100,Math.PI);
+ vis(KAP,true);vis(SUNNY,true);vis(LEELA,lv<=3);vis(ROSA,lv<=3||S.won);ROSA.g.getObjectByName('sack').visible=false;
+ if(lv===4){put(MAG,186,30,-Math.PI/2);vis(MAG,true)}else vis(MAG,false)}
+function startLevel(i){S.lv=i;S.st=0;S.hp=100;save();stage();const L=LV[i];
+ cutscene(shots(L.brief()),()=>{stage();play();banner(`LEVEL ${i+1}`,L.t,false,3200)})}
+function play(){mode='play';app.classList.remove('title-on');ov.innerHTML='';showMarker();setObj(objFor(),true);save();hud()}
+function showMarker(){const t=target();mk.visible=!!t&&mode!=='chase';if(t)mk.position.set(t.x,0,t.z)}
+function inspect(){const s=cur();CAR.v=0;
+ if(s.npc){const o=WHO[s.npc];P.x=s.x;P.z=s.z;P.inCar=false;place();faceTo(DET,o.g.position.x,o.g.position.z);P.h=DET.g.rotation.y;faceTo(o,P.x,P.z)}
+ cutscene(shots(s.lines),()=>question())}
+function question(){mode='quiz';const s=cur(),n=S.st,ch=shuffle(s.a.map((t,k)=>({t,ok:k===0})));
+ ov.innerHTML=`<div class="ov"><section class="panel" role="dialog" aria-label="Clue question"><div class="kick">LEVEL ${S.lv+1} · CLUE ${n+1} OF ${LV[S.lv].stops.length} · ${s.n.toUpperCase()}</div><h3>The Magpie's lock</h3><p class="q">${s.q}</p>${ch.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${'ABC'[k]}. ${o.t}</button>`).join('')}<div id="res"></div></section></div>`;
+ const bs=[...ov.querySelectorAll('.opt')];bs[0].focus();
+ bs.forEach(b=>b.onclick=()=>{const ok=ch[+b.dataset.k].ok;bs.forEach((x,k)=>{x.disabled=true;if(ch[k].ok)x.classList.add('ok')});if(!ok)b.classList.add('no');S.asked++;
+  if(ok){S.right++;S.money+=5000;S.st++;sfx.ok()}else{S.hp-=25;sfx.bad()}save();hud();const dead=S.hp<=0;
+  ov.querySelector('#res').innerHTML=`<p class="exp">${ok?'<b class="y">Lock opened! +₹5,000.</b>':'<b class="n">Wrong — a trap goes off! −25 health.</b> The right answer is <b>'+s.a[0]+'</b>.'} ${s.why}</p>${ok?`<p class="exp"><b>Next lead:</b> ${s.after}</p>`:''}<div class="acts"><button class="bt" id="go" type="button">${ok||dead?'Continue':'Try the lock again'}</button></div>`;
+  const go=ov.querySelector('#go');go.focus();go.onclick=()=>{ov.innerHTML='';if(dead)return failed('The Magpie\'s trap knocked you out.');if(!ok)return question();
+   if(s.final)return startChase();if(S.st>=LV[S.lv].stops.length)return levelEnd();banner('CLUE FOUND',`${S.st} of ${LV[S.lv].stops.length}`);play()}})}
+function levelEnd(){const i=S.lv;sfx.win();cutscene(shots(LV[i].end()),()=>{vis(MAG,false);S.lv=i+1;S.st=0;save();stage();board(i)})}
+const PIC={};
+function card(k,name,role,st,note){const cls=st==='?'?'unk':st.replace(/[^A-Z]/g,'');return `<div class="sc ${cls}"><img src="${PIC[k]||''}" alt=""><b>${name}</b><small>${role}</small><span class="tag">${st}</span><p>${note}</p></div>`}
+function board(i,fin){mode='board';const L=LV[i],B=fin?{KAP:['CLEARED','Honest manager.'],ROSA:['CLEARED','The sack was full of flour.'],SUNNY:['CLEARED','Only sold his boat.'],LEELA:['THE MAGPIE','Caught at the lighthouse!']}:L.board;
+ const ev=LV.slice(0,i+1).flatMap(l=>l.ev||[]);const gs=S.guess?SUS.find(s=>s[0]===S.guess)[1]:'';
+ ov.innerHTML=`<div class="ov"><section class="panel board" role="dialog" aria-label="Case board"><div class="kick">${fin?'CASE CLOSED':'LEVEL '+(i+1)+' COMPLETE'} · CASE BOARD</div><h3>${fin?'The Magpie was... Leela!':'Who is the Magpie?'}</h3>
+ <div class="sus">${card('MAG','The Magpie',fin?'Leela, unmasked':'Face hidden',fin?'CAUGHT':'?',fin?'₹500 crore returned.':'Took ₹500 crore.')}${SUS.map(([k,n,r])=>card(k,n,r,...B[k])).join('')}</div>
+ <div class="ev"><b>${fin?'All the evidence':'Evidence so far'}</b><ul>${ev.map(e=>`<li>${e}</li>`).join('')}</ul></div>
+ ${fin?`<p class="cliff">${S.guess?(S.guess==='LEELA'?`You guessed <b>Leela</b>. Sharp detective work! +${fmt(10000)}`:`You guessed <b>${gs}</b>. The green ink pointed to Leela!`):'The green ink pointed to Leela all along.'}</p>`:`<p class="cliff">${L.cliff}</p>`}
+ ${L.guess&&!fin?`<div class="guess"><b>Who do you think it is?</b>${SUS.map(([k,n])=>`<button type="button" class="bt alt${S.guess===k?' on':''}" data-g="${k}">${n}</button>`).join('')}</div>`:''}
+ <div class="acts">${fin?'<button class="bt alt" id="again" type="button">Play again</button><button class="bt" id="nx" type="button">Free roam</button>':`<button class="bt" id="nx" type="button">Level ${i+2}: ${LV[i+1].t} ▸</button>`}</div></section></div>`;
+ ov.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.guess=b.dataset.g;save();ov.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));sfx.blip()});
+ const nx=ov.querySelector('#nx');nx.focus();nx.onclick=()=>{ov.innerHTML='';if(fin)return play();startLevel(i+1)};
+ if(fin)ov.querySelector('#again').onclick=()=>{S={...S0,mute:S.mute};save();hud();title()}}
+function failed(why){mode='fail';sfx.bad();app.classList.remove('cine');
+ ov.innerHTML=`<div class="ov"><section class="panel" role="dialog" aria-label="Mission failed"><h3 style="color:#ff4b4b;font-size:48px">MISSION FAILED</h3><p class="q">${why}</p><div class="acts"><button class="bt" id="rt" type="button">Retry</button></div></section></div>`;
+ const r=ov.querySelector('#rt');r.focus();r.onclick=()=>{S.hp=100;save();ov.innerHTML='';mag.path=null;stage();if(chaseRetry){chaseRetry=false;P.x=181;P.z=31.8;P.h=Math.PI/2;P.inCar=false;place();return startChase()}play()}}
+/* the chase and the unmasking */
+let chaseT=0,chaseRetry=false;const mag={path:null,prev:null};
+function startChase(){put(MAG,186,30,-Math.PI/2);vis(MAG,true);P.x=181;P.z=31.8;P.h=Math.PI/2;P.inCar=false;place();
+ cutscene(shots([['','The Magpie dives past and runs for the city!',[170,6,22],[160,1,28],()=>run(MAG,150,27.5,6.5)]]),()=>{mode='chase';chaseT=60;MAG.g.position.set(146,0,30);MAG.g.position.y=0;mag.path={x:90,z:30};mag.prev={x:150,z:30};showMarker();setObj('<b>Catch the Magpie</b> before she escapes!',true);banner('CATCH HER!','60 seconds',true,1800)})}
+function caught(){mode='cut';mag.path=null;const x=MAG.g.position.x,z=MAG.g.position.z;
+ P.inCar=false;P.x=x-1.7;P.z=z;place();faceTo(DET,x,z);P.h=DET.g.rotation.y;faceTo(MAG,P.x,P.z);
+ put(DIR,x+.6,z+2.6);faceTo(DIR,x,z);put(ROSA,x-.4,z-2.7);faceTo(ROSA,x,z);
+ cutscene(shots([['MAG','All right, all right. You caught me.'],
+  ['','The detective pulls off the mask...',null,null,()=>{}],
+  ['LEELA','Yes. It was me. Leela — the quiet accountant.',null,null,()=>{put(LEELA,x,z,MAG.g.rotation.y);vis(LEELA,true);vis(MAG,false)}],
+  ['ARJUN','The vault code was in the bank ledger, and only you kept that ledger. And only you write in green.'],
+  ['LEELA','I locked every clue with an accounts question. I was sure nobody would solve them all.'],
+  ['ARJUN','Anyone who studies their accounts can follow the books, Leela.'],
+  ['ROSA','And my sack, detective? Flour, for tomorrow\'s bread! Hee hee.',null,null,()=>{vis(ROSA,true);ROSA.g.getObjectByName('sack').visible=true}],
+  ['DIR','₹500 crore, back in the Reserve Vault. The government thanks you, Agent Rao.',null,null,()=>vis(DIR,true)]]).map((s,i)=>i===1?{...s,who:'MAG'}:s),
+  ()=>{S.won=true;S.money+=50000+(S.guess==='LEELA'?10000:0);save();hud();sfx.win();banner('MISSION PASSED',fmt(50000),false,3000);stage();board(4,true)})}
+
+/* ---------- input ---------- */
+const K={f:0,b:0,l:0,r:0,run:0};let jx=0,jy=0;
+const KM={ArrowUp:'f',w:'f',W:'f',ArrowDown:'b',s:'b',S:'b',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',Shift:'run'};
+addEventListener('keydown',e=>{if(cut){if(e.key===' '||e.key==='Enter'){e.preventDefault();nextShot()}else if(e.key==='Escape')endCut();return}
+ if(mode!=='play'&&mode!=='chase')return;const k=KM[e.key];if(k){K[k]=1;e.preventDefault()}if((e.key==='e'||e.key==='E')&&!e.repeat)action();if((e.key==='f'||e.key==='F')&&!e.repeat)toggleCar()});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)K[k]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0});
+if(matchMedia('(pointer:coarse)').matches)app.classList.add('touch');addEventListener('touchstart',()=>app.classList.add('touch'),{once:true,passive:true});
+{const j=$('#joy'),kn=$('#knob');let id=null;const mv=e=>{const r=j.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/55,dy=(e.clientY-r.top-r.height/2)/55;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}jx=dx;jy=dy;kn.style.transform=`translate(${dx*45}px,${dy*45}px)`};
+ j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const up=()=>{id=null;jx=jy=0;kn.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
+$('#tAct').onclick=()=>action();$('#tCar').onclick=()=>toggleCar();{const b=$('#tRun');b.addEventListener('pointerdown',()=>{K.run=1;b.classList.add('on')});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{K.run=0;b.classList.remove('on')})}
+function near(){const t=cur();if(!t||mode!=='play')return null;const px=P.inCar?CAR.x:P.x,pz=P.inCar?CAR.z:P.z;return Math.hypot(px-t.x,pz-t.z)<(P.inCar?5:2.6)?t:null}
+function action(){const t=near();if(!t)return;if(P.inCar)toggleCar(true);sfx.blip();inspect()}
+function toggleCar(force){if(mode!=='play'&&mode!=='chase')return;if(P.inCar){if(Math.abs(CAR.v)>4&&!force)return;P.inCar=false;sfx.door();const sx=CAR.x-Math.cos(CAR.h)*1.9,sz=CAR.z+Math.sin(CAR.h)*1.9;if(walkable(sx,sz)&&!hitBox(sx,sz,.4)){P.x=sx;P.z=sz}else{P.x=CAR.x+Math.cos(CAR.h)*1.9;P.z=CAR.z-Math.sin(CAR.h)*1.9}P.h=CAR.h;CAR.v=0;scene.add(DET.g)}
+ else if(Math.hypot(P.x-CAR.x,P.z-CAR.z)<3.6){P.inCar=true;sfx.door();scene.remove(DET.g)}}
+
+/* ---------- physics ---------- */
+function hitBox(x,z,r){for(const b of BOX)if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)return b;return null}
+function moveCirc(o,nx,nz,r){let hit=false;if(walkable(nx,o.z)&&!hitBox(nx,o.z,r))o.x=nx;else hit=true;if(walkable(o.x,nz)&&!hitBox(o.x,nz,r))o.z=nz;else hit=true;return hit}
+function place(){if(!P.inCar)scene.add(DET.g);DET.g.position.set(P.x,0,P.z);DET.g.rotation.y=P.h;CAR.g.position.set(CAR.x,0,CAR.z);CAR.g.rotation.y=CAR.h}
+function step(dt){gameMin+=dt;const hh=Math.floor(gameMin/60)%24,mm=Math.floor(gameMin%60);$('#clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+ bp.rotation.y+=dt*.8;mk.getObjectByName('ar').position.y=3+Math.sin(performance.now()/250)*.3;mk.rotation.y+=dt;
+ /* traffic */
+ const px=P.inCar?CAR.x:P.x,pz=P.inCar?CAR.z:P.z;
+ for(const c of TR){let x=c.ax==='x'?c.t:c.lane,z=c.ax==='x'?c.lane:c.t;const ahead=c.ax==='x'?(px-x)*c.dir:(pz-z)*c.dir,lat=c.ax==='x'?Math.abs(pz-z):Math.abs(px-x);
+  const blocked=ahead>0&&ahead<8&&lat<2.4;c.cur=(c.cur??c.v)+((blocked?0:c.v)-(c.cur??c.v))*Math.min(1,dt*3);c.t+=c.dir*c.cur*dt;if(c.t>HALF+6)c.t=-HALF-6;if(c.t<-HALF-6)c.t=HALF+6;
+  x=c.ax==='x'?c.t:c.lane;z=c.ax==='x'?c.lane:c.t;c.g.position.set(x,0,z);c.g.rotation.y=c.ax==='x'?(c.dir>0?Math.PI/2:-Math.PI/2):(c.dir>0?0:Math.PI);c.x=x;c.z=z}
+ for(const p of PEDS){p.t+=p.dir*p.v*dt;if(Math.abs(p.t)>148||Math.random()<dt*.03)p.dir*=-1,p.t=Math.max(-148,Math.min(148,p.t));let x=p.ax==='x'?p.t:p.r,z=p.ax==='x'?p.r:p.t;
+  const d=Math.hypot(px-x,pz-z);if(d<(P.inCar?3:1)&&d>0){p.off=(p.off||0)+(P.inCar?2:.3)}x+=p.ax==='z'?(p.off||0):0;z+=p.ax==='x'?(p.off||0):0;if(p.off)p.off*=Math.pow(.6,dt);
+  p.g.position.set(x,0,z);p.g.rotation.y=p.ax==='x'?(p.dir>0?Math.PI/2:-Math.PI/2):(p.dir>0?0:Math.PI);anim(p,p.v,dt)}
+ /* magpie running in the intro */
+ for(const q of RUNS){const g=q.o.g.position,dx=q.x-g.x,dz=q.z-g.z,d=Math.hypot(dx,dz);if(d>.2){const m=Math.min(d,q.sp*dt);g.x+=dx/d*m;g.z+=dz/d*m;q.o.g.rotation.y=Math.atan2(dx,dz);anim(q.o,q.sp,dt)}else anim(q.o,0,dt)}
+ anim(DIR,0,dt);
+ if(mode==='play'||mode==='chase')drive(dt);else anim(DET,0,dt);
+ if(mode==='chase')chase(dt);
+ const t=near();const pr=$('#prompt');if(t&&!cut){pr.hidden=false;pr.textContent=(app.classList.contains('touch')?'Tap ACTION':'Press E')+` to ${t.npc?'talk':'inspect the clue'}`}else pr.hidden=true;
+ if(mode==='play'&&!P.inCar&&Math.hypot(P.x-CAR.x,P.z-CAR.z)<3.6&&!t){pr.hidden=false;pr.textContent=(app.classList.contains('touch')?'Tap CAR':'Press F')+' to get in the car'}}
+function drive(dt){const fw=K.f-K.b-jy,tu=K.l-K.r-jx;
+ if(!P.inCar){const run=K.run||Math.hypot(jx,jy)>.9;let sp=fw>.05?(run?7.6:3.6)*Math.min(1,fw):fw<-.05?-2*Math.min(1,-fw):0;P.h+=Math.max(-1,Math.min(1,tu))*2.8*dt;
+  moveCirc(P,P.x+Math.sin(P.h)*sp*dt,P.z+Math.cos(P.h)*sp*dt,.4);for(const c of TR)if(Math.hypot(P.x-c.x,P.z-c.z)<2.2){const a=Math.atan2(P.x-c.x,P.z-c.z);moveCirc(P,P.x+Math.sin(a)*.3,P.z+Math.cos(a)*.3,.4)}
+  DET.g.position.set(P.x,0,P.z);DET.g.rotation.y=P.h;anim(DET,Math.abs(sp),dt)}
+ else{const MAX=24,acc=fw>0?14*fw:fw<0?-20*Math.min(1,-fw):0;if(acc)CAR.v+=acc*dt;else CAR.v*=Math.pow(.4,dt);CAR.v=Math.max(-8,Math.min(MAX,CAR.v));
+  CAR.h+=Math.max(-1,Math.min(1,tu))*Math.min(1,Math.abs(CAR.v)/6)*1.9*dt*Math.sign(CAR.v||1);
+  const hit=moveCirc(CAR,CAR.x+Math.sin(CAR.h)*CAR.v*dt,CAR.z+Math.cos(CAR.h)*CAR.v*dt,1.4);if(hit){if(Math.abs(CAR.v)>10)sfx.door();CAR.v*=-.3}
+  for(const c of TR)if(Math.hypot(CAR.x-c.x,CAR.z-c.z)<3.4){if(Math.abs(CAR.v)>8)sfx.door();CAR.v*=-.35;const a=Math.atan2(CAR.x-c.x,CAR.z-c.z);moveCirc(CAR,CAR.x+Math.sin(a)*.5,CAR.z+Math.cos(a)*.5,1.4)}
+  P.x=CAR.x;P.z=CAR.z;CAR.g.position.set(CAR.x,0,CAR.z);CAR.g.rotation.y=CAR.h}}
+function chase(dt){chaseT-=dt;const g=MAG.g.position;
+ if(mag.path){const dx=mag.path.x-g.x,dz=mag.path.z-g.z,d=Math.hypot(dx,dz),sp=6.6;if(d<.5){const cur=mag.path,opts=[];for(const[ax,az]of[[60,0],[-60,0],[0,60],[0,-60]]){const nx=cur.x+ax,nz=cur.z+az;if(ROADS.includes(nx)&&ROADS.includes(nz))opts.push({x:nx,z:nz})}
+   const px=P.inCar?CAR.x:P.x,pz=P.inCar?CAR.z:P.z;opts.sort((a,b)=>(Math.hypot(b.x-px,b.z-pz)-(mag.prev&&b.x===mag.prev.x&&b.z===mag.prev.z?80:0)+Math.random()*25)-(Math.hypot(a.x-px,a.z-pz)-(mag.prev&&a.x===mag.prev.x&&a.z===mag.prev.z?80:0)+Math.random()*25));mag.prev=cur;mag.path=opts[0]}
+  else{g.x+=dx/d*sp*dt;g.z+=dz/d*sp*dt;MAG.g.rotation.y=Math.atan2(dx,dz);anim(MAG,sp,dt)}}
+ const px=P.inCar?CAR.x:P.x,pz=P.inCar?CAR.z:P.z,d=Math.hypot(px-g.x,pz-g.z);
+ setObj(`<b>Catch the Magpie!</b> ${Math.ceil(chaseT)}s left · ${Math.round(d)} m`,false);if(Math.floor(chaseT*2)!==Math.floor((chaseT+dt)*2))say(`<b>Catch the Magpie!</b> ${Math.ceil(chaseT)}s`,1200);
+ if(d<(P.inCar?3.2:1.6)){CAR.v=0;sfx.win();return caught()}
+ if(chaseT<=0){chaseRetry=true;failed('The Magpie got away on her speedboat.')}}
+
+/* ---------- camera and radar ---------- */
+const camT=new THREE.Vector3(),lookT=new THREE.Vector3();let orbit=0;
+function camera(dt){if(cut){const c=cut,s=c.shots[c.i];c.t+=dt;const k=Math.min(1,c.t/1.2),e=k*k*(3-2*k);cam.position.lerpVectors(c.from,new THREE.Vector3(...s.cam),e);const l=c.fromL.clone().lerp(c.look,e);cam.lookAt(l);if(c.t>c.dur)nextShot();return}
+ if(mode==='title'){orbit+=dt*.05;cam.position.set(Math.cos(orbit)*190,85,Math.sin(orbit)*190);cam.lookAt(0,0,0);return}
+ const tx=P.inCar?CAR.x:P.x,tz=P.inCar?CAR.z:P.z,h=P.inCar?CAR.h:P.h,dist=P.inCar?10:5.2,ht=P.inCar?4.4:2.6;
+ let d=dist;for(;d>1.5;d-=.5){const cx=tx-Math.sin(h)*d,cz=tz-Math.cos(h)*d,b=hitBox(cx,cz,.3);if(!b||b.h<ht-.5)break}
+ camT.set(tx-Math.sin(h)*d,ht,tz-Math.cos(h)*d);cam.position.lerp(camT,1-Math.exp(-dt*(P.inCar?4:6)));lookT.set(tx+Math.sin(h)*2,P.inCar?1.4:1.5,tz+Math.cos(h)*2);cam.lookAt(lookT);
+ sun.position.set(tx-60,80,tz+30);sun.target.position.set(tx,0,tz)}
+const rc=$('#radar').getContext('2d');
+function radar(){const W=340,cx=W/2,s=1.05,px=P.inCar?CAR.x:P.x,pz=P.inCar?CAR.z:P.z,h=P.inCar?CAR.h:P.h;rc.save();rc.clearRect(0,0,W,W);rc.beginPath();rc.arc(cx,cx,cx,0,7);rc.clip();rc.fillStyle='#1d5a78';rc.fillRect(0,0,W,W);
+ const co=Math.cos(h),si=Math.sin(h);rc.setTransform(-co*s,-si*s,si*s,-co*s,cx,cx);const T=(x,z)=>[x-px,z-pz];
+ rc.fillStyle='#4a4058';let [a,b]=T(-HALF,-HALF);rc.fillRect(a,b,HALF*2,HALF*2);rc.fillStyle='#6a5a44';[a,b]=T(156,-100);rc.fillRect(a,b,36,20);[a,b]=T(156,25);rc.fillRect(a,b,40,10);
+ rc.fillStyle='#2f8a50';for(const[x,z]of[[-60,60],[120,60]]){[a,b]=T(x-20,z-20);rc.fillRect(a,b,40,40)}
+ rc.fillStyle='#bdb4c8';for(const r of ROADS){[a,b]=T(r-6,-HALF);rc.fillRect(a,b,12,HALF*2);[a,b]=T(-HALF,r-6);rc.fillRect(a,b,HALF*2,12)}rc.restore();
+ const blip=(x,z,col,sh)=>{const dx=x-px,dz=z-pz,ang=Math.atan2(dx,dz)-h,dist=Math.hypot(dx,dz)*s,r=Math.min(dist,cx-14),bx=cx-Math.sin(ang)*r,by=cx-Math.cos(ang)*r;rc.fillStyle=col;rc.strokeStyle='#000';rc.lineWidth=3;rc.beginPath();if(sh==='sq')rc.rect(bx-9,by-9,18,18);else rc.arc(bx,by,10,0,7);rc.fill();rc.stroke()};
+ const t=target();if(t)blip(t.x,t.z,t.red?'#ff3b3b':'#ffcf3f');if(!P.inCar)blip(CAR.x,CAR.z,'#5aa9ff','sq');blip(-60,-100,'#28d7c4','sq');
+ rc.save();rc.translate(cx,cx);rc.fillStyle='#fff';rc.strokeStyle='#000';rc.lineWidth=3;rc.beginPath();rc.moveTo(0,-14);rc.lineTo(10,12);rc.lineTo(0,6);rc.lineTo(-10,12);rc.closePath();rc.fill();rc.stroke();rc.restore();
+ rc.strokeStyle='#000';rc.lineWidth=8;rc.beginPath();rc.arc(cx,cx,cx-4,0,7);rc.stroke();rc.fillStyle='#fff';rc.font='bold 22px Oswald,sans-serif';rc.textAlign='center';const na=Math.PI-h;rc.fillText('N',cx-Math.sin(na)*(cx-24),cx-Math.cos(na)*(cx-24)+8)}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);camera(dt);radar();R.render(scene,cam);requestAnimationFrame(loop)}
+
+/* ---------- title ---------- */
+function title(){mode='title';app.classList.add('title-on');stage();const cont=S.lv>0||S.st>0||S.won;
+ ov.innerHTML=`<div class="ttl"><h1 class="logo">HEIST BAY<span>WHO IS THE MAGPIE?</span></h1><p>₹500 crore has vanished from Bay City Bank. The government sends Agent Arjun Rao on a secret mission. Four people were near the bank. One of them is the masked thief — and every clue is locked with a Class 11 Accountancy question.</p>
+ <ol class="lvls">${LV.map((l,i)=>`<li class="${S.won||i<S.lv?'done':i===S.lv?'now':''}"><b>Level ${i+1}</b> ${l.t}</li>`).join('')}</ol>
+ <div class="acts">${cont?`<button class="bt" id="cont" type="button">Continue · ${S.won?'free roam':'Level '+(S.lv+1)}</button>`:''}<button class="bt ${cont?'alt':''}" id="neu" type="button">${cont?'New game':'Start the story'}</button></div><p class="keys">Walk or drive: arrow keys or WASD · Run: Shift · Talk or inspect: E · Car: F. On a phone, use the joystick and buttons.</p></div>`;
+ ov.querySelector('#neu').onclick=()=>{S={...S0,mute:S.mute};save();hud();ov.innerHTML='';startLevel(0)};
+ if(cont){ov.querySelector('#cont').onclick=()=>{ov.innerHTML='';if(S.lv===4&&S.st>1)S.st=1;P.x=-60;P.z=-100;P.h=Math.PI/2;P.inCar=false;CAR.x=-58;CAR.z=-92.5;CAR.h=Math.PI/2;place();stage();play()};ov.querySelector('#cont').focus()}else ov.querySelector('#neu').focus()}
+/* portraits for the case board */
+{const PR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});PR.setSize(200,200);PR.outputEncoding=THREE.sRGBEncoding;const ps=new THREE.Scene();ps.add(new THREE.HemisphereLight(0xffe0d0,0x443355,.9));const dl=new THREE.DirectionalLight(0xffc090,.8);dl.position.set(1,2,3);ps.add(dl);const pc=new THREE.PerspectiveCamera(30,1,.1,10);
+ for(const k of['MAG','KAP','ROSA','SUNNY','LEELA']){const o=WHO[k],par=o.g.parent,pos=o.g.position.clone(),ry=o.g.rotation.y;ps.add(o.g);o.g.position.set(0,0,0);o.g.rotation.y=.35;pc.position.set(.25,1.8,1.6);pc.lookAt(0,1.72,0);PR.render(ps,pc);PIC[k]=PR.domElement.toDataURL();ps.remove(o.g);if(par)par.add(o.g);o.g.position.copy(pos);o.g.rotation.y=ry}
+ PR.dispose();PR.forceContextLoss&&PR.forceContextLoss()}
+window.__hb={P,CAR,MAG,LV,cur,get S(){return S},get mode(){return mode},get cut(){return cut},near,action,toggleCar};
+place();hud();title();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
