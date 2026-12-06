@@ -1,0 +1,256 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 4 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/claude-and-db/videos/history-marathon/compositions/titles.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 2
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "selector": "#t-a-hook",
+        "dataAttributes": {
+          "data-var-text": "hook"
+        },
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 208.61,
+          "y": 515,
+          "width": 662.77,
+          "height": 336
+        },
+        "time": 1.133,
+        "rect": {
+          "left": 208.61,
+          "top": 515,
+          "right": 871.38,
+          "bottom": 851,
+          "width": 662.77,
+          "height": 336
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "5 HOURS",
+        "message": "<div> \"5 HOURS\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.133,
+        "lastSeen": 5.667,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          1.133,
+          3.4,
+          5.667
+        ]
+      },
+      {
+        "selector": "#t-a-line-wrap",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 255.33,
+          "y": 857.39,
+          "width": 569.34,
+          "height": 102.39
+        },
+        "time": 1.133,
+        "rect": {
+          "left": 255.33,
+          "top": 857.39,
+          "right": 824.67,
+          "bottom": 959.78,
+          "width": 569.34,
+          "height": 102.39
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "SPECIAL MARATHON CLASS",
+        "message": "<div> \"SPECIAL MARATHON CLASS\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.133,
+        "lastSeen": 5.667,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          1.133,
+          3.4,
+          5.667
+        ]
+      },
+      {
+        "selector": "#t-b-subject",
+        "dataAttributes": {
+          "data-var-text": "subject"
+        },
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 224.88,
+          "y": 656,
+          "width": 630.25,
+          "height": 300
+        },
+        "time": 7.933,
+        "rect": {
+          "left": 224.88,
+          "top": 656,
+          "right": 855.13,
+          "bottom": 956,
+          "width": 630.25,
+          "height": 300
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "HISTORY",
+        "message": "<div> \"HISTORY\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 7.933,
+        "lastSeen": 10.2,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          7.933,
+          10.2
+        ]
+      }
+    ],
+    "duration": 20.4,
+    "samples": [
+      1.133,
+      3.4,
+      5.667,
+      7.933,
+      10.2,
+      12.467,
+      14.733,
+      17,
+      19.267
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 3,
+    "truncated": false,
+    "faceCheck": {
+      "ran": false,
+      "reason": "could not download opencv.js (fetch failed)"
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.133,
+      5.667,
+      10.2,
+      14.733,
+      19.267
+    ],
+    "checked": 11,
+    "passed": 11
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "film_silent",
+        "severity": "warning",
+        "message": "This 20 s film has no sound source (no <audio>, no <video> with sound): add a music bed and sounds on the visible actions unless the person asked for silence; see references/sound.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ],
+    "enabled": true,
+    "step": 0.12400000000000055,
+    "samples": 164
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

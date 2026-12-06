@@ -3,3 +3,4 @@ videos/*/renders/
 videos/*/raw/
 __pycache__/
 node_modules/
+videos/*/assets/footage/
