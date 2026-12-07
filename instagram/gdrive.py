@@ -124,11 +124,19 @@ def _children(folder_id, query):
             return items
 
 
+def _plain(name):
+    """Letters and digits only, lowercase: 'IPA institute_iit jee' -> 'ipainstituteiitjee'."""
+    return re.sub(r"[^a-z0-9]", "", str(name).lower())
+
+
 def _account_for(folder_name, accounts):
-    """The account short name a subfolder stands for: its short name or its Instagram username."""
-    key = folder_name.strip().lstrip("@").lower()
+    """The account short name a subfolder stands for: its short name or its Instagram username,
+    ignoring capitals, spaces, dots, underscores and an @ (so 'everything_cuet' is @everythingcuet)."""
+    key = _plain(folder_name)
+    if not key:
+        return None
     for short, username in accounts.items():
-        if key in (short.lower(), str(username).lower()):
+        if key in (_plain(short), _plain(username)):
             return short
     return None
 
