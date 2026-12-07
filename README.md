@@ -44,7 +44,7 @@ The Creator Research Studio app (research, topics, scripts and content planning)
 
 ## Instagram scheduler
 
-`instagram/` posts to several Instagram accounts on a schedule for free. A GitHub Actions workflow publishes each post in `instagram/posts.csv` through Instagram's official API when it is due. `schedule/index.html` is the **Instagram Planner** (no build step): a month, week and list calendar of every post, plus a composer with file upload and a live preview. Uploaded files go to the public repository `dikshabhargava31-ops/instagram-media`, so large media stays out of this one. Setup, the planner and the CSV format are in `instagram/README.md`.
+`instagram/` posts to several Instagram accounts on a schedule for free. A GitHub Actions workflow publishes each post in `instagram/posts.csv` through Instagram's official API when it is due; the schedule itself (posts, captions, what was published) is kept in the private repository `dikshabhargava31-ops/instagram-schedule`. `schedule/index.html` is the **Instagram Planner** (no build step): a month, week and list calendar of every post, plus a composer with file upload and a live preview. Uploaded files go to the public repository `dikshabhargava31-ops/instagram-media`, so large media stays out of this one. Setup, the planner and the CSV format are in `instagram/README.md`.
 
 ## Everything CUET
 

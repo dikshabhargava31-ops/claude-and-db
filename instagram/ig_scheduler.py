@@ -37,8 +37,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
-POSTS_FILE = HERE / "posts.csv"
-STATE_FILE = HERE / "published.json"
+# The schedule (posts.csv, published.json, accounts.json, drive.json) lives in the private
+# dikshabhargava31-ops/instagram-schedule repository, under instagram/; the workflows check it out
+# and set IG_DATA_DIR to that folder. Without it, the files next to this script are used.
+DATA_DIR = Path(os.environ.get("IG_DATA_DIR") or HERE).resolve()
+POSTS_FILE = DATA_DIR / "posts.csv"
+STATE_FILE = DATA_DIR / "published.json"
 
 GRAPH_VERSION = os.environ.get("IG_GRAPH_VERSION", "v23.0")
 DEFAULT_TZ = os.environ.get("IG_TIMEZONE", "Asia/Kolkata")
@@ -233,6 +237,9 @@ def fetch_parts(url):
 def load_posts(tz_name):
     """Read posts.csv. Returns (posts, problems). Rows whose id starts with # are skipped."""
     posts, problems, seen = [], [], set()
+    if not POSTS_FILE.exists():
+        raise SystemExit(f"No posts.csv in {DATA_DIR}. The schedule is in the private instagram-schedule "
+                         "repository: clone it and set IG_DATA_DIR to its instagram folder.")
     with POSTS_FILE.open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         missing = [c for c in COLUMNS if c not in (reader.fieldnames or [])]
@@ -642,8 +649,15 @@ def find_on_instagram(graph, post):
     return None
 
 
-def git(*cmd):
-    return subprocess.run(["git", *cmd], cwd=HERE, capture_output=True, text=True)
+def git(*cmd, cwd=None):
+    return subprocess.run(["git", *cmd], cwd=cwd or DATA_DIR, capture_output=True, text=True)
+
+
+def refresh_code():
+    """With the schedule in its own repository, also bring this script's checkout up to date, so a
+    watching run still notices an updated scheduler and hands over to a fresh run."""
+    if DATA_DIR != HERE and git("fetch", "-q", "origin", "main", cwd=HERE).returncode == 0:
+        git("reset", "-q", "--hard", "FETCH_HEAD", cwd=HERE)
 
 
 def merge_states(remote, local):
@@ -666,6 +680,7 @@ def git_sync():
     """Bring the checkout up to date with GitHub (the planner adds posts; other runs record theirs),
     keep this run's published.json entries, and push them. Returns the merged state."""
     local = load_state()
+    refresh_code()
     for _ in range(5):
         if git("fetch", "-q", "origin", "main").returncode == 0:
             git("reset", "-q", "--hard", "FETCH_HEAD")

@@ -38,10 +38,10 @@ Run `python3 instagram/ig_scheduler.py check-video <file>` on every finished ren
 
 ## Scheduling to Instagram
 
-Finished posts and reels can be scheduled on the person's Instagram accounts (`instagram/README.md`; account short names are in `instagram/accounts.json`). When they ask to schedule something:
+Finished posts and reels can be scheduled on the person's Instagram accounts (`instagram/README.md`). The schedule itself is in the private repository `dikshabhargava31-ops/instagram-schedule` (`instagram/posts.csv`, `published.json`, `accounts.json` with the account short names, `drive.json`); this repository has the scheduler's code and workflows. When they ask to schedule something:
 
 1. Attach `dikshabhargava31-ops/instagram-media` with push access, clone it, and run `python3 instagram/prepare_media.py --repo <clone> --type <post|carousel|reel|story> <files>`. It converts photos to JPEG, checks Instagram's limits and prints the `media` value. Commit and push the media repository.
-2. Add a row to `instagram/posts.csv` on `main`, because the scheduler reads only `main`. Use the id format `<account>-<YYYYMMDD-HHMM>-<4 chars>`, India time, and one row per account. Run `python3 instagram/ig_scheduler.py check` first.
+2. Attach `dikshabhargava31-ops/instagram-schedule` with push access, clone it, and add a row to its `instagram/posts.csv` on `main`, because the scheduler reads only `main`. Use the id format `<account>-<YYYYMMDD-HHMM>-<4 chars>`, India time, and one row per account. Run `IG_DATA_DIR=<clone>/instagram python3 instagram/ig_scheduler.py check` first.
 3. To post right away, run the *Instagram scheduler* workflow on `main` with mode `publish`.
 
 Never publish without the person's go-ahead on the account, time and caption. To test a file without posting, use mode `probe`.
@@ -52,4 +52,4 @@ The cloud environment's network policy blocks `huggingface.co` (Whisper/Parakeet
 
 ## Creator Research Studio
 
-The research and planning app is in the private repository `dikshabhargava31-ops/creator-research-studio`, not here. It hands Instagram posts to this repository's scheduler (`instagram/posts.csv`) only after the owner approves them; don't add a second scheduler.
+The research and planning app is in the private repository `dikshabhargava31-ops/creator-research-studio`, not here. It hands Instagram posts to this repository's scheduler (`instagram/posts.csv` in `instagram-schedule`) only after the owner approves them; don't add a second scheduler.
