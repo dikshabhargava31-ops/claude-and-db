@@ -81,6 +81,25 @@ Instagram downloads each file from its link, so the link has to open the file it
 - **Big videos:** the planner uploads any video over 20 MB as 20 MB pieces plus a `.parts.json` file that lists them, retrying a piece if GitHub times out checking it. GitHub refuses files over 100 MB, and its secret-scanning check can time out on big single files ("Repository rule violations found: Timed out validating the rule"). `prepare_media.py` pushes with git and splits only files over 95 MB. At posting time the scheduler joins the pieces and puts the video in this repository's temporary `instagram-upload` release, Instagram downloads it from there, and the scheduler deletes it two days later. Instagram goes back to the file while publishing; deleting it straight away left reels with garbled, then silent audio in their first seconds. Reels can be up to 300 MB; stories and carousel videos up to 100 MB.
 - **Daily limit:** each account can publish a limited number of posts per day through the API (100 at the time of writing). The *verify* run shows the current limit.
 
+## Reels from Google Drive
+
+Instead of downloading reels from WhatsApp, the editor puts finished reels in a Google Drive folder. Every hour the *Instagram Drive inbox* workflow lists that folder in `drive.json`. The planner then shows a blue banner ("3 reels in Google Drive aren't scheduled yet") and a **Drive** tab with each video's status: *Not scheduled*, *Scheduled* or *Posted*. **Schedule** opens Create post with the video and its account already chosen; there is nothing to download or upload. At posting time the scheduler downloads the video from Drive, repairs its audio if needed, and hands Instagram a temporary link to it, so reels up to Instagram's 300 MB limit work.
+
+**The folder:** one folder (for example *To post*) with one subfolder per account, named after the account's short name in `accounts.json` (`cuet`, `ipa`, `parthu`, `ipaca`, `theopsroom`, `ipainstitute910`, `ipainstituteiitjee`, `ipainstituteneet`) or its Instagram username. Only MP4 and MOV videos count. The planner flags a subfolder that matches no account. A video stays listed until it is moved out of the folder; posted ones are hidden unless you click *Show posted*.
+
+### Connect Drive (once)
+
+1. **Create a robot Google account (a service account).** In [Google Cloud console](https://console.cloud.google.com/), create a project (any name). Open *APIs & Services → Library*, search for **Google Drive API** and click **Enable**. Then open *IAM & Admin → Service Accounts → Create service account*, name it `instagram-scheduler` and click **Done** (it needs no roles). Open it, go to **Keys → Add key → Create new key → JSON**: a `.json` key file downloads. Copy the service account's email address (it ends in `iam.gserviceaccount.com`).
+2. **Share the folder with it.** In Google Drive, create the *To post* folder and its subfolders, then **Share** the *To post* folder with that email address as a **Viewer**. It can see only what is shared with it.
+3. **Add two repository secrets** (Settings → Secrets and variables → Actions → New repository secret):
+   - `GOOGLE_SERVICE_ACCOUNT`: open the `.json` key file in a text editor and paste all of it.
+   - `DRIVE_FOLDER_ID`: the folder's id, the part after `/folders/` in the *To post* folder's link (`https://drive.google.com/drive/folders/THIS_PART`).
+4. **Check it.** Run *Actions → Instagram Drive inbox → Run workflow*, or click **Check Drive now** in the planner's Drive tab. The run's log lists every video it found and any subfolder it skipped.
+
+Delete the key file from your computer once it's saved in GitHub. As with `posts.csv`, `drive.json` is public in this repository (file names and Drive ids, not the videos: only accounts the folder is shared with can open them).
+
+In `posts.csv` a Drive video's `media` is `drive://<file id>/<name>.mp4`. Only reels, stories and carousel videos can come from Drive; photos still go through the planner's upload.
+
 ## Check and run
 
 - **Check the list:** the *Actions* tab shows every run and what it posted or why it failed. On your own computer, `python3 instagram/ig_scheduler.py check` validates `posts.csv` and lists what is queued.

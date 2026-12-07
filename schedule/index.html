@@ -72,6 +72,23 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .nav h2{font:600 19px/1.2 var(--f-display);margin:0 6px;min-width:150px}
 .alert{display:flex;gap:10px;align-items:center;background:var(--crit-soft);color:var(--crit);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
 .alert button{margin-left:auto;color:var(--crit);border-color:currentColor;background:none;padding:5px 10px;font-size:13px}
+.alert.info{background:var(--info-soft);color:var(--info)}
+.alert.info button{color:var(--info)}
+.drive{display:grid;gap:14px}
+.drive .dtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.drive .dtop button{font-size:13px;padding:6px 11px}
+.drive h3{font:600 15px var(--f-display);margin:6px 0 0}
+.drow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--sc,var(--line));border-radius:12px;background:var(--bg)}
+.drow .th{width:44px;height:56px;border-radius:8px}
+.drow .nm{font-weight:500;overflow-wrap:anywhere}
+.drow .meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:var(--muted);margin-top:3px}
+.drow .act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.drow .act a,.drow .act button{font-size:13px;padding:6px 10px}
+.drow .act a{color:var(--info);text-decoration:none;align-self:center}
+.th.dv{background:var(--sunk);display:grid;place-items:center}
+.dvp{display:grid;place-items:center;gap:6px;text-align:center;color:#fff;padding:20px;font-size:14px;overflow-wrap:anywhere}
+.dvp small{opacity:.75}
+@media (max-width:640px){.drow{grid-template-columns:44px minmax(0,1fr)}.drow .act{grid-column:1/-1;justify-content:flex-start}}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--sc);flex:none}
@@ -299,7 +316,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
     <div class="bar">
       <div class="chips" id="acctFilter"></div>
       <div class="seg" id="viewSeg" role="group" aria-label="View">
-        <button data-view="month">Month</button><button data-view="week">Week</button><button data-view="list">List</button><button data-view="stats">Stats</button>
+        <button data-view="month">Month</button><button data-view="week">Week</button><button data-view="list">List</button><button data-view="stats">Stats</button><button data-view="drive">Drive</button>
       </div>
     </div>
     <div class="bar">
@@ -446,6 +463,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const icon = (name, extra = "") => `<svg class="i" ${extra}><use href="#i-${name}"/></svg>`;
 const isVideoUrl = u => { try { return VIDEO_RE.test(new URL(u).pathname); } catch (_) { return false; } };
+// Reels waiting in the Google Drive "To post" folder are drive://<file id>/<name>.mp4; the scheduler
+// downloads them from Drive at posting time. They have no public link, so no thumbnail.
+const isDriveUrl = u => String(u || "").startsWith("drive://");
+const driveName = u => decodeURIComponent(String(u).split("/").pop() || "video");
 
 /* ---------- prefs (per browser) ---------- */
 let prefs = {view: innerWidth < 720 ? "list" : "month"};
@@ -585,20 +606,23 @@ const todayStr = () => ist(new Date()).date;
 const fmtSize = b => b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`;
 
 /* ---------- data ---------- */
+let drive = null; // instagram/drive.json: the videos in the Drive "To post" folder
 let accounts = {}, header = COLUMNS, rows = [], state = {published: {}, failed: {}}, posts = [];
 let cursor = todayStr();
 
 async function loadAll() {
-  const [acc, csv, pub] = await Promise.all([
+  const [acc, csv, pub, drv] = await Promise.all([
     gh(repoPath(GH.repo, `/contents/instagram/accounts.json?ref=${GH.branch}`)),
     gh(repoPath(GH.repo, `/contents/instagram/posts.csv?ref=${GH.branch}`)),
     gh(repoPath(GH.repo, `/contents/instagram/published.json?ref=${GH.branch}`)).catch(() => null),
+    gh(repoPath(GH.repo, `/contents/instagram/drive.json?ref=${GH.branch}`)).catch(() => null),
   ]);
   accounts = JSON.parse(decode(acc.content));
   const all = parseCSV(decode(csv.content));
   header = all[0] || COLUMNS; rows = all.slice(1);
   state = pub ? JSON.parse(decode(pub.content)) : {};
   state.published ||= {}; state.failed ||= {};
+  try { drive = drv ? JSON.parse(decode(drv.content)) : null; } catch (_) { drive = null; }
   buildPosts();
 }
 
@@ -643,6 +667,8 @@ async function savePosts(change, message) {
   }
   throw new Error("Someone else was saving at the same time. Try again.");
 }
+const triggerDrive = () => gh(repoPath(GH.repo, "/actions/workflows/instagram-drive.yml/dispatches"),
+  {method: "POST", body: JSON.stringify({ref: GH.branch})});
 const triggerRun = () => gh(repoPath(GH.repo, "/actions/workflows/instagram-scheduler.yml/dispatches"),
   {method: "POST", body: JSON.stringify({ref: GH.branch, inputs: {mode: "publish"}})});
 
@@ -656,6 +682,7 @@ const avatar = k => `<span class="av" style="--ac:${acctColor(k)}">${esc(acctUse
 function thumb(media, cls = "th") {
   const u = media[0];
   if (!u) return `<span class="${cls}"></span>`;
+  if (isDriveUrl(u)) return `<span class="${cls} dv"><span class="play">${icon("play")}</span></span>`;
   if (isVideoUrl(u)) {
     const poster = u.replace(VIDEO_RE, ".poster.jpg");
     return `<span class="${cls}" style="background-image:url('${esc(poster)}')"><span class="play">${icon("play")}</span></span>`;
@@ -776,9 +803,67 @@ function renderStats() {
   </div>`;
 }
 
+// Each Drive video with the post that uses it, if any: new (not scheduled), scheduled, posted or problem.
+function driveItems() {
+  if (!drive || !Array.isArray(drive.files)) return [];
+  return drive.files.map(f => {
+    const ref = `drive://${f.id}/`;
+    const uses = posts.filter(p => p.media.some(m => m.startsWith(ref)));
+    const post = uses.find(p => p.status !== "posted") || uses[0] || null;
+    const status = !post ? "new" : uses.some(p => p.status === "posted") && !uses.some(p => p.status !== "posted") ? "posted" : post.status;
+    return {...f, post, status};
+  });
+}
+
+function renderDrive() {
+  $("rangeTitle").textContent = "Drive inbox";
+  if (!drive) {
+    $("view").innerHTML = `<div class="empty">Google Drive isn't connected yet.<br><br>Put reels in a <b>To post</b> folder with one subfolder per account, share it with the scheduler, and they show up here. The steps are in the <a href="https://github.com/${GH.owner}/${GH.repo}/blob/main/instagram/README.md#reels-from-google-drive" target="_blank" rel="noopener" style="color:var(--info)">README</a>.</div>`;
+    return;
+  }
+  const f = prefs.accounts && prefs.accounts.length ? new Set(prefs.accounts) : null;
+  const items = driveItems().filter(x => !f || f.has(x.account));
+  const groups = [
+    ["Not scheduled yet", items.filter(x => x.status === "new")],
+    ["Needs attention", items.filter(x => x.status === "problem")],
+    ["Scheduled", items.filter(x => ["scheduled", "due", "retry"].includes(x.status))],
+    ["Posted", prefs.driveShowPosted ? items.filter(x => x.status === "posted") : []],
+  ];
+  const posted = items.filter(x => x.status === "posted").length;
+  const pill = x => x.status === "new" ? `<span class="pill" style="--ss:var(--info-soft);--sc:var(--info)">Not scheduled</span>` : `<span class="pill">${STATUS[x.status].label}</span>`;
+  const row = x => `<div class="drow ${x.status === "new" ? "" : STATUS[x.status].cls}" style="${x.status === "new" ? "--sc:var(--info)" : ""}">
+    <span class="th dv"><span class="play">${icon("play")}</span></span>
+    <div><div class="nm">${esc(x.name)}</div>
+      <div class="meta">${avatar(x.account)}<span>@${esc(acctUser(x.account))}</span>${pill(x)}<span>${x.size ? fmtSize(x.size) : ""}</span>
+      <span>Added ${x.created ? esc(fmtWhen(new Date(x.created))) : ""}</span>${x.post && x.post.when ? `<span>Goes out ${esc(fmtWhen(x.post.when))}</span>` : ""}</div></div>
+    <div class="act"><a href="https://drive.google.com/file/d/${encodeURIComponent(x.id)}/view" target="_blank" rel="noopener">Open in Drive</a>
+      ${x.status === "new" ? `<button class="primary" data-dschedule="${esc(x.id)}">Schedule</button>` : `<button data-open="${esc(x.post.id)}">View post</button>`}</div>
+  </div>`;
+  const synced = drive.synced_at ? fmtWhen(new Date(drive.synced_at)) : "never";
+  $("view").innerHTML = `<div class="drive">
+    <div class="dtop"><span>Reels in the Drive <b>To post</b> folder. The list was last updated ${esc(synced)}; Drive is checked every hour.</span>
+      <button data-drivesync="">Check Drive now</button>
+      <button data-driveposted="">${prefs.driveShowPosted ? "Hide" : "Show"} posted (${posted})</button></div>
+    ${(drive.unknown_folders || []).length ? `<div class="alert">${icon("alert")}<span>These Drive subfolders don't match an account, so their videos are skipped: <b>${drive.unknown_folders.map(esc).join(", ")}</b>. Rename each to an account's short name (${acctKeys().map(esc).join(", ")}).</span></div>` : ""}
+    ${groups.filter(([, list]) => list.length).map(([title, list]) => `<h3>${title} (${list.length})</h3>${list.map(row).join("")}`).join("")
+      || `<div class="empty">No reels waiting in Drive${f ? " for these accounts" : ""}.</div>`}
+  </div>`;
+}
+
+function scheduleFromDrive(id) {
+  const x = driveItems().find(d => d.id === id);
+  if (!x) return;
+  const c = newComposer();
+  Object.assign(c, {accounts: new Set(acctKeys().includes(x.account) ? [x.account] : []), type: "reel", typeTouched: true,
+    media: [{src: "", url: x.media, isVideo: true, drive: true, name: x.name, size: x.size}]});
+  openComposer(c);
+}
+
 function renderAlert() {
   const bad = posts.filter(p => p.status === "problem");
-  $("alert").innerHTML = bad.length ? `<div class="alert">${icon("alert")}<span><b>${bad.length} post${bad.length > 1 ? "s" : ""}</b> didn't go out and need${bad.length > 1 ? "" : "s"} your attention.</span><button data-open="${esc(bad[0].id)}">Review</button></div>` : "";
+  const waiting = driveItems().filter(x => x.status === "new");
+  const driveNote = waiting.length && prefs.view !== "drive" ? `<div class="alert info">${icon("reel")}<span><b>${waiting.length} reel${waiting.length > 1 ? "s" : ""}</b> in Google Drive ${waiting.length > 1 ? "aren't" : "isn't"} scheduled yet${(() => { const by = {}; waiting.forEach(x => by[x.account] = (by[x.account] || 0) + 1); return ": " + Object.entries(by).map(([a, n]) => `@${esc(acctUser(a))} ${n}`).join(", "); })()}.</span><button data-view="drive">Review</button></div>` : "";
+  $("alert").innerHTML = driveNote + (bad.length ? `<div class="alert">${icon("alert")}<span><b>${bad.length} post${bad.length > 1 ? "s" : ""}</b> didn't go out and need${bad.length > 1 ? "" : "s"} your attention.</span><button data-open="${esc(bad[0].id)}">Review</button></div>` : "");
 }
 
 function renderFilter() {
@@ -790,8 +875,8 @@ function renderFilter() {
 function render() {
   document.querySelectorAll("#viewSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === prefs.view));
   renderFilter(); renderAlert();
-  (({month: renderMonth, week: renderWeek, list: renderList, stats: renderStats})[prefs.view] || renderMonth)();
-  $("prev").hidden = $("next").hidden = $("today").hidden = prefs.view === "stats" && prefs.statsAll === true;
+  (({month: renderMonth, week: renderWeek, list: renderList, stats: renderStats, drive: renderDrive})[prefs.view] || renderMonth)();
+  $("prev").hidden = $("next").hidden = $("today").hidden = (prefs.view === "stats" && prefs.statsAll === true) || prefs.view === "drive";
 }
 
 /* ---------- Instagram preview ---------- */
@@ -803,6 +888,7 @@ function previewHTML({account, type, media, caption, comment}, slide = 0) {
   const av = account ? avatar(account) : `<span class="av">?</span>`;
   const item = media[Math.min(slide, media.length - 1)];
   const mediaEl = !item ? `<span>Your ${type === "reel" ? "video" : "photo"} shows here</span>`
+    : item.drive ? `<span class="dvp">${icon("play")}<span>${esc(item.name || "Video")}</span><small>From Google Drive</small></span>`
     : item.isVideo ? `<video src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ""} muted autoplay loop playsinline></video>`
     : `<img src="${esc(item.src)}" alt="">`;
   if (type === "reel" || type === "story") {
@@ -907,10 +993,10 @@ function drawComposer() {
   $("cMediaCount").textContent = C.media.length ? `${C.media.length} item${C.media.length > 1 ? "s" : ""}` : "";
   const car = C.media.length > 1;
   $("cMedia").innerHTML = C.media.map((m, i) => `<div class="mi${m.error ? " bad" : ""}${car ? " carousel" : ""}">
-      ${m.isVideo ? `<span class="th"><video src="${esc(m.src)}" muted preload="metadata" ${m.poster ? `poster="${esc(m.poster)}"` : ""}></video><span class="play">${icon("play")}</span></span>` : `<span class="th" style="background-image:url('${esc(m.src)}')"></span>`}
+      ${m.drive ? `<span class="th dv"><span class="play">${icon("play")}</span></span>` : m.isVideo ? `<span class="th"><video src="${esc(m.src)}" muted preload="metadata" ${m.poster ? `poster="${esc(m.poster)}"` : ""}></video><span class="play">${icon("play")}</span></span>` : `<span class="th" style="background-image:url('${esc(m.src)}')"></span>`}
       ${car ? `<span class="n">${i + 1}</span>` : ""}
       <button type="button" class="x" data-rm="${i}" aria-label="Remove">${icon("close", 'style="width:14px;height:14px"')}</button>
-      <span class="info">${m.w ? `${m.w}×${m.h}` : ""}${m.dur ? ` · ${Math.round(m.dur)}s` : ""}${m.size ? ` · ${fmtSize(m.size)}` : ""}</span>
+      <span class="info">${m.drive ? esc(m.name || "") + " · Drive" : ""}${m.w ? `${m.w}×${m.h}` : ""}${m.dur ? ` · ${Math.round(m.dur)}s` : ""}${m.size ? ` · ${fmtSize(m.size)}` : ""}</span>
       ${car ? `<span class="mv"><button type="button" data-mv="${i}:-1" ${i === 0 ? "disabled" : ""} aria-label="Move earlier">‹</button><button type="button" data-mv="${i}:1" ${i === C.media.length - 1 ? "disabled" : ""} aria-label="Move later">›</button></span>` : ""}
     </div>`).join("");
   const issues = mediaIssues();
@@ -1139,12 +1225,12 @@ function openDetails(id) {
 function drawDetailPreview() {
   const p = D;
   $("dPreview").innerHTML = previewHTML({account: p.account, type: p.type, caption: p.caption, comment: p.first_comment,
-    media: p.media.map(u => ({src: u, isVideo: isVideoUrl(u), poster: isVideoUrl(u) ? u.replace(VIDEO_RE, ".poster.jpg") : ""}))}, previewSlide);
+    media: p.media.map(u => ({src: u, isVideo: isVideoUrl(u), drive: isDriveUrl(u), name: isDriveUrl(u) ? driveName(u) : "", poster: isVideoUrl(u) && !isDriveUrl(u) ? u.replace(VIDEO_RE, ".poster.jpg") : ""}))}, previewSlide);
 }
 function composerFrom(p, copy) {
   const c = newComposer();
   Object.assign(c, {editId: copy ? null : p.id, accounts: new Set([p.account]), type: p.type, typeTouched: true,
-    media: p.media.map(u => ({src: u, url: u, isVideo: isVideoUrl(u), poster: isVideoUrl(u) ? u.replace(VIDEO_RE, ".poster.jpg") : ""})),
+    media: p.media.map(u => ({src: u, url: u, isVideo: isVideoUrl(u), drive: isDriveUrl(u), name: isDriveUrl(u) ? driveName(u) : "", poster: isVideoUrl(u) && !isDriveUrl(u) ? u.replace(VIDEO_RE, ".poster.jpg") : ""})),
     caption: p.caption, comment: p.first_comment, collab: p.collaborators || "", tags: p.user_tags || ""});
   if (!copy && p.when && p.when > new Date()) { const t = ist(p.when); c.date = t.date; c.time = t.time; }
   return c;
@@ -1188,6 +1274,14 @@ document.addEventListener("click", e => {
   if (d.new !== undefined) return openComposer(newComposer(d.new || null));
   if (d.dayjump) { cursor = d.dayjump; prefs.view = "list"; savePrefs(); render(); const x = $("d-" + d.dayjump); x && x.scrollIntoView({block: "start"}); return; }
   if (d.view) { prefs.view = d.view; savePrefs(); return render(); }
+  if (d.dschedule) return scheduleFromDrive(d.dschedule);
+  if (d.driveposted !== undefined) { prefs.driveShowPosted = !prefs.driveShowPosted; savePrefs(); return render(); }
+  if (d.drivesync !== undefined) {
+    el.disabled = true;
+    triggerDrive().then(() => toast("Checking Drive. New reels show up here in a minute or two."))
+      .catch(e => toast(`Couldn't start the Drive check: ${e.message}`)).finally(() => { el.disabled = false; setTimeout(refresh, 90e3); });
+    return;
+  }
   if (d.stats) { prefs.statsAll = d.stats === "all"; savePrefs(); return render(); }
   if (d.acct !== undefined) {
     const s = new Set(prefs.accounts || []);
