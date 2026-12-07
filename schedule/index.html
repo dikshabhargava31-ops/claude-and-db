@@ -86,7 +86,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .drow .act a,.drow .act button{font-size:13px;padding:6px 10px}
 .drow .act a{color:var(--info);text-decoration:none;align-self:center}
 .th.dv{background:var(--sunk);display:grid;place-items:center}
-.dvp{display:grid;place-items:center;gap:6px;text-align:center;color:#fff;padding:20px;font-size:14px;overflow-wrap:anywhere}
+.dvp{display:grid;place-items:center;gap:6px;text-align:center;color:#555;padding:20px;font-size:14px;overflow-wrap:anywhere}
+.dvp .i{width:28px;height:28px}
 .dvp small{opacity:.75}
 @media (max-width:640px){.drow{grid-template-columns:44px minmax(0,1fr)}.drow .act{grid-column:1/-1;justify-content:flex-start}}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:12px}
@@ -222,6 +223,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .phone .ph .dots{margin-left:auto;font-weight:700;letter-spacing:1px}
 .phone .pm{position:relative;background:#efefef;aspect-ratio:4/5;display:grid;place-items:center;color:#999;font-size:13px;overflow:hidden}
 .phone .pm img,.phone .pm video{width:100%;height:100%;object-fit:cover;display:block}
+.dbox{position:relative;aspect-ratio:9/16;max-width:280px;margin:12px auto 0;background:#000;border-radius:12px;overflow:hidden}
+.dbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dnote{font-size:12px;color:var(--muted);margin:6px auto 0;max-width:300px;text-align:center}
 .phone .pm .cnt{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px}
 .phone .pm .arrows{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 6px;pointer-events:none}
 .phone .pm .arrows button{pointer-events:auto;width:26px;height:26px;border-radius:50%;padding:0;background:rgba(255,255,255,.85);border:0;color:#111}
@@ -399,6 +403,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
       <div class="mside">
         <div class="lbl"><span>Preview</span><span id="cPrevAcct"></span></div>
         <div id="cPreview"></div>
+        <div id="cPlayer"></div>
       </div>
     </div>
     <div class="mfoot">
@@ -414,7 +419,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <div class="scrim" id="details" hidden>
   <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="dTitle">
     <div class="mhead"><h2 id="dTitle">Post</h2><button class="ghost" data-close aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
-    <div class="dgrid"><div class="dl" id="dInfo"></div><div id="dPreview"></div></div>
+    <div class="dgrid"><div class="dl" id="dInfo"></div><div><div id="dPreview"></div><div id="dPlayer"></div></div></div>
     <div class="mfoot" id="dActions"></div>
   </div>
 </div>
@@ -469,6 +474,19 @@ const isVideoUrl = u => { try { return VIDEO_RE.test(new URL(u).pathname); } cat
 // downloads them from Drive at posting time. They have no public link, so no thumbnail.
 const isDriveUrl = u => String(u || "").startsWith("drive://");
 const driveName = u => decodeURIComponent(String(u).split("/").pop() || "video");
+const driveId = u => (String(u).match(/^drive:\/\/([\w-]+)\//) || [])[1] || "";
+// Google's own player for a private Drive video: it plays for whoever is signed in to Google in
+// this browser with access to the folder, and shows Google's "request access" page to anyone else.
+const drivePlayer = item => `<span class="dvp">${icon("play")}<span>${esc(item.name || "Video")}</span><small>From Google Drive · plays below</small></span>`;
+// Puts Google's player for the shown Drive video in el, leaving it alone while it's the same video
+// (re-creating it on every keystroke would restart playback).
+function syncPlayer(el, item) {
+  const id = item && item.drive ? driveId(item.url || item.src) : "";
+  if (el.dataset.id === id) return;
+  el.dataset.id = id;
+  el.innerHTML = id ? `<div class="dbox"><iframe class="dplay" src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer" title="${esc(item.name || "Video")}"></iframe></div>
+    <p class="dnote">Plays from Google Drive for anyone signed in to Google in this browser with access to the folder. <a href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener" style="color:var(--info)">Open in Drive</a></p>` : "";
+}
 
 /* ---------- prefs (per browser) ---------- */
 let prefs = {view: innerWidth < 720 ? "list" : "month"};
@@ -890,7 +908,7 @@ function previewHTML({account, type, media, caption, comment}, slide = 0) {
   const av = account ? avatar(account) : `<span class="av">?</span>`;
   const item = media[Math.min(slide, media.length - 1)];
   const mediaEl = !item ? `<span>Your ${type === "reel" ? "video" : "photo"} shows here</span>`
-    : item.drive ? `<span class="dvp">${icon("play")}<span>${esc(item.name || "Video")}</span><small>From Google Drive</small></span>`
+    : item.drive ? drivePlayer(item)
     : item.isVideo ? `<video src="${esc(item.src)}" ${item.poster ? `poster="${esc(item.poster)}"` : ""} muted autoplay loop playsinline></video>`
     : `<img src="${esc(item.src)}" alt="">`;
   if (type === "reel" || type === "story") {
@@ -1024,6 +1042,7 @@ function drawPreview() {
   const acct = [...C.accounts][0];
   $("cPrevAcct").textContent = C.accounts.size > 1 ? `+${C.accounts.size - 1} more account${C.accounts.size > 2 ? "s" : ""}` : "";
   $("cPreview").innerHTML = previewHTML({account: acct, type: C.type, media: C.media, caption: C.type === "story" ? "" : C.caption, comment: C.type === "story" ? "" : C.comment}, previewSlide);
+  syncPlayer($("cPlayer"), C.media[Math.min(previewSlide, C.media.length - 1)]);
 }
 
 // Reads size, duration and dimensions; converts non-JPEG photos to JPEG.
@@ -1226,8 +1245,9 @@ function openDetails(id) {
 }
 function drawDetailPreview() {
   const p = D;
-  $("dPreview").innerHTML = previewHTML({account: p.account, type: p.type, caption: p.caption, comment: p.first_comment,
-    media: p.media.map(u => ({src: u, isVideo: isVideoUrl(u), drive: isDriveUrl(u), name: isDriveUrl(u) ? driveName(u) : "", poster: isVideoUrl(u) && !isDriveUrl(u) ? u.replace(VIDEO_RE, ".poster.jpg") : ""}))}, previewSlide);
+  const media = p.media.map(u => ({src: u, isVideo: isVideoUrl(u), drive: isDriveUrl(u), name: isDriveUrl(u) ? driveName(u) : "", poster: isVideoUrl(u) && !isDriveUrl(u) ? u.replace(VIDEO_RE, ".poster.jpg") : ""}));
+  $("dPreview").innerHTML = previewHTML({account: p.account, type: p.type, caption: p.caption, comment: p.first_comment, media}, previewSlide);
+  syncPlayer($("dPlayer"), media[Math.min(previewSlide, media.length - 1)]);
 }
 function composerFrom(p, copy) {
   const c = newComposer();
