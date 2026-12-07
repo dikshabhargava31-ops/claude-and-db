@@ -30,7 +30,7 @@ You don't need to touch `IG_ACCOUNTS`, whose tokens have been renewed since you 
 
 1. **Connect it in Meta.** Do steps 1.1, 1.3 and 1.4 for the new account in the same Meta app: make it professional, add it as an Instagram Tester and accept the invite, then copy its user ID and token.
 2. **Give it its own secret.** Create a repository secret in the first free slot, from `IG_ACCOUNT_1` to `IG_ACCOUNT_10`. As its value, paste a short name (lowercase letters, digits or `_`), the user ID and the token, separated by spaces: `school 17841400000000003 IGAA...`.
-3. **Show it in the planner.** Add the short name and the Instagram username to `accounts.json` (`"school": "school_username"`).
+3. **Show it in the planner.** Add the short name and the Instagram username to `instagram/accounts.json` in the private `instagram-schedule` repository (`"school": "school_username"`).
 
 Run *Instagram scheduler* with mode *verify* to check it. The weekly renewal covers these secrets too. For more than 12 accounts in all, add `IG_ACCOUNT_11` and up to the `env` lists in both `instagram-*.yml` workflows.
 
@@ -51,7 +51,7 @@ The easiest way is the **Instagram Planner**: https://dikshabhargava31-ops.githu
 - **Create post:** pick one or more accounts. Drop in JPG, PNG or MP4 files; PNGs become JPGs and large photos are scaled to 1440 px. The type (photo, carousel, reel or story) follows from the files, and you can change it. A live Instagram-style preview sits beside the form. Instagram's limits (photo shape, reel length, caption length, 30 hashtags) are checked before anything is saved.
 - **Files:** the page uploads them to the public repository [`instagram-media`](https://github.com/dikshabhargava31-ops/instagram-media), because Instagram only downloads media from a public link. Large media never goes into this repository.
 - **Publish due now:** publishes anything already due straight away.
-- **Signing in:** the page uses a [classic token](https://github.com/settings/tokens/new?scopes=repo&description=Instagram%20Planner) with the `repo` box ticked. It's kept only in that browser. If you're already signed in to the IPA Priority Board in the same browser, the page reuses that sign-in.
+- **Signing in:** the page uses a [classic token](https://github.com/settings/tokens/new?scopes=repo&description=Instagram%20Planner) with the `repo` box ticked, which also opens the private `instagram-schedule` repository. It's kept only in that browser. If you're already signed in to the IPA Priority Board in the same browser, the page reuses that sign-in.
 - **Accounts:** the account list comes from `accounts.json` (short name → Instagram username, no tokens). When you add an account to `IG_ACCOUNTS`, add it there too.
 
 For files made in a Claude Code session, `prepare_media.py` does the same conversion and checks, then copies the files into a clone of `instagram-media`. `CLAUDE.md` has the steps.
@@ -96,17 +96,17 @@ Instead of downloading reels from WhatsApp, the editor puts finished reels in a 
    - `DRIVE_FOLDER_ID`: the folder's id, the part after `/folders/` in the *To post* folder's link (`https://drive.google.com/drive/folders/THIS_PART`).
 4. **Check it.** Run *Actions → Instagram Drive inbox → Run workflow*, or click **Check Drive now** in the planner's Drive tab. The run's log lists every video it found and any subfolder it skipped.
 
-Delete the key file from your computer once it's saved in GitHub. As with `posts.csv`, `drive.json` is public in this repository (file names and Drive ids, not the videos: only accounts the folder is shared with can open them).
+Delete the key file from your computer once it's saved in GitHub. `drive.json` (file names and Drive ids) is kept in the private `instagram-schedule` repository with the rest of the schedule.
 
 In `posts.csv` a Drive video's `media` is `drive://<file id>/<name>.mp4`. Only reels, stories and carousel videos can come from Drive; photos still go through the planner's upload.
 
 ## Check and run
 
-- **Check the list:** the *Actions* tab shows every run and what it posted or why it failed. On your own computer, `python3 instagram/ig_scheduler.py check` validates `posts.csv` and lists what is queued.
+- **Check the list:** the *Actions* tab shows every run and what it posted or why it failed. On your own computer, with `instagram-schedule` cloned next to this repository, `IG_DATA_DIR=../instagram-schedule/instagram python3 instagram/ig_scheduler.py check` validates `posts.csv` and lists what is queued.
 - **Run it now:** go to *Actions → Instagram scheduler → Run workflow*. Choose *dry-run* to only see what would be posted, *verify* to check that every account's token works, *probe* with a link to have Instagram fetch and process that file, or *media-url* with an account and media id (`cuet 1790…`) to download the copy Instagram serves for a published post and compare it with the original. These never publish anything.
 - **Retry a failed post:** in the planner, open it and click *Post now* (it gets a fresh set of tries), or *Edit* it. By hand: fix it in `posts.csv`, delete its entry under `"failed"` in `published.json`, and give it a new `publish_at` if it is more than 12 hours late.
 
 ## Good to know
 
-- **The schedule is public.** This repository is public, so anyone can read upcoming captions in `posts.csv`. To keep them private, copy `instagram/` and the two `.github/workflows/instagram-*.yml` files into a private repository. Private repositories get only 2,000 free Actions minutes a month, and a waiting run uses them, so there lower `--watch-hours` in `instagram-scheduler.yml` (for example to 0.5) and change the cron to `*/30 * * * *`.
+- **The schedule is private.** `posts.csv`, `published.json`, `accounts.json` and `drive.json` live in the private repository [`instagram-schedule`](https://github.com/dikshabhargava31-ops/instagram-schedule), under `instagram/`. This repository keeps only the code and workflows, so it stays public and its Actions minutes stay free. The workflows check the schedule out with the `SCHEDULE_REPO_TOKEN` secret (a fine-grained token with *Contents: Read and write* on `instagram-schedule` only). Posts and captions from before 7 December 2026 remain in this repository's history.
 - **Scheduled runs can switch off.** GitHub turns off scheduled workflows in a public repository after 60 days without commits. Each published post makes a commit. If nothing is posted for two months, re-enable the workflow from the Actions tab.

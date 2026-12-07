@@ -32,16 +32,26 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    env:
+      IG_DATA_DIR: ${{ github.workspace }}/schedule-data/instagram
     steps:
       - uses: actions/checkout@v4
+
+      # The schedule itself (posts.csv, captions, published.json) is in a private repository.
+      - name: Check out the schedule
+        uses: actions/checkout@v4
+        with:
+          repository: dikshabhargava31-ops/instagram-schedule
+          token: ${{ secrets.SCHEDULE_REPO_TOKEN }}
+          path: schedule-data
 
       - name: Make sure ffmpeg is installed
         run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
       - name: Set the commit author
         run: |
-          git config user.name "instagram-scheduler"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "instagram-scheduler"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Publish due posts
         env:

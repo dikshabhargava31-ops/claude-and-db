@@ -1,7 +1,8 @@
 name: Instagram Drive inbox
 
 # Lists the reels waiting in the Google Drive "To post" folder (one subfolder per account) and
-# saves the list to instagram/drive.json, which the planner shows as its Drive inbox.
+# saves the list to instagram/drive.json in the private instagram-schedule repository, which the
+# planner shows as its Drive inbox.
 
 on:
   schedule:
@@ -19,8 +20,18 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      IG_DATA_DIR: ${{ github.workspace }}/schedule-data/instagram
     steps:
       - uses: actions/checkout@v4
+
+      # The schedule itself (posts.csv, captions, published.json) is in a private repository.
+      - name: Check out the schedule
+        uses: actions/checkout@v4
+        with:
+          repository: dikshabhargava31-ops/instagram-schedule
+          token: ${{ secrets.SCHEDULE_REPO_TOKEN }}
+          path: schedule-data
 
       - name: List the Drive folder
         env:
@@ -34,8 +45,9 @@ jobs:
           python3 instagram/gdrive.py sync
 
       - name: Save the list
+        working-directory: schedule-data
         run: |
-          git diff --quiet -- instagram/drive.json 2>/dev/null && [ -z "$(git status --porcelain instagram/drive.json)" ] && exit 0
+          [ -z "$(git status --porcelain instagram/drive.json)" ] && exit 0
           git config user.name "instagram-scheduler"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add instagram/drive.json

@@ -30,8 +30,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DRIVE_FILE = HERE / "drive.json"
-ACCOUNTS_FILE = HERE / "accounts.json"
+DATA_DIR = Path(os.environ.get("IG_DATA_DIR") or HERE).resolve()   # see ig_scheduler.py
+DRIVE_FILE = DATA_DIR / "drive.json"
+ACCOUNTS_FILE = DATA_DIR / "accounts.json"
 API = "https://www.googleapis.com/drive/v3"
 SCOPE = "https://www.googleapis.com/auth/drive.readonly"
 VIDEO_TYPES = {"video/mp4": ".mp4", "video/quicktime": ".mov"}

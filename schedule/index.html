@@ -422,7 +422,9 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const GH = {owner: "dikshabhargava31-ops", repo: "claude-and-db", media: "instagram-media", branch: "main"};
+// repo: the scheduler (its workflows run there); data: the private repository with the schedule
+// itself (instagram/posts.csv, published.json, accounts.json, drive.json); media: public files.
+const GH = {owner: "dikshabhargava31-ops", repo: "claude-and-db", data: "instagram-schedule", media: "instagram-media", branch: "main"};
 const API = "https://api.github.com/";
 const RAW = `https://raw.githubusercontent.com/${GH.owner}/${GH.media}/main/`;
 const AUTH_KEY = "ig-planner-token", BOARD_AUTH_KEY = "ipa-priority-board-user", PREF_KEY = "ig-planner-prefs";
@@ -612,10 +614,10 @@ let cursor = todayStr();
 
 async function loadAll() {
   const [acc, csv, pub, drv] = await Promise.all([
-    gh(repoPath(GH.repo, `/contents/instagram/accounts.json?ref=${GH.branch}`)),
-    gh(repoPath(GH.repo, `/contents/instagram/posts.csv?ref=${GH.branch}`)),
-    gh(repoPath(GH.repo, `/contents/instagram/published.json?ref=${GH.branch}`)).catch(() => null),
-    gh(repoPath(GH.repo, `/contents/instagram/drive.json?ref=${GH.branch}`)).catch(() => null),
+    gh(repoPath(GH.data, `/contents/instagram/accounts.json?ref=${GH.branch}`)),
+    gh(repoPath(GH.data, `/contents/instagram/posts.csv?ref=${GH.branch}`)),
+    gh(repoPath(GH.data, `/contents/instagram/published.json?ref=${GH.branch}`)).catch(() => null),
+    gh(repoPath(GH.data, `/contents/instagram/drive.json?ref=${GH.branch}`)).catch(() => null),
   ]);
   accounts = JSON.parse(decode(acc.content));
   const all = parseCSV(decode(csv.content));
@@ -651,13 +653,13 @@ function buildPosts() {
 // Re-reads posts.csv, applies the change and commits it; retries when someone else saved in between.
 async function savePosts(change, message) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const f = await gh(repoPath(GH.repo, `/contents/instagram/posts.csv?ref=${GH.branch}`));
+    const f = await gh(repoPath(GH.data, `/contents/instagram/posts.csv?ref=${GH.branch}`));
     const all = parseCSV(decode(f.content));
     // older files lack the newer columns (collaborators, user_tags): add them at the end
     const h0 = all[0] || COLUMNS, h = [...h0, ...COLUMNS.filter(c => !h0.includes(c))], body = change(all.slice(1), h);
     const text = [h, ...body].map(csvLine).join("\n") + "\n";
     try {
-      await gh(repoPath(GH.repo, "/contents/instagram/posts.csv"), {method: "PUT",
+      await gh(repoPath(GH.data, "/contents/instagram/posts.csv"), {method: "PUT",
         body: JSON.stringify({message, content: encode(text), sha: f.sha, branch: GH.branch})});
       header = h; rows = body; buildPosts();
       return;
@@ -1350,7 +1352,7 @@ async function start() {
     if (e.status === 401 || e.status === 403 || e.status === 404) {
       try { localStorage.removeItem(AUTH_KEY); } catch (_) {}
       token = ""; $("signin").hidden = false;
-      $("signinMsg").innerHTML = `<div class="msg err">That token can't open the schedule. Create a new one with the repo box ticked.</div>`;
+      $("signinMsg").innerHTML = `<div class="msg err">That token can't open the private schedule (instagram-schedule). Create a new classic token with the repo box ticked.</div>`;
       return;
     }
     $("signin").hidden = false;
@@ -1367,7 +1369,9 @@ $("signInBtn").addEventListener("click", async () => {
   if (!t) return;
   token = t;
   try {
-    const repo = await gh(repoPath(GH.repo, ""));
+    const repo = await gh(repoPath(GH.data, "")).catch(e => {
+      throw e.status === 404 ? new Error("This token can't open the private schedule (instagram-schedule). Create a classic token with the repo box ticked.") : e;
+    });
     if (!repo.permissions || !repo.permissions.push) throw new Error("This token can read but not save. Tick the repo box when you create it.");
     try { localStorage.setItem(AUTH_KEY, t); } catch (_) {}
     $("signin").hidden = true; $("signinMsg").innerHTML = "";
