@@ -158,8 +158,19 @@ def is_video(url):
     return is_parts(url) or Path(urllib.parse.urlparse(url).path).suffix.lower() in VIDEO_EXTENSIONS
 
 
+def is_drive(url):
+    return url.startswith("drive://")
+
+
 def download(url):
-    """The video at url, or None if it can't be downloaded (the link is then passed on unchanged)."""
+    """The video at url, or None if it can't be downloaded (the link is then passed on unchanged).
+    A drive:// video must download: Instagram can't fetch it from Drive itself."""
+    if is_drive(url):
+        import gdrive
+        try:
+            return gdrive.download(url)
+        except gdrive.DriveError as e:
+            raise PostError(f"Google Drive: {e}") from None
     try:
         with urllib.request.urlopen(url, timeout=300) as resp:
             return resp.read()
@@ -250,8 +261,11 @@ def load_posts(tz_name):
             if not row["account"]:
                 problems.append(f"{where}: account is empty")
                 continue
-            if any(not m.startswith("https://") for m in media):
-                problems.append(f"{where}: media must be public https:// links")
+            if any(not (m.startswith("https://") or is_drive(m)) for m in media):
+                problems.append(f"{where}: media must be public https:// links (or drive:// videos from the Drive folder)")
+                continue
+            if any(is_drive(m) and not is_video(m) for m in media):
+                problems.append(f"{where}: only videos can come from the Drive folder")
                 continue
             if kind == "post" and (len(media) != 1 or is_video(media[0])):
                 problems.append(f"{where}: a post needs exactly one image (use reel for a video)")
@@ -400,7 +414,7 @@ class Graph:
         (up to 2 GB) until Instagram has fetched it."""
         data = fetch_parts(url) if is_parts(url) else download(url)
         repaired = repair_audio(data) if data else None
-        if not is_parts(url) and not repaired:
+        if not is_parts(url) and not is_drive(url) and not repaired:
             return self.container(media_type=media_type, video_url=url, **params)
         with TempRelease(repaired or data, url) as big_url:
             container = self.container(media_type=media_type, video_url=big_url, **params)
