@@ -3,6 +3,7 @@
 window.HERO_CONFIG = {
   brand: 'IPA Institute',
 
+
   // Image sequence drawn on the canvas. Frames are named f_0001.webp, f_0002.webp, ...
   frames: {
     count: 150,                       // how many frames are in each folder
@@ -19,10 +20,11 @@ window.HERO_CONFIG = {
   // Background per beat; the page blends between them as you scroll.
   // ink: text colour on that background. sketch: line-drawing colour.
   scenes: [
-    { bg: '#f6efe3', ink: '#151a3d', muted: '#5f5a52', sketch: '#3a3a3a' }, // cream
-    { bg: '#eef0fb', ink: '#151a3d', muted: '#4f5680', sketch: '#3a3a3a' }, // pale blue (the app's background)
-    { bg: '#dde4fb', ink: '#151a3d', muted: '#454c78', sketch: '#3a3a3a' }, // deeper blue
-    { bg: '#151a3d', ink: '#f5f1e8', muted: '#b9c0e6', sketch: '#c9cdd8' }  // night navy (the app's navy)
+    // Light app colours only (SuperKalam-style): white into pale IPA blue, no dark scenes.
+    { bg: '#ffffff', ink: '#151a3d', muted: '#5b6290', sketch: '#8a93c4' }, // white
+    { bg: '#f6f8ff', ink: '#151a3d', muted: '#5b6290', sketch: '#8a93c4' }, // faint blue
+    { bg: '#eef2fe', ink: '#151a3d', muted: '#5b6290', sketch: '#7f89c0' }, // pale blue
+    { bg: '#e6ecfd', ink: '#151a3d', muted: '#4f5680', sketch: '#7f89c0' }  // IPA tint
   ],
   waveColor: '#2347d6',               // the "poured ink" band along the top (IPA brand blue)
   waveSeconds: 8,                     // one full wave loop

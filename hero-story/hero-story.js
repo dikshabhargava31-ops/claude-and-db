@@ -132,7 +132,7 @@
   function sketchPaths(id) { return story.querySelectorAll('[data-sketch="' + id + '"] path'); }
   function sketchEl(id) { return story.querySelector('[data-sketch="' + id + '"]'); }
 
-  var skyColors = gsap.utils.interpolate(['#9cc9ee', '#f6b07a', '#e9896a', '#46407a', '#232a5c', '#232a5c']);
+  var skyColors = gsap.utils.interpolate(['#cfe0fb', '#c3d5fa', '#b3c8f7', '#a3b9f3', '#8fa8ee', '#8fa8ee']);
 
   // ---- One timeline per screen size; gsap.matchMedia rebuilds it when the size class changes
   var mm = gsap.matchMedia();

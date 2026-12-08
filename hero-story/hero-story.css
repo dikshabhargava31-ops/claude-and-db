@@ -5,13 +5,13 @@
 
 /* Scene colours. hero-story.js blends these as you scroll; edit the values in hero-config.js. */
 :root {
-  --bg: #f6efe3;
+  --bg: #ffffff;
   --ink: #151a3d;
-  --muted: #5f5a52;
-  --sketch: #3a3a3a;
+  --muted: #5b6290;
+  --sketch: #8a93c4;
   --wave: #2347d6;
   --wave-seconds: 8s;
-  --accent: #ff8a3d;
+  --accent: #2347d6;
   --serif: "Fraunces", "Playfair Display", Georgia, serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -23,9 +23,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 
 /* Top bar: small pill brand tag, sitting on the poured-ink wave */
 .top { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 18px clamp(16px, 3vw, 36px); }
-.brand-pill { background: #fffdf8; color: #151a3d; text-decoration: none; font-size: 14px; font-weight: 500; letter-spacing: .02em; padding: 9px 16px; border-radius: 999px; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
-.top-link { background: #151a3d; color: #fffdf8; font-size: 14px; font-weight: 500; text-decoration: none; padding: 9px 18px; border-radius: 999px; }
-.top-link:hover { background: #232a5c; }
+.brand-pill { background: #ffffff; border: 1px solid #e1e4f7; color: #151a3d; text-decoration: none; font-size: 14px; font-weight: 500; letter-spacing: .02em; padding: 9px 16px; border-radius: 999px; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+.top-link { background: #ffffff; color: #2347d6; font-size: 14px; font-weight: 500; text-decoration: none; padding: 9px 18px; border-radius: 999px; }
+.top-link:hover { background: #e6ecfd; }
 
 /* Pinned story: the section is tall, the stage sticks while you scroll through it */
 .story { position: relative; height: 400vh; }
@@ -69,29 +69,29 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .finale { position: absolute; right: 3.5vw; top: 50%; width: min(19vw, 300px); transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 28px; opacity: 0; visibility: hidden; }
 .dial { position: relative; width: min(190px, 15vw); aspect-ratio: 1; }
 .dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.dial-track { fill: none; stroke: rgba(255,255,255,.14); stroke-width: 9; }
+.dial-track { fill: none; stroke: #dfe4fa; stroke-width: 9; }
 .dial-fill { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.dial-ticks line { stroke: rgba(255,255,255,.35); stroke-width: 2; stroke-linecap: round; }
+.dial-ticks line { stroke: #c9d2f7; stroke-width: 2; stroke-linecap: round; }
 .dial-num { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; padding-top: 34%; font-family: var(--serif); font-size: clamp(2.2rem, 3.4vw, 3.4rem); color: var(--ink); }
 .dial-num small { font-size: .42em; color: var(--muted); margin-left: 2px; }
 .sky { margin: 0; width: 100%; }
 .sky svg { width: 100%; display: block; }
-.sky-fill { fill: #9cc9ee; }
+.sky-fill { fill: #cfe0fb; }
 .sun { fill: #ffd27a; }
-.night { fill: #f5f1e8; opacity: 0; }
+.night { fill: #ffffff; opacity: 0; }
 .dome-line { fill: none; stroke: var(--sketch); stroke-width: 1.4; stroke-linecap: round; }
 .sky-caption { margin-top: 12px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--muted); }
 
 .scroll-hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); z-index: 3; }
 
 /* After the story unpins */
-.cta { background: #151a3d; color: #f5f1e8; text-align: center; padding: 16vh 6vw 18vh; }
+.cta { background: #e6ecfd; color: #151a3d; text-align: center; padding: 16vh 6vw 18vh; }
 .cta h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.08; margin: 0 auto; max-width: 18ch; text-wrap: balance; }
-.cta p { color: #b9c0e6; font-size: 16px; margin: 18px 0 0; }
+.cta p { color: #5b6290; font-size: 16px; margin: 18px 0 0; }
 .cta-actions { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 28px; }
-.btn { background: var(--accent); color: #151a3d; text-decoration: none; font-weight: 500; font-size: 16px; padding: 16px 28px; border-radius: 999px; min-height: 48px; display: inline-flex; align-items: center; }
-.btn:hover { background: #ffa264; }
-.link { color: #f5f1e8; font-size: 15px; text-underline-offset: 4px; padding: 12px 4px; }
+.btn { background: var(--accent); color: #ffffff; text-decoration: none; font-weight: 500; font-size: 16px; padding: 16px 28px; border-radius: 999px; min-height: 48px; display: inline-flex; align-items: center; }
+.btn:hover { background: #1a34a8; }
+.link { color: #2347d6; font-size: 15px; text-underline-offset: 4px; padding: 12px 4px; }
 
 /* Phones: text under the object, two sketches, smaller everything */
 @media (max-width: 767px) {
@@ -121,6 +121,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 .static .finale { position: static; transform: none; width: auto; opacity: 1; visibility: visible; flex-direction: row; }
 .static .sketches, .static .scroll-hint { display: none; }
 .static .dial-fill { stroke-dashoffset: .1; }
-.static .sky-fill { fill: #232a5c; }
+.static .sky-fill { fill: #8fa8ee; }
 .static .sun { opacity: 0; }
 .static .night { opacity: 1; }
+
