@@ -1,0 +1,126 @@
+/* Fonts are self-hosted so the page works offline and doesn't wait on a font CDN. */
+@font-face { font-family: "Fraunces"; src: url("fonts/fraunces-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+/* Scene colours. hero-story.js blends these as you scroll; edit the values in hero-config.js. */
+:root {
+  --bg: #f6efe3;
+  --ink: #151a3d;
+  --muted: #5f5a52;
+  --sketch: #3a3a3a;
+  --wave: #2347d6;
+  --wave-seconds: 8s;
+  --accent: #ff8a3d;
+  --serif: "Fraunces", "Playfair Display", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
+
+/* Top bar: small pill brand tag, sitting on the poured-ink wave */
+.top { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 18px clamp(16px, 3vw, 36px); }
+.brand-pill { background: #fffdf8; color: #151a3d; text-decoration: none; font-size: 14px; font-weight: 500; letter-spacing: .02em; padding: 9px 16px; border-radius: 999px; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+.top-link { background: #151a3d; color: #fffdf8; font-size: 14px; font-weight: 500; text-decoration: none; padding: 9px 18px; border-radius: 999px; }
+.top-link:hover { background: #232a5c; }
+
+/* Pinned story: the section is tall, the stage sticks while you scroll through it */
+.story { position: relative; height: 400vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
+
+/* Poured-ink wave along the top: two layers drifting at different speeds */
+.wave { position: absolute; top: 0; left: 0; width: 200%; height: clamp(70px, 11vh, 120px); z-index: 2; }
+.wave path { fill: var(--wave); }
+.wave-back { opacity: .4; animation: drift calc(var(--wave-seconds) * 1.5) linear infinite reverse; }
+.wave-front { animation: drift var(--wave-seconds) linear infinite; }
+@keyframes drift { to { transform: translateX(-50%); } }
+
+/* The one realistic thing on the page. The edge fade lets any frame background melt into the page colour. */
+.object { position: absolute; left: 50%; top: 53%; width: min(54vw, 1040px); aspect-ratio: 16 / 9; margin: 0; transform: translate(-50%, -50%); z-index: 1;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 64%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 64%, transparent 100%); }
+.object img, .object canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.object canvas { opacity: 0; }
+.canvas-ready .object canvas { opacity: 1; }
+.canvas-ready .object img { opacity: 0; }
+
+/* Line sketches framing the object */
+.sketches { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.sk { position: absolute; color: var(--sketch); opacity: 0; overflow: visible; }
+.sk path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sk-school   { left: 3vw;  bottom: 5vh;  width: clamp(150px, 15vw, 260px); }
+.sk-books    { right: 4vw; bottom: 6vh;  width: clamp(110px, 10vw, 180px); }
+.sk-penstand { right: 7vw; bottom: 8vh;  width: clamp(60px, 5.5vw, 96px); }
+.sk-plane    { left: 6vw;  top: 20vh;   width: clamp(90px, 8vw, 140px); }
+.sk-lamp     { left: 4vw;  bottom: 6vh;  width: clamp(90px, 8vw, 140px); }
+.sk-clock    { right: 6vw; top: 19vh;   width: clamp(70px, 6.5vw, 110px); }
+
+/* Beat text: serif headline, small grey line */
+.beats { list-style: none; margin: 0; padding: 0; }
+.beat { position: absolute; left: 4.5vw; top: 50%; width: min(21vw, 360px); transform: translateY(-50%); z-index: 3; opacity: 0; visibility: hidden; }
+.beat:first-child { opacity: 1; visibility: visible; }
+.beat h1, .beat h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.3vw, 3.5rem); line-height: 1.04; letter-spacing: -.012em; margin: 0; color: var(--ink); text-wrap: balance; }
+.beat p { margin: 16px 0 0; font-size: 15px; line-height: 1.55; color: var(--muted); max-width: 30ch; }
+
+/* Beat 4: score dial and the day-to-night sky dome */
+.finale { position: absolute; right: 3.5vw; top: 50%; width: min(19vw, 300px); transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 28px; opacity: 0; visibility: hidden; }
+.dial { position: relative; width: min(190px, 15vw); aspect-ratio: 1; }
+.dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.dial-track { fill: none; stroke: rgba(255,255,255,.14); stroke-width: 9; }
+.dial-fill { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.dial-ticks line { stroke: rgba(255,255,255,.35); stroke-width: 2; stroke-linecap: round; }
+.dial-num { position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center; padding-top: 34%; font-family: var(--serif); font-size: clamp(2.2rem, 3.4vw, 3.4rem); color: var(--ink); }
+.dial-num small { font-size: .42em; color: var(--muted); margin-left: 2px; }
+.sky { margin: 0; width: 100%; }
+.sky svg { width: 100%; display: block; }
+.sky-fill { fill: #9cc9ee; }
+.sun { fill: #ffd27a; }
+.night { fill: #f5f1e8; opacity: 0; }
+.dome-line { fill: none; stroke: var(--sketch); stroke-width: 1.4; stroke-linecap: round; }
+.sky-caption { margin-top: 12px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+.scroll-hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); z-index: 3; }
+
+/* After the story unpins */
+.cta { background: #151a3d; color: #f5f1e8; text-align: center; padding: 16vh 6vw 18vh; }
+.cta h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.08; margin: 0 auto; max-width: 18ch; text-wrap: balance; }
+.cta p { color: #b9c0e6; font-size: 16px; margin: 18px 0 0; }
+.cta-actions { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 28px; }
+.btn { background: var(--accent); color: #151a3d; text-decoration: none; font-weight: 500; font-size: 16px; padding: 16px 28px; border-radius: 999px; min-height: 48px; display: inline-flex; align-items: center; }
+.btn:hover { background: #ffa264; }
+.link { color: #f5f1e8; font-size: 15px; text-underline-offset: 4px; padding: 12px 4px; }
+
+/* Phones: text under the object, two sketches, smaller everything */
+@media (max-width: 767px) {
+  .object { width: 94vw; top: 33%; }
+  .beat { left: 6vw; right: 6vw; width: auto; top: auto; bottom: 8vh; transform: none; }
+  .beat h1, .beat h2 { font-size: clamp(1.8rem, 8.4vw, 2.4rem); }
+  .beat p { font-size: 14px; margin-top: 10px; }
+  .sk-plane, .sk-lamp, .sk-penstand, .sk-clock { display: none; }
+  .sk-school { left: 4vw; top: 13vh; bottom: auto; width: 30vw; }
+  .sk-books  { right: 5vw; top: 14vh; bottom: auto; width: 22vw; }
+  .finale { left: 6vw; right: 6vw; width: auto; top: 51%; transform: none; flex-direction: row; justify-content: center; gap: 22px; }
+  .dial { width: 104px; }
+  .dial-num { font-size: 2rem; }
+  .sky { width: 150px; }
+  .sky-caption { display: none; }
+  .scroll-hint { display: none; }
+}
+
+/* Reduced motion (and no JavaScript animation): one still image, all the text, no scrubbing */
+.static .story { height: auto; }
+.static .stage { position: relative; height: auto; min-height: 100vh; padding: 140px 6vw 80px; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+.static .wave path { animation: none; }
+.static .object { position: relative; left: auto; top: auto; transform: none; width: min(92vw, 900px); }
+.static .beats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; max-width: 1100px; width: 100%; }
+.static .beat { position: static; transform: none; width: auto; opacity: 1; visibility: visible; }
+.static .beat h1, .static .beat h2 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+.static .finale { position: static; transform: none; width: auto; opacity: 1; visibility: visible; flex-direction: row; }
+.static .sketches, .static .scroll-hint { display: none; }
+.static .dial-fill { stroke-dashoffset: .1; }
+.static .sky-fill { fill: #232a5c; }
+.static .sun { opacity: 0; }
+.static .night { opacity: 1; }

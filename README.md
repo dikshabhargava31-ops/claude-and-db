@@ -59,3 +59,12 @@ The Creator Research Studio app (research, topics, scripts and content planning)
 - **Settings** (`cuet/config.js`): WhatsApp number and an optional form endpoint for sign-ups and orders, prices, partner promo codes, vetted mentors, group links, webinars, news and YouTube videos. Until a WhatsApp number or endpoint is set, sign-ups and orders are kept only in the visitor's browser.
 - **Logins and leads:** students browse freely and log in (Google or an email code, through Supabase) when they save a college, turn on reminders, see predictor results, book a senior or order form filling, then give their name, mobile, Class 12 year, category, state and interest. Leads and requests are in Supabase and on the site's admin page (`#/admin`) with CSV download. Setup: `cuet/supabase/README.md`. Until Supabase is connected in `config.js`, a short sign-up form is used instead.
 - **Student data:** saved in the browser's local storage; nothing is sent anywhere unless the student submits a form.
+
+## IPA Institute scroll-story hero
+
+`hero-story/` is a scroll-driven hero for the IPA Institute student app (lectures, notes and tests). It's a standalone page with no build step: open `hero-story/index.html` through any static server (`python3 -m http.server` inside the folder). While the section is pinned, scrolling scrubs an image sequence of a study notebook on a canvas, the background blends from cream to night navy, and each beat's serif headline and line sketches come in. It ends on a Login button.
+
+- **Copy:** the headlines are plain text in `hero-story/index.html`.
+- **Colours, timings, frame counts and the score:** `hero-story/hero-config.js`.
+- **Real images:** the frames in `hero-story/hero-frames/` are labelled placeholders. `hero-story/HERO_ASSETS.md` has the shot list and prompts for the real clips, and `hero-story/scripts/extract-frames.sh` turns them into frames.
+- **Phones** (under 768 px) use the 800 px frames, 250vh of scroll and text under the object. People who turn off motion get one still and all the text.
