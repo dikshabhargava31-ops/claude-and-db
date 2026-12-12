@@ -85,6 +85,11 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .drow .act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .drow .act a,.drow .act button{font-size:13px;padding:6px 10px}
 .drow .act a{color:var(--info);text-decoration:none;align-self:center}
+.drow .why{font-size:13px;color:var(--ink);margin-top:4px}
+.dskip{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px;border-top:1px dashed var(--line)}
+.dskip select,.dskip input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.dskip input{flex:1;min-width:180px}
+.dskip button{font-size:13px;padding:6px 10px}
 .th.dv{background:var(--sunk);display:grid;place-items:center}
 .dvp{display:grid;place-items:center;gap:6px;text-align:center;color:#555;padding:20px;font-size:14px;overflow-wrap:anywhere}
 .dvp .i{width:28px;height:28px}
@@ -627,15 +632,20 @@ const fmtSize = b => b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `
 
 /* ---------- data ---------- */
 let drive = null; // instagram/drive.json: the videos in the Drive "To post" folder
+// instagram/drive-skipped.json: Drive videos you chose not to post here, by file id, with why
+// ({reason, note, at, name, account}). The planner writes it; the scheduler never reads it.
+let skipped = {}, driveSkipFor = "";
+const SKIP_REASONS = ["Posted directly on Instagram", "Not needed anymore", "Duplicate or re-upload", "Needs changes first", "Other"];
 let accounts = {}, header = COLUMNS, rows = [], state = {published: {}, failed: {}}, posts = [];
 let cursor = todayStr();
 
 async function loadAll() {
-  const [acc, csv, pub, drv] = await Promise.all([
+  const [acc, csv, pub, drv, skp] = await Promise.all([
     gh(repoPath(GH.data, `/contents/instagram/accounts.json?ref=${GH.branch}`)),
     gh(repoPath(GH.data, `/contents/instagram/posts.csv?ref=${GH.branch}`)),
     gh(repoPath(GH.data, `/contents/instagram/published.json?ref=${GH.branch}`)).catch(() => null),
     gh(repoPath(GH.data, `/contents/instagram/drive.json?ref=${GH.branch}`)).catch(() => null),
+    gh(repoPath(GH.data, `/contents/instagram/drive-skipped.json?ref=${GH.branch}`)).catch(() => null),
   ]);
   accounts = JSON.parse(decode(acc.content));
   const all = parseCSV(decode(csv.content));
@@ -643,6 +653,7 @@ async function loadAll() {
   state = pub ? JSON.parse(decode(pub.content)) : {};
   state.published ||= {}; state.failed ||= {};
   try { drive = drv ? JSON.parse(decode(drv.content)) : null; } catch (_) { drive = null; }
+  try { skipped = skp ? JSON.parse(decode(skp.content)) || {} : {}; } catch (_) { skipped = {}; }
   buildPosts();
 }
 
@@ -680,6 +691,26 @@ async function savePosts(change, message) {
       await gh(repoPath(GH.data, "/contents/instagram/posts.csv"), {method: "PUT",
         body: JSON.stringify({message, content: encode(text), sha: f.sha, branch: GH.branch})});
       header = h; rows = body; buildPosts();
+      return;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+    }
+  }
+  throw new Error("Someone else was saving at the same time. Try again.");
+}
+// Re-reads drive-skipped.json, applies the change and saves it; retries when someone else saved in between.
+async function saveSkipped(change, message) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let f = null;
+    try { f = await gh(repoPath(GH.data, `/contents/instagram/drive-skipped.json?ref=${GH.branch}`)); }
+    catch (e) { if (e.status !== 404) throw e; }
+    let current = {};
+    try { current = f ? JSON.parse(decode(f.content)) || {} : {}; } catch (_) {}
+    const next = change(current);
+    try {
+      await gh(repoPath(GH.data, "/contents/instagram/drive-skipped.json"), {method: "PUT",
+        body: JSON.stringify({message, content: encode(JSON.stringify(next, null, 1) + "\n"), branch: GH.branch, ...(f ? {sha: f.sha} : {})})});
+      skipped = next;
       return;
     } catch (e) {
       if (e.status !== 409 && e.status !== 422) throw e;
@@ -830,8 +861,9 @@ function driveItems() {
     const ref = `drive://${f.id}/`;
     const uses = posts.filter(p => p.media.some(m => m.startsWith(ref)));
     const post = uses.find(p => p.status !== "posted") || uses[0] || null;
-    const status = !post ? "new" : uses.some(p => p.status === "posted") && !uses.some(p => p.status !== "posted") ? "posted" : post.status;
-    return {...f, post, status};
+    const skip = skipped[f.id] || null;
+    const status = !post ? (skip ? "skipped" : "new") : uses.some(p => p.status === "posted") && !uses.some(p => p.status !== "posted") ? "posted" : post.status;
+    return {...f, post, status, skip};
   });
 }
 
@@ -848,22 +880,35 @@ function renderDrive() {
     ["Needs attention", items.filter(x => x.status === "problem")],
     ["Scheduled", items.filter(x => ["scheduled", "due", "retry"].includes(x.status))],
     ["Posted", prefs.driveShowPosted ? items.filter(x => x.status === "posted") : []],
+    ["Not posting", prefs.driveShowSkipped ? items.filter(x => x.status === "skipped") : []],
   ];
   const posted = items.filter(x => x.status === "posted").length;
-  const pill = x => x.status === "new" ? `<span class="pill" style="--ss:var(--info-soft);--sc:var(--info)">Not scheduled</span>` : `<span class="pill">${STATUS[x.status].label}</span>`;
-  const row = x => `<div class="drow ${x.status === "new" ? "" : STATUS[x.status].cls}" style="${x.status === "new" ? "--sc:var(--info)" : ""}">
+  const notPosting = items.filter(x => x.status === "skipped").length;
+  const pill = x => x.status === "new" ? `<span class="pill" style="--ss:var(--info-soft);--sc:var(--info)">Not scheduled</span>`
+    : x.status === "skipped" ? `<span class="pill">Not posting</span>` : `<span class="pill">${STATUS[x.status].label}</span>`;
+  const skipForm = x => `<div class="dskip"><span>Why aren't you posting it here?</span>
+      <select id="dskipReason" aria-label="Reason">${SKIP_REASONS.map(r => `<option>${esc(r)}</option>`).join("")}</select>
+      <input id="dskipNote" maxlength="200" placeholder="Note (optional), e.g. posted from the app on 12 Dec" aria-label="Note">
+      <button class="primary" data-dskipsave="${esc(x.id)}">Save</button><button data-dskipcancel="">Cancel</button></div>`;
+  const actions = x => x.status === "new" ? `<button data-dskip="${esc(x.id)}">Don't post</button><button class="primary" data-dschedule="${esc(x.id)}">Schedule</button>`
+    : x.status === "skipped" ? `<button data-dunskip="${esc(x.id)}">Undo</button>`
+    : `<button data-open="${esc(x.post.id)}">View post</button>`;
+  const row = x => `<div class="drow ${x.status === "new" || x.status === "skipped" ? "" : STATUS[x.status].cls}" style="${x.status === "new" ? "--sc:var(--info)" : x.status === "skipped" ? "--sc:var(--line)" : ""}">
     <span class="th dv"><span class="play">${icon("play")}</span></span>
     <div><div class="nm">${esc(x.name)}</div>
       <div class="meta">${avatar(x.account)}<span>@${esc(acctUser(x.account))}</span>${pill(x)}<span>${x.size ? fmtSize(x.size) : ""}</span>
-      <span>Added ${x.created ? esc(fmtWhen(new Date(x.created))) : ""}</span>${x.post && x.post.when ? `<span>Goes out ${esc(fmtWhen(x.post.when))}</span>` : ""}</div></div>
+      <span>Added ${x.created ? esc(fmtWhen(new Date(x.created))) : ""}</span>${x.post && x.post.when ? `<span>Goes out ${esc(fmtWhen(x.post.when))}</span>` : ""}</div>
+      ${x.status === "skipped" ? `<div class="why">${esc(x.skip.reason || "Not posting")}${x.skip.note ? ` · ${esc(x.skip.note)}` : ""}${x.skip.at ? ` <span style="color:var(--muted)">(${esc(fmtWhen(new Date(x.skip.at)))})</span>` : ""}</div>` : ""}</div>
     <div class="act"><a href="https://drive.google.com/file/d/${encodeURIComponent(x.id)}/view" target="_blank" rel="noopener">Open in Drive</a>
-      ${x.status === "new" ? `<button class="primary" data-dschedule="${esc(x.id)}">Schedule</button>` : `<button data-open="${esc(x.post.id)}">View post</button>`}</div>
+      ${actions(x)}</div>
+    ${driveSkipFor === x.id && x.status === "new" ? skipForm(x) : ""}
   </div>`;
   const synced = drive.synced_at ? fmtWhen(new Date(drive.synced_at)) : "never";
   $("view").innerHTML = `<div class="drive">
     <div class="dtop"><span>Reels in the Drive <b>To post</b> folder. The list was last updated ${esc(synced)}; Drive is checked every hour.</span>
       <button data-drivesync="">Check Drive now</button>
-      <button data-driveposted="">${prefs.driveShowPosted ? "Hide" : "Show"} posted (${posted})</button></div>
+      <button data-driveposted="">${prefs.driveShowPosted ? "Hide" : "Show"} posted (${posted})</button>
+      <button data-driveskipped="">${prefs.driveShowSkipped ? "Hide" : "Show"} not posting (${notPosting})</button></div>
     ${(drive.unknown_folders || []).length ? `<div class="alert">${icon("alert")}<span>These Drive subfolders don't match an account, so their videos are skipped: <b>${drive.unknown_folders.map(esc).join(", ")}</b>. Rename each to an account's short name (${acctKeys().map(esc).join(", ")}).</span></div>` : ""}
     ${groups.filter(([, list]) => list.length).map(([title, list]) => `<h3>${title} (${list.length})</h3>${list.map(row).join("")}`).join("")
       || `<div class="empty">No reels waiting in Drive${f ? " for these accounts" : ""}.</div>`}
@@ -1298,6 +1343,28 @@ document.addEventListener("click", e => {
   if (d.view) { prefs.view = d.view; savePrefs(); return render(); }
   if (d.dschedule) return scheduleFromDrive(d.dschedule);
   if (d.driveposted !== undefined) { prefs.driveShowPosted = !prefs.driveShowPosted; savePrefs(); return render(); }
+  if (d.driveskipped !== undefined) { prefs.driveShowSkipped = !prefs.driveShowSkipped; savePrefs(); return render(); }
+  if (d.dskip) { driveSkipFor = d.dskip; render(); const r = $("dskipReason"); r && r.focus(); return; }
+  if (d.dskipcancel !== undefined) { driveSkipFor = ""; return render(); }
+  if (d.dskipsave) {
+    const x = driveItems().find(i => i.id === d.dskipsave);
+    if (!x) return;
+    const reason = $("dskipReason").value, note = $("dskipNote").value.trim().slice(0, 200);
+    el.disabled = true;
+    saveSkipped(cur => ({...cur, [x.id]: {reason, note, at: new Date().toISOString(), name: x.name, account: x.account}}),
+      `Instagram: not posting ${x.name} from Drive (${reason})`)
+      .then(() => { driveSkipFor = ""; render(); toast(`Marked as not posting: ${x.name}`); })
+      .catch(e => { el.disabled = false; toast(`Couldn't save: ${e.message}`); });
+    return;
+  }
+  if (d.dunskip) {
+    const id = d.dunskip, x = driveItems().find(i => i.id === id);
+    el.disabled = true;
+    saveSkipped(cur => { const next = {...cur}; delete next[id]; return next; }, `Instagram: ${x ? x.name : id} back in the Drive inbox`)
+      .then(() => { render(); toast("Back under Not scheduled yet."); })
+      .catch(e => { el.disabled = false; toast(`Couldn't save: ${e.message}`); });
+    return;
+  }
   if (d.drivesync !== undefined) {
     el.disabled = true;
     triggerDrive().then(() => toast("Checking Drive. New reels show up here in a minute or two."))
