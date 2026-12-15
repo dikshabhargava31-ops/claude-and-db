@@ -3,3 +3,7 @@ videos/*/renders/
 videos/*/raw/
 __pycache__/
 node_modules/
+videos/*/.hyperframes/
+videos/*/assets/*.mp4
+videos/*/assets/*.wav
+videos/*/assets/*.mov
