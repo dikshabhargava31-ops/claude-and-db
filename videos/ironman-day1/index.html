@@ -9,6 +9,8 @@
         --navy: #1d1a5e;
         --purple: #3a2d9c;
         --yellow: #ffd23f;
+        --green: #16a34a;
+        --red: #dc2626;
         --ink: #ffffff;
         --font-display: "Poppins", sans-serif;
       }
@@ -16,196 +18,317 @@
       html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
       #root { position: relative; width: 1080px; height: 1920px; font-family: var(--font-display); color: var(--ink); }
       #base { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
-
-      /* soft shade so white text reads on bright classrooms */
       #shade-top { position: absolute; left: 0; top: 0; width: 1080px; height: 560px;
         background: linear-gradient(180deg, rgba(10,8,40,0.55) 0%, rgba(10,8,40,0) 100%); }
       #shade-bot { position: absolute; left: 0; top: 960px; width: 1080px; height: 960px;
         background: linear-gradient(0deg, rgba(10,8,40,0.65) 0%, rgba(10,8,40,0) 100%); }
+      #dim { position: absolute; inset: 0; background: rgba(10,8,40,0.6); }
 
-      /* ---------- opening title ---------- */
       .kicker { display: inline-block; background: var(--yellow); color: var(--navy); font-weight: 800;
-        font-size: 40px; letter-spacing: 0.12em; padding: 10px 26px; border-radius: 10px; }
-      #title { position: absolute; left: 130px; top: 300px; width: 820px; }
-      #title-day { font-size: 230px; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; margin-top: 24px;
-        text-shadow: 0 8px 30px rgba(0,0,0,0.45); }
-      #title-day span { color: var(--yellow); }
-      #title-sub { font-size: 50px; font-weight: 600; margin-top: 18px; text-shadow: 0 4px 18px rgba(0,0,0,0.6); }
+        font-size: 38px; letter-spacing: 0.12em; padding: 10px 26px; border-radius: 10px; }
 
-      /* ---------- meet ---------- */
+      /* hook */
+      #hook { position: absolute; left: 130px; top: 290px; width: 820px; }
+      #hook-q { font-size: 112px; font-weight: 800; line-height: 1.0; letter-spacing: -0.03em; margin-top: 24px;
+        text-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+      #hook-q em { font-style: normal; color: var(--yellow); }
+      #hook-sub { font-size: 44px; font-weight: 600; margin-top: 18px; text-shadow: 0 4px 18px rgba(0,0,0,0.6); }
+
+      /* meet */
       #meet { position: absolute; left: 130px; top: 980px; width: 820px; }
       #meet-small { font-size: 52px; font-weight: 500; font-style: italic; text-shadow: 0 4px 18px rgba(0,0,0,0.6); }
-      #meet-name { font-size: 118px; font-weight: 800; line-height: 1; color: var(--yellow); letter-spacing: -0.02em;
-        text-shadow: 0 6px 26px rgba(0,0,0,0.55); }
-      #meet-role { display: inline-block; margin-top: 18px; background: var(--navy); font-size: 38px; font-weight: 600;
-        padding: 10px 24px; border-radius: 12px; }
+      #meet-name { font-size: 118px; font-weight: 800; line-height: 1; color: var(--yellow); letter-spacing: -0.02em; text-shadow: 0 6px 26px rgba(0,0,0,0.55); }
+      #meet-role { display: inline-block; margin-top: 18px; background: var(--navy); font-size: 38px; font-weight: 600; padding: 10px 24px; border-radius: 12px; }
 
-      /* ---------- roadmap ---------- */
-      #roadmap { position: absolute; left: 130px; top: 430px; width: 820px; background: rgba(29,26,94,0.93);
-        border-radius: 34px; padding: 50px 56px; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
-      #road-head { font-size: 44px; font-weight: 600; }
-      #road-head b { color: var(--yellow); font-weight: 800; }
-      .road-row { display: flex; align-items: center; margin-top: 34px; }
-      .road-num { width: 92px; height: 92px; border-radius: 50%; background: var(--yellow); color: var(--navy);
-        font-size: 50px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
-      .road-txt { margin-left: 32px; font-size: 58px; font-weight: 700; line-height: 1.05; }
-      .road-txt small { display: block; font-size: 32px; font-weight: 500; opacity: 0.8; }
+      /* rules */
+      #rules { position: absolute; left: 130px; top: 400px; width: 820px; background: rgba(29,26,94,0.95);
+        border-radius: 34px; padding: 46px 50px; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+      #rules-head { font-size: 60px; font-weight: 800; line-height: 1.05; }
+      #rules-head em { font-style: normal; color: var(--yellow); }
+      #rules-how { font-size: 36px; font-weight: 500; margin-top: 14px; opacity: 0.9; }
+      #rules-how b { color: #4ade80; font-weight: 800; }
+      .road-row { display: flex; align-items: center; margin-top: 28px; }
+      .road-num { width: 84px; height: 84px; border-radius: 50%; background: var(--yellow); color: var(--navy);
+        font-size: 46px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+      .road-txt { margin-left: 28px; font-size: 54px; font-weight: 700; }
 
-      /* ---------- step bar ---------- */
+      /* challenge bar */
       #stepbar { position: absolute; left: 130px; top: 200px; width: 820px; }
       #bars { display: flex; gap: 14px; }
       .bar { flex: 1; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.35); overflow: hidden; }
       .fill { width: 100%; height: 100%; background: var(--yellow); transform-origin: 0 50%; }
       .chip { position: absolute; left: 0; top: 34px; background: var(--navy); border: 3px solid var(--yellow);
-        border-radius: 14px; padding: 12px 26px; font-size: 40px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+        border-radius: 14px; padding: 12px 26px; font-size: 38px; font-weight: 700; white-space: nowrap; }
       .chip b { color: var(--yellow); font-weight: 800; }
 
-      /* ---------- captions ---------- */
+      /* captions */
       .cap { position: absolute; left: 0; top: 1110px; width: 1080px; text-align: center; }
       .pill { display: inline-block; background: rgba(29,26,94,0.94); border-radius: 22px; padding: 18px 40px 22px;
-        box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+        box-shadow: 0 12px 40px rgba(0,0,0,0.35); max-width: 900px; }
       .pill .s { font-size: 40px; font-weight: 500; }
-      .pill .b { font-size: 66px; font-weight: 800; line-height: 1.05; letter-spacing: 0.01em; text-transform: uppercase; }
+      .pill .b { font-size: 64px; font-weight: 800; line-height: 1.05; text-transform: uppercase; }
       .pill .b em { font-style: normal; color: var(--yellow); }
-      .sub .pill { background: rgba(255,255,255,0.96); color: var(--navy); border-left: 12px solid var(--yellow); max-width: 900px; }
+      .sub .pill { background: rgba(255,255,255,0.96); color: var(--navy); border-left: 12px solid var(--yellow); }
       .sub .who { font-size: 30px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--purple); }
       .sub .q { font-size: 56px; font-weight: 700; line-height: 1.1; margin-top: 4px; }
       .sub .en { font-size: 34px; font-weight: 500; font-style: italic; color: #555; margin-top: 6px; }
+      .sub .ask { display: inline-block; margin-top: 12px; background: var(--yellow); color: var(--navy); font-size: 34px;
+        font-weight: 800; padding: 8px 22px; border-radius: 10px; }
 
-      /* ---------- day complete + end card ---------- */
+      /* could-you prompts */
+      .prompt { position: absolute; left: 130px; top: 980px; width: 820px; background: #fff; color: var(--navy);
+        border-radius: 32px; padding: 34px 40px 40px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+      .prompt .ctx { font-size: 38px; font-weight: 600; color: var(--purple); }
+      .prompt .cy { font-size: 92px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin-top: 4px; }
+      .btns { display: flex; gap: 26px; justify-content: center; margin-top: 22px; }
+      .btn { width: 300px; height: 110px; border-radius: 24px; font-size: 52px; font-weight: 800; display: flex;
+        align-items: center; justify-content: center; color: #fff; }
+      .btn.yes { background: var(--green); }
+      .btn.no { background: var(--red); }
+      .prompt .tip { font-size: 32px; font-weight: 600; margin-top: 18px; color: #555; }
+
+      /* quiz */
+      #quiz { position: absolute; left: 110px; top: 420px; width: 860px; background: #fff; color: var(--navy);
+        border-radius: 36px; padding: 44px 46px 48px; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
+      #quiz-tag { display: inline-block; background: var(--navy); color: var(--yellow); font-size: 34px; font-weight: 800;
+        letter-spacing: 0.12em; padding: 8px 22px; border-radius: 10px; }
+      #quiz-q { font-size: 54px; font-weight: 800; line-height: 1.12; margin-top: 22px; padding-right: 120px; }
+      #quiz-q small { display: block; font-size: 36px; font-weight: 500; color: #555; margin-top: 8px; font-style: italic; }
+      .opt { position: relative; display: flex; align-items: center; margin-top: 22px; height: 104px; border-radius: 20px;
+        border: 4px solid #d9d9ee; padding: 0 30px; font-size: 50px; font-weight: 700; }
+      .opt .l { width: 64px; height: 64px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 36px;
+        display: flex; align-items: center; justify-content: center; margin-right: 26px; flex: none; }
+      #optA-ok { position: absolute; left: -4px; top: -4px; width: calc(100% + 8px); height: calc(100% + 8px); border-radius: 20px; background: var(--green); color: #fff;
+        display: flex; align-items: center; padding: 0 30px; font-size: 50px; font-weight: 800; }
+      #count { position: absolute; right: 40px; top: 36px; width: 110px; height: 110px; border-radius: 50%;
+        background: var(--yellow); color: var(--navy); }
+      .num { position: absolute; left: 0; top: 0; width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800; }
+
+      /* close */
       #done { position: absolute; left: 130px; top: 1000px; width: 820px; }
-      #done-day { font-size: 200px; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; text-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+      #done-day { font-size: 200px; font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; margin-top: 24px; text-shadow: 0 8px 30px rgba(0,0,0,0.5); }
       #done-day span { color: var(--yellow); }
       #done-word { font-size: 84px; font-weight: 600; font-style: italic; color: var(--yellow); text-shadow: 0 6px 24px rgba(0,0,0,0.55); }
-      #endcard { position: absolute; left: 140px; top: 640px; width: 800px; background: #fff; border-radius: 40px;
-        padding: 60px 40px 70px; text-align: center; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
-      #end-small { font-size: 58px; font-style: italic; font-weight: 500; color: var(--purple); }
-      #end-big { font-size: 140px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; line-height: 1; margin-top: 8px; }
-      #end-next { display: inline-block; margin-top: 30px; background: var(--yellow); color: var(--navy); font-size: 44px;
-        font-weight: 800; padding: 12px 34px; border-radius: 14px; }
+
+      #score { position: absolute; left: 130px; top: 420px; width: 820px; background: #fff; color: var(--navy);
+        border-radius: 36px; padding: 46px 46px 50px; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
+      #score-h { font-size: 74px; font-weight: 800; letter-spacing: -0.02em; }
+      #score-s { font-size: 36px; font-weight: 500; color: #555; margin-top: 4px; }
+      .srow { display: flex; align-items: center; margin-top: 26px; font-size: 46px; font-weight: 700; }
+      .srow .n { width: 150px; height: 92px; border-radius: 18px; background: var(--navy); color: var(--yellow);
+        font-size: 46px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-right: 28px; flex: none; }
+
+      #cta { position: absolute; left: 130px; top: 420px; width: 820px; background: var(--navy); border: 5px solid var(--yellow);
+        border-radius: 36px; padding: 46px 46px 50px; text-align: center; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
+      #cta-h { font-size: 54px; font-weight: 800; }
+      #cta-teams { display: flex; gap: 22px; margin-top: 28px; }
+      .team { flex: 1; background: #fff; color: var(--navy); border-radius: 22px; padding: 22px 12px; font-size: 40px; font-weight: 800; line-height: 1.1; }
+      .team small { display: block; font-size: 28px; font-weight: 700; color: var(--purple); letter-spacing: 0.1em; }
+      #cta-also { font-size: 40px; font-weight: 600; margin-top: 26px; }
+      #cta-also b { color: var(--yellow); }
+      #cta-follow { display: inline-block; margin-top: 30px; background: var(--yellow); color: var(--navy); font-size: 44px;
+        font-weight: 800; padding: 14px 36px; border-radius: 16px; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="49.5" data-width="1080" data-height="1920">
-      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="49.5" data-track-index="0"
+    <div id="root" data-composition-id="main" data-start="0" data-duration="54.6" data-width="1080" data-height="1920">
+      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="54.6" data-track-index="0"
         data-has-audio="true" data-volume="1" playsinline></video>
+      <div id="shade-top" class="clip" data-start="0" data-duration="54.6" data-track-index="1"></div>
+      <div id="shade-bot" class="clip" data-start="0" data-duration="54.6" data-track-index="1"></div>
+      <div id="dim" class="clip" data-start="33.9" data-duration="4" data-track-index="1"></div>
 
-      <div id="shade-top" class="clip" data-start="0" data-duration="49.5" data-track-index="1"></div>
-      <div id="shade-bot" class="clip" data-start="0" data-duration="49.5" data-track-index="1"></div>
-
-      <!-- opening: what is this -->
-      <div id="title" class="clip" data-start="0" data-duration="2.6" data-track-index="2">
-        <div class="kicker" id="title-kick">IRONMAN SERIES</div>
-        <div id="title-day">Day 1<span>.</span></div>
-        <div id="title-sub">No one gets a stamp for free.</div>
+      <!-- hook: a question to the viewer -->
+      <div id="hook" class="clip" data-start="0" data-duration="2.6" data-track-index="2">
+        <div class="kicker" id="hook-kick">IRONMAN SERIES · DAY 1</div>
+        <div id="hook-q">Would <em>YOU</em> survive Day 1?</div>
+        <div id="hook-sub">Play along. Keep score.</div>
       </div>
 
       <div id="meet" class="clip" data-start="2.6" data-duration="3" data-track-index="2">
-        <div id="meet-small">Meet</div>
+        <div id="meet-small">Your coach:</div>
         <div id="meet-name">Mahendra Sir.</div>
         <div id="meet-role">Class 12th Commerce · IPA</div>
       </div>
 
-      <div id="roadmap" class="clip" data-start="5.6" data-duration="2.6" data-track-index="2">
-        <div id="road-head">The rule here is simple:</div>
-        <div class="road-row" id="rr1"><div class="road-num">1</div><div class="road-txt">Do the work</div></div>
-        <div class="road-row" id="rr2"><div class="road-num">2</div><div class="road-txt">Prove it</div></div>
-        <div class="road-row" id="rr3"><div class="road-num">3</div><div class="road-txt">Earn the stamp</div></div>
+      <div id="rules" class="clip" data-start="5.6" data-duration="2.6" data-track-index="2">
+        <div id="rules-head">3 challenges.<br /><em>Count your YES.</em></div>
+        <div id="rules-how">Say <b>YES</b> only if you'd do it every day.</div>
+        <div class="road-row" id="rr1"><div class="road-num">1</div><div class="road-txt">The Check</div></div>
+        <div class="road-row" id="rr2"><div class="road-num">2</div><div class="road-txt">The Test</div></div>
+        <div class="road-row" id="rr3"><div class="road-num">3</div><div class="road-txt">The Class</div></div>
       </div>
 
-      <!-- step bar: always tells you where you are -->
-      <div id="stepbar" class="clip" data-start="8.2" data-duration="36.8" data-track-index="3">
+      <!-- where you are -->
+      <div id="stepbar" class="clip" data-start="8.2" data-duration="38.4" data-track-index="3">
         <div id="bars">
           <div class="bar"><div class="fill" id="f1"></div></div>
           <div class="bar"><div class="fill" id="f2"></div></div>
           <div class="bar"><div class="fill" id="f3"></div></div>
         </div>
-        <div class="chip" id="chip1">CHAPTER 1 · <b>THE CHECK</b></div>
-        <div class="chip" id="chip2">CHAPTER 2 · <b>THE TEST</b></div>
-        <div class="chip" id="chip3">CHAPTER 3 · <b>THE CLASS</b></div>
+        <div class="chip" id="chip1">CHALLENGE 1/3 · <b>THE CHECK</b></div>
+        <div class="chip" id="chip2">CHALLENGE 2/3 · <b>THE TEST</b></div>
+        <div class="chip" id="chip3">CHALLENGE 3/3 · <b>THE CLASS</b></div>
       </div>
 
       <!-- captions: story lines (c*) and the teachers' own words (v*) -->
       <div id="captions" data-track-kind="captions">
-        <div id="v1" class="cap sub clip" data-start="1.0" data-duration="1.6" data-track-index="4"><div class="pill"><div class="who">Mahendra Sir</div><div class="q">“Kiski team mein hai, beta?”</div><div class="en">Which team are you in?</div></div></div>
+        <div id="v1" class="cap sub clip" data-start="1" data-duration="1.6" data-track-index="4"><div class="pill"><div class="who">Mahendra Sir</div><div class="q">“Kiski team mein hai, beta?”</div><div class="en">Which team are you in?</div></div></div>
         <div id="v2" class="cap sub clip" data-start="8.2" data-duration="3.8" data-track-index="4"><div class="pill"><div class="who">Mahendra Sir</div><div class="q">“…kitna time laga padhne mein?”</div><div class="en">How long did you study for this?</div></div></div>
-        <div id="c1" class="cap clip" data-start="12.0" data-duration="3.0" data-track-index="4"><div class="pill"><div class="s">homework in hand, one by one</div><div class="b">every page, <em>himself</em></div></div></div>
-        <div id="c2" class="cap clip" data-start="15.0" data-duration="3.0" data-track-index="4"><div class="pill"><div class="s">done it right?</div><div class="b">only then, <em>the stamp</em></div></div></div>
-        <div id="c3" class="cap clip" data-start="18.0" data-duration="2.2" data-track-index="4"><div class="pill"><div class="s">today's homework:</div><div class="b"><em>stamped.</em></div></div></div>
-        <div id="c4" class="cap clip" data-start="20.2" data-duration="2.9" data-track-index="4"><div class="pill"><div class="s">and it goes on your</div><div class="b"><em>Ironman card</em></div></div></div>
-        <div id="c5" class="cap clip" data-start="23.1" data-duration="2.8" data-track-index="4"><div class="pill"><div class="s">no time to relax.</div><div class="b">next: <em>the daily test</em></div></div></div>
-        <div id="c6" class="cap clip" data-start="25.9" data-duration="2.4" data-track-index="4"><div class="pill"><div class="s">heads down.</div><div class="b"><em>full focus.</em></div></div></div>
-        <div id="v3" class="cap sub clip" data-start="28.3" data-duration="1.95" data-track-index="4"><div class="pill"><div class="who">In class</div><div class="q">“Store of value,”</div></div></div>
-        <div id="v4" class="cap sub clip" data-start="30.25" data-duration="1.7" data-track-index="4"><div class="pill"><div class="who">In class</div><div class="q">“standard of deferred payments,”</div></div></div>
-        <div id="v5" class="cap sub clip" data-start="31.95" data-duration="1.35" data-track-index="4"><div class="pill"><div class="who">In class</div><div class="q">“and transfer of value.”</div></div></div>
-        <div id="v6" class="cap sub clip" data-start="33.3" data-duration="2.1" data-track-index="4"><div class="pill"><div class="who">In class</div><div class="q">“Ab iski zaroorat kya hai?”</div><div class="en">So why do we need it?</div></div></div>
-        <div id="c7" class="cap clip" data-start="35.4" data-duration="3.6" data-track-index="4"><div class="pill"><div class="s">and look who's sitting in class:</div><div class="b"><em>Mahendra Sir</em></div></div></div>
-        <div id="c8" class="cap clip" data-start="39.0" data-duration="3.0" data-track-index="4"><div class="pill"><div class="s">still going through</div><div class="b">every <em>sheet</em></div></div></div>
-        <div id="c9" class="cap clip" data-start="42.0" data-duration="3.0" data-track-index="4"><div class="pill"><div class="s">every Ironman,</div><div class="b"><em>tracked. every day.</em></div></div></div>
+        <div id="c1" class="cap clip" data-start="12" data-duration="3" data-track-index="4"><div class="pill"><div class="s">homework in hand, one by one</div><div class="b">every page, <em>checked</em></div></div></div>
+        <div id="c2" class="cap clip" data-start="15" data-duration="3" data-track-index="4"><div class="pill"><div class="s">done it right?</div><div class="b">only then, <em>the stamp</em></div></div></div>
+        <div id="c3" class="cap clip" data-start="18" data-duration="2.2" data-track-index="4"><div class="pill"><div class="s">today's homework:</div><div class="b"><em>stamped.</em></div></div></div>
+        <div id="c4" class="cap clip" data-start="23.1" data-duration="2.8" data-track-index="4"><div class="pill"><div class="s">no time to relax.</div><div class="b">next: <em>the daily test</em></div></div></div>
+        <div id="v3" class="cap sub clip" data-start="28.95" data-duration="1.9" data-track-index="4"><div class="pill"><div class="who">In class</div><div class="q">“Store of value,”</div></div></div>
+        <div id="v4" class="cap sub clip" data-start="30.85" data-duration="1.7" data-track-index="4"><div class="pill"><div class="who">In class</div><div class="q">“standard of deferred payments,”</div></div></div>
+        <div id="v5" class="cap sub clip" data-start="32.55" data-duration="1.35" data-track-index="4"><div class="pill"><div class="who">In class</div><div class="q">“and transfer of value.”</div></div></div>
+        <div id="v6" class="cap sub clip" data-start="37.9" data-duration="2.1" data-track-index="4"><div class="pill"><div class="who">In class</div><div class="q">“Ab iski zaroorat kya hai?”</div><div class="en">So why do we need money?</div><div class="ask">Your answer → comments</div></div></div>
+        <div id="c5" class="cap clip" data-start="40" data-duration="3.6" data-track-index="4"><div class="pill"><div class="s">and look who's sitting in class:</div><div class="b"><em>Mahendra Sir</em></div></div></div>
+      </div>
+
+      <!-- could you? -->
+      <div id="p1" class="prompt clip" data-start="20.2" data-duration="2.9" data-track-index="5">
+        <div class="ctx">Homework checked by Sir. Every single day.</div>
+        <div class="cy">Could you?</div>
+        <div class="btns"><div class="btn yes" id="p1y">YES</div><div class="btn no" id="p1n">NO</div></div>
+        <div class="tip">YES = +1 to your score</div>
+      </div>
+      <div id="p2" class="prompt clip" data-start="25.9" data-duration="3" data-track-index="5">
+        <div class="ctx">A test, every day. No excuses.</div>
+        <div class="cy">Could you?</div>
+        <div class="btns"><div class="btn yes" id="p2y">YES</div><div class="btn no" id="p2n">NO</div></div>
+        <div class="tip">YES = +1 to your score</div>
+      </div>
+      <div id="p3" class="prompt clip" data-start="43.6" data-duration="3" data-track-index="5">
+        <div class="ctx">Class, with Sir sitting right behind you.</div>
+        <div class="cy">Could you?</div>
+        <div class="btns"><div class="btn yes" id="p3y">YES</div><div class="btn no" id="p3n">NO</div></div>
+        <div class="tip">YES = +1 to your score</div>
+      </div>
+
+      <!-- freeze-frame quiz -->
+      <div id="quiz" class="clip" data-start="33.9" data-duration="4" data-track-index="5">
+        <div id="quiz-tag">QUICK QUIZ</div>
+        <div id="quiz-q">She just listed three functions of…?<small>Answer before the timer ends</small></div>
+        <div class="opt" id="optA" data-layout-allow-overlap><div class="l">A</div>Money<div id="optA-ok" data-layout-allow-overlap>✓ A · Money</div></div>
+        <div class="opt" id="optB"><div class="l">B</div>Banks</div>
+        <div class="opt" id="optC"><div class="l">C</div>Taxes</div>
+        <div id="count"><div class="num" id="n3">3</div><div class="num" id="n2">2</div><div class="num" id="n1">1</div></div>
       </div>
 
       <!-- close -->
-      <div id="done" class="clip" data-start="45" data-duration="2.2" data-track-index="2">
+      <div id="done" class="clip" data-start="46.6" data-duration="2.2" data-track-index="2">
         <div class="kicker">IRONMAN SERIES</div>
-        <div id="done-day" style="margin-top:24px">Day 1<span>.</span></div>
+        <div id="done-day">Day 1<span>.</span></div>
         <div id="done-word">done.</div>
       </div>
-      <div id="endcard" class="clip" data-start="47.2" data-duration="2.3" data-track-index="2">
-        <div id="end-small">See you tomorrow,</div>
-        <div id="end-big">IRONMAN</div>
-        <div id="end-next">DAY 2 →</div>
+      <div id="score" class="clip" data-start="48.8" data-duration="2.8" data-track-index="5">
+        <div id="score-h">Your score?</div>
+        <div id="score-s">Count your YES, +1 if you got the quiz</div>
+        <div class="srow" id="s1"><div class="n">3–4</div>Ironman material</div>
+        <div class="srow" id="s2"><div class="n">2</div>Almost there</div>
+        <div class="srow" id="s3"><div class="n">0–1</div>See you on Day 2</div>
+      </div>
+      <div id="cta" class="clip" data-start="51.6" data-duration="3" data-track-index="5">
+        <div id="cta-h">Comment your team</div>
+        <div id="cta-teams">
+          <div class="team" id="t1"><small>TEAM</small>Mahendra Sir</div>
+          <div class="team" id="t2"><small>TEAM</small>Sakshi Ma'am</div>
+        </div>
+        <div id="cta-also">…and your <b>score</b></div>
+        <div id="cta-follow">Follow for Day 2 →</div>
       </div>
 
       <!-- sound -->
-      <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="49.5" data-track-index="10" data-volume="0.6" data-fade-in="0.3" data-fade-out="1.5"></audio>
+      <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="54.6" data-track-index="10" data-volume="0.6" data-fade-in="0.3" data-fade-out="1.5"></audio>
       <audio id="sfx-open" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="0" data-duration="1.5" data-track-index="11" data-volume="0.7"></audio>
-      <audio id="sfx-road" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="5.6" data-duration="0.57" data-track-index="11" data-volume="0.6"></audio>
-      <audio id="sfx-s1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="8.2" data-duration="0.57" data-track-index="11" data-volume="0.6"></audio>
-      <audio id="sfx-stamp" class="clip" src="assets/sfx/pop.mp3" data-start="15.4" data-duration="0.57" data-track-index="11" data-volume="0.7"></audio>
-      <audio id="sfx-s2" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="23.1" data-duration="0.57" data-track-index="11" data-volume="0.6"></audio>
-      <audio id="sfx-s3" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="28.2" data-duration="0.57" data-track-index="11" data-volume="0.6"></audio>
-      <audio id="sfx-done" class="clip" src="assets/sfx/chime.mp3" data-start="45.1" data-duration="2" data-track-index="11" data-volume="0.7"></audio>
+      <audio id="sfx-rules" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="5.6" data-duration="0.57" data-track-index="11" data-volume="0.6"></audio>
+      <audio id="sfx-c1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="8.2" data-duration="0.57" data-track-index="11" data-volume="0.6"></audio>
+      <audio id="sfx-stamp" class="clip" src="assets/sfx/pop.mp3" data-start="15.4" data-duration="0.5" data-track-index="11" data-volume="0.7"></audio>
+      <audio id="sfx-p1" class="clip" src="assets/sfx/pop.mp3" data-start="20.3" data-duration="0.5" data-track-index="11" data-volume="0.8"></audio>
+      <audio id="sfx-c2" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="23.1" data-duration="0.57" data-track-index="11" data-volume="0.6"></audio>
+      <audio id="sfx-p2" class="clip" src="assets/sfx/pop.mp3" data-start="26" data-duration="0.5" data-track-index="11" data-volume="0.8"></audio>
+      <audio id="sfx-c3" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="28.8" data-duration="0.57" data-track-index="11" data-volume="0.6"></audio>
+      <audio id="sfx-q3" class="clip" src="assets/sfx/click.mp3" data-start="34.5" data-duration="0.3" data-track-index="12" data-volume="0.9"></audio>
+      <audio id="sfx-q2" class="clip" src="assets/sfx/click.mp3" data-start="35.2" data-duration="0.3" data-track-index="12" data-volume="0.9"></audio>
+      <audio id="sfx-q1" class="clip" src="assets/sfx/click.mp3" data-start="35.9" data-duration="0.3" data-track-index="12" data-volume="0.9"></audio>
+      <audio id="sfx-reveal" class="clip" src="assets/sfx/ping.mp3" data-start="36.6" data-duration="0.8" data-track-index="12" data-volume="0.8"></audio>
+      <audio id="sfx-p3" class="clip" src="assets/sfx/pop.mp3" data-start="43.7" data-duration="0.5" data-track-index="11" data-volume="0.8"></audio>
+      <audio id="sfx-done" class="clip" src="assets/sfx/chime.mp3" data-start="46.7" data-duration="2" data-track-index="11" data-volume="0.7"></audio>
+      <audio id="sfx-score" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="48.8" data-duration="0.57" data-track-index="12" data-volume="0.6"></audio>
+      <audio id="sfx-cta" class="clip" src="assets/sfx/pop.mp3" data-start="51.6" data-duration="0.5" data-track-index="12" data-volume="0.8"></audio>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
       const out = "power3.out";
+      const pop = "back.out(1.6)";
 
-      // opening
-      tl.fromTo("#title-kick", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: out }, 0);
-      tl.fromTo("#title-day", { y: 60, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.1);
-      tl.fromTo("#title-sub", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: out }, 0.55);
+      // hook
+      tl.fromTo("#hook-kick", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: out }, 0);
+      tl.fromTo("#hook-q", { y: 60, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: pop }, 0.08);
+      tl.fromTo("#hook-sub", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: out }, 0.5);
 
       tl.fromTo("#meet-small", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: out }, 2.7);
       tl.fromTo("#meet-name", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: out }, 2.82);
       tl.fromTo("#meet-role", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: out }, 3.15);
 
-      tl.fromTo("#roadmap", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: out }, 5.6);
+      tl.fromTo("#rules", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: out }, 5.6);
       ["#rr1", "#rr2", "#rr3"].forEach((s, i) =>
-        tl.fromTo(s, { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: out }, 5.9 + i * 0.3));
+        tl.fromTo(s, { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: out }, 6.1 + i * 0.25));
 
-      // step bar: each segment fills across its step
+      // challenge bar
       tl.fromTo("#stepbar", { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: out }, 8.2);
       tl.fromTo("#f1", { scaleX: 0 }, { scaleX: 1, duration: 23.1 - 8.2, ease: "none" }, 8.2);
-      tl.fromTo("#f2", { scaleX: 0 }, { scaleX: 1, duration: 28.3 - 23.1, ease: "none" }, 23.1);
-      tl.fromTo("#f3", { scaleX: 0 }, { scaleX: 1, duration: 44.9 - 28.3, ease: "none" }, 28.3);
+      tl.fromTo("#f2", { scaleX: 0 }, { scaleX: 1, duration: 28.9 - 23.1, ease: "none" }, 23.1);
+      tl.fromTo("#f3", { scaleX: 0 }, { scaleX: 1, duration: 46.5 - 28.9, ease: "none" }, 28.9);
       tl.set(["#chip2", "#chip3"], { opacity: 0 }, 0);
       tl.fromTo("#chip1", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: out }, 8.3);
       tl.to("#chip1", { x: 40, opacity: 0, duration: 0.2 }, 23.05);
       tl.fromTo("#chip2", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: out }, 23.2);
-      tl.to("#chip2", { x: 40, opacity: 0, duration: 0.2 }, 28.25);
-      tl.fromTo("#chip3", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: out }, 28.4);
+      tl.to("#chip2", { x: 40, opacity: 0, duration: 0.2 }, 28.85);
+      tl.fromTo("#chip3", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: out }, 29.0);
+      tl.to("#bars", { opacity: 0, duration: 0.2 }, 33.85);
+      tl.to("#chip3", { opacity: 0, duration: 0.2 }, 33.85);
+      tl.to(["#bars", "#chip3"], { opacity: 1, duration: 0.2 }, 37.9);
 
-      // captions pop in
+      // captions
       document.querySelectorAll(".cap").forEach((el) => {
         const st = parseFloat(el.dataset.start);
-        tl.fromTo(el.querySelector(".pill"), { y: 40, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: out }, st + 0.08);
+        tl.fromTo(el.querySelector(".pill"), { y: 40, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: out }, st + 0.05);
       });
 
+      // could-you prompts: the card pops, then YES and NO pulse like they want a tap
+      [["#p1", 20.2], ["#p2", 25.9], ["#p3", 43.6]].forEach(([p, st]) => {
+        tl.fromTo(p, { y: 120, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: pop }, st + 0.05);
+        tl.fromTo(p + "y", { scale: 1 }, { scale: 1.12, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, st + 0.7);
+        tl.fromTo(p + "n", { scale: 1 }, { scale: 1.06, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, st + 1.8);
+      });
+
+      // quiz: card in, 3-2-1, reveal
+      tl.fromTo("#dim", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 33.9);
+      tl.fromTo("#quiz", { y: 100, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: pop }, 33.95);
+      ["#optA", "#optB", "#optC"].forEach((s, i) =>
+        tl.fromTo(s, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: out }, 34.2 + i * 0.12));
+      tl.set(["#n3", "#n2", "#n1", "#optA-ok"], { opacity: 0 }, 0);
+      tl.fromTo("#n3", { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: out }, 34.5);
+      tl.to("#n3", { opacity: 0, duration: 0.1 }, 35.15);
+      tl.fromTo("#n2", { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: out }, 35.2);
+      tl.to("#n2", { opacity: 0, duration: 0.1 }, 35.85);
+      tl.fromTo("#n1", { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: out }, 35.9);
+      tl.to("#count", { opacity: 0, duration: 0.15 }, 36.55);
+      tl.fromTo("#optA-ok", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: pop }, 36.6);
+      tl.to(["#optB", "#optC"], { opacity: 0.35, duration: 0.25 }, 36.6);
+
       // close
-      tl.fromTo("#done-day", { y: 60, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 45.05);
-      tl.fromTo("#done-word", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: out }, 45.45);
-      tl.fromTo("#endcard", { y: 120, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 47.2);
-      tl.fromTo("#end-next", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 47.35);
+      tl.fromTo("#done-day", { y: 60, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: pop }, 46.65);
+      tl.fromTo("#done-word", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: out }, 47.05);
+      tl.fromTo("#score", { y: 100, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: pop }, 48.8);
+      ["#s1", "#s2", "#s3"].forEach((s, i) =>
+        tl.fromTo(s, { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: out }, 49.2 + i * 0.3));
+      tl.fromTo("#cta", { y: 100, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: pop }, 51.6);
+      tl.fromTo("#t1", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: out }, 51.9);
+      tl.fromTo("#t2", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: out }, 51.9);
+      tl.fromTo("#cta-follow", { scale: 1 }, { scale: 1.08, duration: 0.3, yoyo: true, repeat: 3, ease: "sine.inOut" }, 52.6);
 
       window.__timelines["main"] = tl;
       tl.seek(0);
