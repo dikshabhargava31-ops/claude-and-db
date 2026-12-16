@@ -5,108 +5,187 @@
     <meta name="viewport" content="width=1080, height=1920" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
+      @font-face { font-family: "Caveat"; src: url("assets/fonts/Caveat-Bold.woff2") format("woff2"); font-weight: 700; }
       :root {
-        --neon: #b066ff;
-        --lav: #e9d5ff;
-        --soft: #ece8f6;
-        --glow: rgba(176, 102, 255, 0.55);
-        --bold: "Montserrat", sans-serif;
-        --serif: "Playfair Display", serif;
+        --ink: #ffd83d;
+        --key: "League Gothic", "Oswald", sans-serif;
+        --hand: "Caveat", cursive;
+        --serif: "EB Garamond", serif;
+        --ui: "Inter", sans-serif;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
-      #root { position: relative; width: 1080px; height: 1920px; font-family: var(--bold); color: #fff; }
+      #root { position: relative; width: 1080px; height: 1920px; color: #fff; font-family: var(--ui); }
       #base { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
-      .shade { position: absolute; left: 0; width: 1080px; }
-      .shade.top { top: 0; height: 900px; background: linear-gradient(180deg, rgba(20,8,40,0.85) 0%, rgba(20,8,40,0.5) 55%, rgba(20,8,40,0) 100%); }
-      .shade.bot { top: 960px; height: 960px; background: linear-gradient(0deg, rgba(20,8,40,0.8) 0%, rgba(20,8,40,0.45) 55%, rgba(20,8,40,0) 100%); }
-
-      /* hook */
-      #pov { position: absolute; left: 130px; top: 250px; width: 820px; text-align: center; }
-      #pov .lead { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 64px; color: var(--lav);
-        text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
-      #pov .big { font-weight: 900; font-size: 118px; line-height: 0.98; letter-spacing: -0.02em; text-transform: uppercase;
-        text-shadow: 0 8px 30px rgba(0,0,0,0.6); margin-top: 6px; }
-      #pov .big em { font-style: normal; color: var(--neon); text-shadow: 0 0 30px var(--glow), 0 8px 30px rgba(0,0,0,0.6); }
-      #pov .tail { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 64px; margin-top: 14px;
-        text-shadow: 0 4px 20px rgba(0,0,0,0.7); }
-
-      /* Sir's lines: big bold, never on a face */
-      .q { position: absolute; left: 130px; width: 820px; text-align: center; }
-      .q .who { font-weight: 800; font-size: 32px; letter-spacing: 0.22em; color: var(--lav); text-transform: uppercase;
-        text-shadow: 0 3px 14px rgba(0,0,0,0.8); }
-      .q .line { font-weight: 900; font-size: 86px; line-height: 1.02; letter-spacing: -0.02em; margin-top: 8px;
-        text-shadow: 0 6px 28px rgba(0,0,0,0.75); }
-      .q .line em { font-style: normal; color: var(--neon); text-shadow: 0 0 28px var(--glow), 0 6px 28px rgba(0,0,0,0.75); }
-      .q .en { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 44px; color: var(--soft); margin-top: 12px;
-        text-shadow: 0 3px 14px rgba(0,0,0,0.8); }
-      #pov .big em, .q .line em { -webkit-text-stroke: 6px #1e0a3c; paint-order: stroke fill; }
-      .lo { top: 1120px; }
-      .hi { top: 300px; }
-      #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+      #vig { position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 58%, rgba(0,0,0,0.6) 100%); }
+      #ov { position: absolute; inset: 0; }
+      .kw { position: absolute; left: 60px; width: 960px; text-align: center; font-family: var(--key); color: var(--ink);
+        line-height: 0.9; letter-spacing: 0.01em; text-transform: none; opacity: 0;
+        -webkit-text-stroke: 5px rgba(20,14,0,0.85); paint-order: stroke fill;
+        text-shadow: 0 10px 40px rgba(0,0,0,0.55); }
+      .kw .ch { display: inline-block; opacity: 0; }
+      .hw { position: absolute; left: 60px; width: 960px; text-align: center; font-family: var(--hand); font-weight: 700;
+        color: var(--ink); line-height: 1; opacity: 0; text-shadow: 0 0 26px rgba(255,216,61,0.45), 0 6px 26px rgba(0,0,0,0.6); }
+      .hw .ink { display: inline-block; padding: 0 0.18em; clip-path: inset(0 100% 0 0); }
+      .hw .squig { display: block; margin: -0.08em auto 0; width: 2.1em; height: 0.36em; overflow: visible; }
+      .hw .squig path { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round;
+        stroke-dasharray: 1; stroke-dashoffset: 1; }
+      .sub { position: absolute; left: 110px; width: 860px; top: 1430px; text-align: center; font-family: var(--serif);
+        font-size: 50px; line-height: 1.18; color: #fff3c4; opacity: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 4px 22px rgba(0,0,0,0.85); }
+      #corners { position: absolute; inset: 0; opacity: 0; }
+      .cn { position: absolute; display: flex; flex-direction: column; gap: 6px; font-size: 26px; letter-spacing: 0.08em;
+        text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+      .cn span { font-weight: 500; opacity: 0.85; }
+      .cn b { font-weight: 800; }
+      .cn.tl { left: 90px; top: 200px; }
+      .cn.tr { right: 90px; top: 200px; text-align: right; align-items: flex-end; }
+      .cn.bl { left: 90px; top: 1250px; }
+      .cn.br { right: 90px; top: 1250px; text-align: right; align-items: flex-end; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="67.2" data-width="1080" data-height="1920">
-      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="67.2" data-track-index="0"
+    <div id="root" data-composition-id="main" data-start="0" data-duration="75.47" data-width="1080" data-height="1920">
+      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="75.47" data-track-index="0"
         data-has-audio="true" data-volume="1" playsinline></video>
-
-      <div id="sh-top1" class="shade top clip" data-start="0" data-duration="6.5" data-track-index="1"></div>
-      <div id="sh-bot1" class="shade bot clip" data-start="21.13" data-duration="4.27" data-track-index="1"></div>
-      <div id="sh-top2" class="shade bot clip" data-start="25.4" data-duration="3.5" data-track-index="1"></div>
-      <div id="sh-bot2" class="shade bot clip" data-start="32.7" data-duration="3.07" data-track-index="1"></div>
-      <div id="sh-x" class="shade bot clip" data-start="35.77" data-duration="4.8" data-track-index="1"></div>
-
-      <!-- hook, readable on frame 0 -->
-      <div id="pov" class="clip" data-start="0" data-duration="6.3" data-track-index="2">
-        <div class="lead">POV: it's</div>
-        <div class="big">Ironman Series <em>Day 1</em></div>
-        <div class="tail">Commerce edition</div>
+      <div id="vig" class="clip" data-start="0" data-duration="75.47" data-track-index="1"></div>
+      <div id="ov" class="clip" data-start="0" data-duration="75.47" data-track-index="2">
+      <div id="corners">
+        <div class="cn tl"><span>A content series by</span><b>IPA Institute</b></div>
+        <div class="cn tr"><span>Class 12 · Commerce</span><b>Day 1 of 21</b></div>
+        <div class="cn bl"><span>POV: it’s</span><b>Ironman Series</b></div>
+        <div class="cn br"><span>Commerce edition</span><b>21 days program</b></div>
       </div>
-
-      <div id="q1" class="q lo clip" data-start="21.18" data-duration="2.3" data-track-index="3">
-        <div class="who">Mahendra Sir</div>
-        <div class="line">Dono mein <em>zero-zero</em> aa rahe hain</div>
-        <div class="en">zero in both</div>
+        <div id="c0" class="hw" style="top:330px;font-size:420px"><span class="ink">21</span></div>
+        <div id="c1" class="hw" style="top:760px;font-size:190px"><span class="ink">days</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
+        <div id="c2" class="sub">21 days. One card.</div>
+        <div id="c3" class="kw" style="top:300px;font-size:250px"><span class="ch">1</span><span class="ch">&nbsp;</span><span class="ch">S</span><span class="ch">T</span><span class="ch">A</span><span class="ch">M</span><span class="ch">P</span></div>
+        <div id="c4" class="hw" style="top:560px;font-size:160px"><span class="ink">a day</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
+        <div id="c5" class="sub">One stamp for every day you show up.</div>
+        <div id="c6" class="sub">Every task gets checked.</div>
+        <div id="c7" class="kw" style="top:230px;font-size:270px"><span class="ch">D</span><span class="ch">A</span><span class="ch">Y</span><span class="ch">&nbsp;</span><span class="ch">1</span></div>
+        <div id="c8" class="hw" style="top:500px;font-size:150px"><span class="ink">begins</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
+        <div id="c9" class="sub">Day 1 begins with revision.</div>
+        <div id="c10" class="sub">“Store of value… standard of deferred payment…”</div>
+        <div id="c11" class="kw" style="top:330px;font-size:250px"><span class="ch">S</span><span class="ch">H</span><span class="ch">O</span><span class="ch">W</span><span class="ch">&nbsp;</span><span class="ch">U</span><span class="ch">P</span></div>
+        <div id="c12" class="sub">Show up at the gate.</div>
+        <div id="c13" class="kw" style="top:330px;font-size:220px"><span class="ch">G</span><span class="ch">E</span><span class="ch">T</span><span class="ch">&nbsp;</span><span class="ch">B</span><span class="ch">A</span><span class="ch">D</span><span class="ch">G</span><span class="ch">E</span><span class="ch">D</span></div>
+        <div id="c14" class="sub">Get your badge.</div>
+        <div id="c15" class="kw" style="top:330px;font-size:200px"><span class="ch">B</span><span class="ch">E</span><span class="ch">&nbsp;</span><span class="ch">1</span><span class="ch">%</span><span class="ch">&nbsp;</span><span class="ch">B</span><span class="ch">E</span><span class="ch">T</span><span class="ch">T</span><span class="ch">E</span><span class="ch">R</span></div>
+        <div id="c16" class="sub">Be 1% better…</div>
+        <div id="c17" class="kw" style="top:330px;font-size:240px"><span class="ch">E</span><span class="ch">V</span><span class="ch">E</span><span class="ch">R</span><span class="ch">Y</span><span class="ch">&nbsp;</span><span class="ch">D</span><span class="ch">A</span><span class="ch">Y</span></div>
+        <div id="c18" class="sub">…every single day.</div>
+        <div id="c19" class="hw" style="top:380px;font-size:300px"><span class="ink">95%</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
+        <div id="c20" class="sub">“My goal is to achieve 95% in my boards. Only 3 months are left.”</div>
+        <div id="c21" class="kw" style="top:1130px;font-size:250px"><span class="ch">0</span><span class="ch">&nbsp;</span><span class="ch">–</span><span class="ch">&nbsp;</span><span class="ch">0</span></div>
+        <div id="c22" class="sub">“Dono mein zero-zero aa rahe hain.” — zero in both</div>
+        <div id="c23" class="kw" style="top:1130px;font-size:250px"><span class="ch">G</span><span class="ch">A</span><span class="ch">L</span><span class="ch">A</span><span class="ch">T</span></div>
+        <div id="c24" class="sub">“Bahut galat hai.” — this is very wrong</div>
+        <div id="c25" class="kw" style="top:1130px;font-size:200px"><span class="ch">K</span><span class="ch">I</span><span class="ch">T</span><span class="ch">N</span><span class="ch">A</span><span class="ch">&nbsp;</span><span class="ch">T</span><span class="ch">I</span><span class="ch">M</span><span class="ch">E</span><span class="ch">?</span></div>
+        <div id="c26" class="sub">“Aur kitna time laga padhne mein?” — how long did you study?</div>
+        <div id="c27" class="kw" style="top:230px;font-size:210px"><span class="ch">T</span><span class="ch">E</span><span class="ch">A</span><span class="ch">M</span><span class="ch">&nbsp;</span><span class="ch">B</span><span class="ch">A</span><span class="ch">T</span><span class="ch">T</span><span class="ch">L</span><span class="ch">E</span></div>
+        <div id="c28" class="sub">Two teams. One leaderboard.</div>
+        <div id="c29" class="sub">Team Sakshi Ma’am leads by 60 points.</div>
+        <div id="c30" class="kw" style="top:1130px;font-size:210px"><span class="ch">W</span><span class="ch">H</span><span class="ch">O</span><span class="ch">S</span><span class="ch">E</span><span class="ch">&nbsp;</span><span class="ch">T</span><span class="ch">E</span><span class="ch">A</span><span class="ch">M</span><span class="ch">?</span></div>
+        <div id="c31" class="sub">“Kiski team mein hai beta tu?” — whose team are you on?</div>
+        <div id="c32" class="kw" style="top:1130px;font-size:220px"><span class="ch">C</span><span class="ch">h</span><span class="ch">a</span><span class="ch">t</span><span class="ch">G</span><span class="ch">P</span><span class="ch">T</span></div>
+        <div id="c33" class="sub">“Woh toh ChatGPT ka kamaal hai.” — that’s ChatGPT’s magic</div>
+        <div id="c34" class="kw" style="top:1130px;font-size:220px"><span class="ch">S</span><span class="ch">A</span><span class="ch">M</span><span class="ch">J</span><span class="ch">H</span><span class="ch">A</span><span class="ch">I</span><span class="ch">Y</span><span class="ch">E</span></div>
+        <div id="c35" class="sub">“ChatGPT ka kamaal? Toh samjhaiye.” — then explain it</div>
+        <div id="c36" class="kw" style="top:230px;font-size:240px"><span class="ch">T</span><span class="ch">H</span><span class="ch">E</span><span class="ch">&nbsp;</span><span class="ch">T</span><span class="ch">E</span><span class="ch">S</span><span class="ch">T</span></div>
+        <div id="c37" class="sub">Then the real test begins.</div>
+        <div id="c38" class="kw" style="top:1150px;font-size:210px"><span class="ch">P</span><span class="ch">R</span><span class="ch">O</span><span class="ch">D</span><span class="ch">U</span><span class="ch">C</span><span class="ch">T</span><span class="ch">I</span><span class="ch">V</span><span class="ch">E</span></div>
+        <div id="c39" class="sub">“Ironman se bahut productive feel ho raha hai.”</div>
+        <div id="c40" class="kw" style="top:1150px;font-size:230px"><span class="ch">R</span><span class="ch">O</span><span class="ch">U</span><span class="ch">T</span><span class="ch">I</span><span class="ch">N</span><span class="ch">E</span></div>
+        <div id="c41" class="sub">“Teen din mein ek routine sa ban gaya hai.”</div>
+        <div id="c42" class="kw" style="top:1150px;font-size:220px"><span class="ch">N</span><span class="ch">E</span><span class="ch">X</span><span class="ch">T</span><span class="ch">&nbsp;</span><span class="ch">L</span><span class="ch">E</span><span class="ch">V</span><span class="ch">E</span><span class="ch">L</span></div>
+        <div id="c43" class="sub">“Ab next level ki taiyari karenge.”</div>
+        <div id="c44" class="kw" style="top:1150px;font-size:210px"><span class="ch">D</span><span class="ch">A</span><span class="ch">Y</span><span class="ch">&nbsp;</span><span class="ch">1</span><span class="ch">&nbsp;</span><span class="ch">D</span><span class="ch">O</span><span class="ch">N</span><span class="ch">E</span></div>
+        <div id="c45" class="sub">“Day 1 task is done for now.”</div>
+        <div id="c46" class="sub">“This Ironman series is very helpful to score good marks.”</div>
+        <div id="c47" class="sub">Every day you show up, you get stronger.</div>
+        <div id="c48" class="kw" style="top:700px;font-size:260px"><span class="ch">S</span><span class="ch">E</span><span class="ch">E</span><span class="ch">&nbsp;</span><span class="ch">Y</span><span class="ch">O</span><span class="ch">U</span></div>
+        <div id="c49" class="hw" style="top:960px;font-size:170px"><span class="ink">tomorrow</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
+        <div id="c50" class="sub">Rendez-vous tomorrow for Day 2.</div>
       </div>
-      <div id="q2" class="q lo clip" data-start="23.55" data-duration="1.85" data-track-index="3">
-        <div class="who">Mahendra Sir</div>
-        <div class="line">Bahut <em>galat</em> hai</div>
-        <div class="en">this is very wrong</div>
-      </div>
-      <div id="q3" class="q lo clip" data-start="25.5" data-duration="3.35" data-track-index="3">
-        <div class="who">Mahendra Sir</div>
-        <div class="line">Aur kitna <em>time</em> laga padhne mein?</div>
-        <div class="en">and how long did you study?</div>
-      </div>
-      <div id="q4" class="q lo clip" data-start="32.8" data-duration="2.9" data-track-index="3">
-        <div class="who">Mahendra Sir</div>
-        <div class="line">Kiski <em>team</em> mein hai beta tu?</div>
-        <div class="en">whose team are you on?</div>
-      </div>
-      <div id="q5" class="q lo clip" data-start="35.82" data-duration="1.85" data-track-index="3">
-        <div class="line">Woh toh <em>ChatGPT</em> ka kamaal hai</div>
-        <div class="en">that's ChatGPT's magic</div>
-      </div>
-      <div id="q6" class="q lo clip" data-start="37.77" data-duration="2.8" data-track-index="3">
-        <div class="who">Mahendra Sir</div>
-        <div class="line">ChatGPT ka kamaal? Toh <em>samjhaiye</em></div>
-        <div class="en">then explain it</div>
-      </div>
-
-      <div id="flash" class="clip" data-start="0" data-duration="67.2" data-track-index="4"></div>
-      <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="67.2" data-track-index="10" data-volume="0.7"></audio>
+      <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="75.47" data-track-index="10" data-volume="0.7"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      const pop = "back.out(1.6)";
-      document.querySelectorAll(".q").forEach((el) => {
-        const st = parseFloat(el.dataset.start);
-        tl.fromTo(el.querySelector(".line"), { scale: 0.9, opacity: 0, y: 30 }, { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: pop }, st);
-        tl.fromTo(el.querySelectorAll(".who, .en"), { opacity: 0 }, { opacity: 1, duration: 0.25 }, st + 0.08);
-      });
-      [6.5,7.77,9.03,10.3,11.57,12.83,14.1,15.37,16.63,28.9,30.17,31.43,32.7,40.57,41.83,43.1,62.73,64.0].forEach((t) => tl.fromTo("#flash", { opacity: 0.45 }, { opacity: 0, duration: 0.18, ease: "power2.out", immediateRender: false }, t));
+      const IR = { immediateRender: false };
+      function cue(sel, a, b, kind) {
+        const el = document.querySelector(sel);
+        tl.set(el, { opacity: 1 }, a);
+        if (kind === "sub") {
+          tl.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", ...IR }, a);
+        } else if (kind === "kw") {
+          const ch = el.querySelectorAll(".ch");
+          const step = Math.min(0.05, 0.45 / ch.length);
+          tl.fromTo(ch, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.12, stagger: step, ease: "power2.out", ...IR }, a);
+          tl.set(ch, { opacity: 0 }, b + 0.001);
+        } else {
+          tl.fromTo(el.querySelector(".ink"), { clipPath: "inset(0 100% 0 0)" },
+            { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power1.inOut", ...IR }, a);
+          const p = el.querySelector(".squig path");
+          if (p) tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: "power1.out", ...IR }, a + 0.45);
+        }
+        tl.to(el, { opacity: 0, duration: 0.15, ease: "power1.in" }, b - 0.15);
+      }
+      tl.fromTo("#corners", { opacity: 0 }, { opacity: 1, duration: 0.3, ...IR }, 0.1);
+      tl.to("#corners", { opacity: 0, duration: 0.2 }, 5.4);
+      cue("#c0",0.15,2.45,"hw");
+      cue("#c1",0.75,2.45,"hw");
+      cue("#c2",0.3,2.45,"sub");
+      cue("#c3",2.55,4.35,"kw");
+      cue("#c4",2.95,4.35,"hw");
+      cue("#c5",2.6,4.35,"sub");
+      cue("#c6",4.45,5.62,"sub");
+      cue("#c7",5.8,8.8,"kw");
+      cue("#c8",6.25,8.8,"hw");
+      cue("#c9",5.85,8.85,"sub");
+      cue("#c10",8.95,12.1,"sub");
+      cue("#c11",12.2,14.65,"kw");
+      cue("#c12",12.2,14.65,"sub");
+      cue("#c13",14.75,17.18,"kw");
+      cue("#c14",14.75,17.18,"sub");
+      cue("#c15",17.27,19.72,"kw");
+      cue("#c16",17.27,19.72,"sub");
+      cue("#c17",19.82,22.25,"kw");
+      cue("#c18",19.82,22.25,"sub");
+      cue("#c19",22.6,26.7,"hw");
+      cue("#c20",22.45,26.75,"sub");
+      cue("#c21",26.9,29.1,"kw");
+      cue("#c22",26.85,29.1,"sub");
+      cue("#c23",29.22,31.02,"kw");
+      cue("#c24",29.22,31.02,"sub");
+      cue("#c25",31.15,34.5,"kw");
+      cue("#c26",31.15,34.5,"sub");
+      cue("#c27",34.62,38.3,"kw");
+      cue("#c28",34.62,36.4,"sub");
+      cue("#c29",36.45,38.3,"sub");
+      cue("#c30",38.45,41.38,"kw");
+      cue("#c31",38.45,41.38,"sub");
+      cue("#c32",41.5,43.35,"kw");
+      cue("#c33",41.5,43.35,"sub");
+      cue("#c34",43.45,46.18,"kw");
+      cue("#c35",43.45,46.18,"sub");
+      cue("#c36",46.3,48.72,"kw");
+      cue("#c37",46.3,48.72,"sub");
+      cue("#c38",48.9,53.45,"kw");
+      cue("#c39",48.9,53.45,"sub");
+      cue("#c40",54.9,58.7,"kw");
+      cue("#c41",54.9,58.7,"sub");
+      cue("#c42",60.12,63.28,"kw");
+      cue("#c43",60.12,63.28,"sub");
+      cue("#c44",63.42,65.18,"kw");
+      cue("#c45",63.42,65.18,"sub");
+      cue("#c46",65.3,68.35,"sub");
+      cue("#c47",68.45,72.6,"sub");
+      cue("#c48",72.85,75.4,"kw");
+      cue("#c49",73.35,75.4,"hw");
+      cue("#c50",73.1,75.4,"sub");
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>
