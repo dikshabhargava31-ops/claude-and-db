@@ -18,7 +18,7 @@
       #root { position: relative; width: 1080px; height: 1920px; font-family: var(--bold); color: #fff; }
       #base { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
       .shade { position: absolute; left: 0; width: 1080px; }
-      .shade.top { top: 0; height: 900px; background: linear-gradient(180deg, rgba(20,8,40,0.72) 0%, rgba(20,8,40,0.35) 55%, rgba(20,8,40,0) 100%); }
+      .shade.top { top: 0; height: 900px; background: linear-gradient(180deg, rgba(20,8,40,0.85) 0%, rgba(20,8,40,0.5) 55%, rgba(20,8,40,0) 100%); }
       .shade.bot { top: 960px; height: 960px; background: linear-gradient(0deg, rgba(20,8,40,0.8) 0%, rgba(20,8,40,0.45) 55%, rgba(20,8,40,0) 100%); }
 
       /* hook */
@@ -40,6 +40,7 @@
       .q .line em { font-style: normal; color: var(--neon); text-shadow: 0 0 28px var(--glow), 0 6px 28px rgba(0,0,0,0.75); }
       .q .en { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 44px; color: var(--soft); margin-top: 12px;
         text-shadow: 0 3px 14px rgba(0,0,0,0.8); }
+      #pov .big em, .q .line em { -webkit-text-stroke: 6px #1e0a3c; paint-order: stroke fill; }
       .lo { top: 1120px; }
       .hi { top: 300px; }
     </style>
@@ -51,7 +52,7 @@
 
       <div id="sh-top1" class="shade top clip" data-start="0" data-duration="5" data-track-index="1"></div>
       <div id="sh-bot1" class="shade bot clip" data-start="5" data-duration="4" data-track-index="1"></div>
-      <div id="sh-top2" class="shade top clip" data-start="28.9" data-duration="3.1" data-track-index="1"></div>
+      <div id="sh-top2" class="shade bot clip" data-start="28.9" data-duration="3.1" data-track-index="1"></div>
       <div id="sh-bot2" class="shade bot clip" data-start="32" data-duration="2.2" data-track-index="1"></div>
       <div id="sh-x" class="shade bot clip" data-start="34.2" data-duration="3.9" data-track-index="1"></div>
 
@@ -72,7 +73,7 @@
         <div class="line">Bahut <em>galat</em> hai</div>
         <div class="en">this is very wrong</div>
       </div>
-      <div id="q3" class="q hi clip" data-start="29.05" data-duration="2.9" data-track-index="3">
+      <div id="q3" class="q lo clip" data-start="29.05" data-duration="2.9" data-track-index="3">
         <div class="who">Mahendra Sir</div>
         <div class="line">Aur kitna <em>time</em> laga padhne mein?</div>
         <div class="en">and how long did you study?</div>
