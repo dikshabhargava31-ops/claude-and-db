@@ -7,3 +7,4 @@ videos/*/.hyperframes/
 videos/*/assets/*.mp4
 videos/*/assets/*.wav
 videos/*/assets/*.mov
+videos/*/.transcode-cache/
