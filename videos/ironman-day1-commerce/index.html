@@ -6,34 +6,39 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       @font-face { font-family: "Caveat"; src: url("assets/fonts/Caveat-Bold.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Hind"; src: url("assets/fonts/Hind-Bold-deva.woff2") format("woff2"); font-weight: 700; }
       :root {
         --ink: #ffd83d;
         --key: "League Gothic", "Oswald", sans-serif;
         --hand: "Caveat", cursive;
         --serif: "EB Garamond", serif;
-        --ui: "Inter", sans-serif;
+        --sans: "Inter", sans-serif;
+        --deva: "Hind", sans-serif;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
-      #root { position: relative; width: 1080px; height: 1920px; color: #fff; font-family: var(--ui); }
-      #base { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      #root { position: relative; width: 1080px; height: 1920px; color: #fff; font-family: var(--sans); }
+      #canvas { position: absolute; inset: 0; background: #f3efe6; }
+      #base { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 50%; }
+      #block { position: absolute; left: 40px; top: 234px; width: 380px; height: 1066px; background: #3b1d8f; opacity: 0; }
       #vig { position: absolute; inset: 0; pointer-events: none;
         background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 58%, rgba(0,0,0,0.6) 100%); }
       #ov { position: absolute; inset: 0; }
+      .ln { position: absolute; font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; }
+      .ln.serif { font-weight: 500; font-style: italic; letter-spacing: 0; }
+      .ln.onvid { text-shadow: 0 3px 6px rgba(0,0,0,0.55), 0 8px 34px rgba(0,0,0,0.6); }
+      .ln .w { display: inline-block; opacity: 0; }
       .kw { position: absolute; left: 60px; width: 960px; text-align: center; font-family: var(--key); color: var(--ink);
-        line-height: 0.9; letter-spacing: 0.01em; text-transform: none; opacity: 0;
-        -webkit-text-stroke: 5px rgba(20,14,0,0.85); paint-order: stroke fill;
+        line-height: 0.9; opacity: 0; -webkit-text-stroke: 5px rgba(20,14,0,0.85); paint-order: stroke fill;
         text-shadow: 0 10px 40px rgba(0,0,0,0.55); }
       .kw .ch { display: inline-block; opacity: 0; }
       .hw { position: absolute; left: 60px; width: 960px; text-align: center; font-family: var(--hand); font-weight: 700;
         color: var(--ink); line-height: 1; opacity: 0; text-shadow: 0 0 26px rgba(255,216,61,0.45), 0 6px 26px rgba(0,0,0,0.6); }
       .hw .ink { display: inline-block; padding: 0 0.18em; clip-path: inset(0 100% 0 0); }
       .hw .squig { display: block; margin: -0.08em auto 0; width: 2.1em; height: 0.36em; overflow: visible; }
-      .hw .squig path { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round;
-        stroke-dasharray: 1; stroke-dashoffset: 1; }
+      .hw .squig path { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
       .sub { position: absolute; left: 110px; width: 860px; top: 1430px; text-align: center; font-family: var(--serif);
-        font-size: 50px; line-height: 1.18; color: #fff3c4; opacity: 0;
-        text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 4px 22px rgba(0,0,0,0.85); }
+        font-size: 50px; line-height: 1.18; color: #fff3c4; opacity: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 4px 22px rgba(0,0,0,0.85); }
       #corners { position: absolute; inset: 0; opacity: 0; }
       .cn { position: absolute; display: flex; flex-direction: column; gap: 6px; font-size: 26px; letter-spacing: 0.08em;
         text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
@@ -43,71 +48,97 @@
       .cn.tr { right: 90px; top: 200px; text-align: right; align-items: flex-end; }
       .cn.bl { left: 90px; top: 1250px; }
       .cn.br { right: 90px; top: 1250px; text-align: right; align-items: flex-end; }
+      #endcard { position: absolute; inset: 0; background: #3b1d8f; opacity: 0; }
+      #endcard .see { position: absolute; left: 90px; top: 640px; width: 900px; font-weight: 800; font-size: 190px;
+        line-height: 0.95; letter-spacing: -0.03em; color: #fff; }
+      #endcard .tom { position: absolute; left: 90px; top: 1010px; width: 900px; font-family: var(--hand); font-weight: 700;
+        font-size: 190px; color: #ffd83d; padding-right: 0.2em; clip-path: inset(0 100% 0 0); }
+      #endcard .cred { position: absolute; right: 90px; top: 1420px; text-align: right; font-size: 28px; line-height: 1.45;
+        letter-spacing: 0.04em; color: rgba(255,255,255,0.85); }
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="75.47" data-width="1080" data-height="1920">
-      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="75.47" data-track-index="0"
+      <div id="canvas" class="clip" data-start="0" data-duration="75.47" data-track-index="0"></div>
+      <video id="base" class="clip" src="assets/base.mp4" data-start="0" data-duration="75.47" data-track-index="1"
         data-has-audio="true" data-volume="1" playsinline></video>
-      <div id="vig" class="clip" data-start="0" data-duration="75.47" data-track-index="1"></div>
-      <div id="ov" class="clip" data-start="0" data-duration="75.47" data-track-index="2">
-      <div id="corners">
-        <div class="cn tl"><span>A content series by</span><b>IPA Institute</b></div>
-        <div class="cn tr"><span>Class 12 · Commerce</span><b>Day 1 of 21</b></div>
-        <div class="cn bl"><span>POV: it’s</span><b>Ironman Series</b></div>
-        <div class="cn br"><span>Commerce edition</span><b>21 days program</b></div>
-      </div>
-        <div id="c0" class="hw" style="top:330px;font-size:420px"><span class="ink">21</span></div>
-        <div id="c1" class="hw" style="top:760px;font-size:190px"><span class="ink">days</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
-        <div id="c2" class="sub">21 days. One card.</div>
-        <div id="c3" class="kw" style="top:300px;font-size:250px"><span class="ch">1</span><span class="ch">&nbsp;</span><span class="ch">S</span><span class="ch">T</span><span class="ch">A</span><span class="ch">M</span><span class="ch">P</span></div>
-        <div id="c4" class="hw" style="top:560px;font-size:160px"><span class="ink">a day</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
-        <div id="c5" class="sub">One stamp for every day you show up.</div>
-        <div id="c6" class="sub">Every task gets checked.</div>
-        <div id="c7" class="kw" style="top:230px;font-size:270px"><span class="ch">D</span><span class="ch">A</span><span class="ch">Y</span><span class="ch">&nbsp;</span><span class="ch">1</span></div>
-        <div id="c8" class="hw" style="top:500px;font-size:150px"><span class="ink">begins</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
-        <div id="c9" class="sub">Day 1 begins with revision.</div>
-        <div id="c10" class="sub">“Store of value… standard of deferred payment…”</div>
-        <div id="c11" class="kw" style="top:330px;font-size:250px"><span class="ch">S</span><span class="ch">H</span><span class="ch">O</span><span class="ch">W</span><span class="ch">&nbsp;</span><span class="ch">U</span><span class="ch">P</span></div>
-        <div id="c12" class="sub">Show up at the gate.</div>
-        <div id="c13" class="kw" style="top:330px;font-size:220px"><span class="ch">G</span><span class="ch">E</span><span class="ch">T</span><span class="ch">&nbsp;</span><span class="ch">B</span><span class="ch">A</span><span class="ch">D</span><span class="ch">G</span><span class="ch">E</span><span class="ch">D</span></div>
-        <div id="c14" class="sub">Get your badge.</div>
-        <div id="c15" class="kw" style="top:330px;font-size:200px"><span class="ch">B</span><span class="ch">E</span><span class="ch">&nbsp;</span><span class="ch">1</span><span class="ch">%</span><span class="ch">&nbsp;</span><span class="ch">B</span><span class="ch">E</span><span class="ch">T</span><span class="ch">T</span><span class="ch">E</span><span class="ch">R</span></div>
-        <div id="c16" class="sub">Be 1% better…</div>
-        <div id="c17" class="kw" style="top:330px;font-size:240px"><span class="ch">E</span><span class="ch">V</span><span class="ch">E</span><span class="ch">R</span><span class="ch">Y</span><span class="ch">&nbsp;</span><span class="ch">D</span><span class="ch">A</span><span class="ch">Y</span></div>
-        <div id="c18" class="sub">…every single day.</div>
-        <div id="c19" class="hw" style="top:380px;font-size:300px"><span class="ink">95%</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
-        <div id="c20" class="sub">“My goal is to achieve 95% in my boards. Only 3 months are left.”</div>
-        <div id="c21" class="kw" style="top:1130px;font-size:250px"><span class="ch">0</span><span class="ch">&nbsp;</span><span class="ch">–</span><span class="ch">&nbsp;</span><span class="ch">0</span></div>
-        <div id="c22" class="sub">“Dono mein zero-zero aa rahe hain.” — zero in both</div>
-        <div id="c23" class="kw" style="top:1130px;font-size:250px"><span class="ch">G</span><span class="ch">A</span><span class="ch">L</span><span class="ch">A</span><span class="ch">T</span></div>
-        <div id="c24" class="sub">“Bahut galat hai.” — this is very wrong</div>
-        <div id="c25" class="kw" style="top:1130px;font-size:200px"><span class="ch">K</span><span class="ch">I</span><span class="ch">T</span><span class="ch">N</span><span class="ch">A</span><span class="ch">&nbsp;</span><span class="ch">T</span><span class="ch">I</span><span class="ch">M</span><span class="ch">E</span><span class="ch">?</span></div>
-        <div id="c26" class="sub">“Aur kitna time laga padhne mein?” — how long did you study?</div>
-        <div id="c27" class="kw" style="top:230px;font-size:210px"><span class="ch">T</span><span class="ch">E</span><span class="ch">A</span><span class="ch">M</span><span class="ch">&nbsp;</span><span class="ch">B</span><span class="ch">A</span><span class="ch">T</span><span class="ch">T</span><span class="ch">L</span><span class="ch">E</span></div>
-        <div id="c28" class="sub">Two teams. One leaderboard.</div>
-        <div id="c29" class="sub">Team Sakshi Ma’am leads by 60 points.</div>
-        <div id="c30" class="kw" style="top:1130px;font-size:210px"><span class="ch">W</span><span class="ch">H</span><span class="ch">O</span><span class="ch">S</span><span class="ch">E</span><span class="ch">&nbsp;</span><span class="ch">T</span><span class="ch">E</span><span class="ch">A</span><span class="ch">M</span><span class="ch">?</span></div>
-        <div id="c31" class="sub">“Kiski team mein hai beta tu?” — whose team are you on?</div>
-        <div id="c32" class="kw" style="top:1130px;font-size:220px"><span class="ch">C</span><span class="ch">h</span><span class="ch">a</span><span class="ch">t</span><span class="ch">G</span><span class="ch">P</span><span class="ch">T</span></div>
-        <div id="c33" class="sub">“Woh toh ChatGPT ka kamaal hai.” — that’s ChatGPT’s magic</div>
-        <div id="c34" class="kw" style="top:1130px;font-size:220px"><span class="ch">S</span><span class="ch">A</span><span class="ch">M</span><span class="ch">J</span><span class="ch">H</span><span class="ch">A</span><span class="ch">I</span><span class="ch">Y</span><span class="ch">E</span></div>
-        <div id="c35" class="sub">“ChatGPT ka kamaal? Toh samjhaiye.” — then explain it</div>
-        <div id="c36" class="kw" style="top:230px;font-size:240px"><span class="ch">T</span><span class="ch">H</span><span class="ch">E</span><span class="ch">&nbsp;</span><span class="ch">T</span><span class="ch">E</span><span class="ch">S</span><span class="ch">T</span></div>
-        <div id="c37" class="sub">Then the real test begins.</div>
-        <div id="c38" class="kw" style="top:1150px;font-size:210px"><span class="ch">P</span><span class="ch">R</span><span class="ch">O</span><span class="ch">D</span><span class="ch">U</span><span class="ch">C</span><span class="ch">T</span><span class="ch">I</span><span class="ch">V</span><span class="ch">E</span></div>
-        <div id="c39" class="sub">“Ironman se bahut productive feel ho raha hai.”</div>
-        <div id="c40" class="kw" style="top:1150px;font-size:230px"><span class="ch">R</span><span class="ch">O</span><span class="ch">U</span><span class="ch">T</span><span class="ch">I</span><span class="ch">N</span><span class="ch">E</span></div>
-        <div id="c41" class="sub">“Teen din mein ek routine sa ban gaya hai.”</div>
-        <div id="c42" class="kw" style="top:1150px;font-size:220px"><span class="ch">N</span><span class="ch">E</span><span class="ch">X</span><span class="ch">T</span><span class="ch">&nbsp;</span><span class="ch">L</span><span class="ch">E</span><span class="ch">V</span><span class="ch">E</span><span class="ch">L</span></div>
-        <div id="c43" class="sub">“Ab next level ki taiyari karenge.”</div>
-        <div id="c44" class="kw" style="top:1150px;font-size:210px"><span class="ch">D</span><span class="ch">A</span><span class="ch">Y</span><span class="ch">&nbsp;</span><span class="ch">1</span><span class="ch">&nbsp;</span><span class="ch">D</span><span class="ch">O</span><span class="ch">N</span><span class="ch">E</span></div>
-        <div id="c45" class="sub">“Day 1 task is done for now.”</div>
-        <div id="c46" class="sub">“This Ironman series is very helpful to score good marks.”</div>
-        <div id="c47" class="sub">Every day you show up, you get stronger.</div>
-        <div id="c48" class="kw" style="top:700px;font-size:260px"><span class="ch">S</span><span class="ch">E</span><span class="ch">E</span><span class="ch">&nbsp;</span><span class="ch">Y</span><span class="ch">O</span><span class="ch">U</span></div>
-        <div id="c49" class="hw" style="top:960px;font-size:170px"><span class="ink">tomorrow</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
-        <div id="c50" class="sub">Rendez-vous tomorrow for Day 2.</div>
+      <div id="vig" class="clip" data-start="0" data-duration="75.47" data-track-index="2"></div>
+      <div id="ov" class="clip" data-start="0" data-duration="75.47" data-track-index="3">
+        <div id="block"></div>
+        <div id="corners">
+          <div class="cn tl"><span>A content series by</span><b>IPA Institute</b></div>
+          <div class="cn tr"><span>Class 12 · Commerce</span><b>Day 1 of 21</b></div>
+          <div class="cn bl"><span>POV: it’s</span><b>Ironman Series</b></div>
+          <div class="cn br"><span>Commerce edition</span><b>21 days program</b></div>
+        </div>
+        <div id="h0" class="hw" style="top:330px;font-size:420px"><span class="ink">21</span></div>
+        <div id="h1" class="hw" style="top:760px;font-size:190px"><span class="ink">days</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
+        <div id="h2" class="sub">21 days. One card.</div>
+        <div id="h3" class="kw" style="top:300px;font-size:250px"><span class="ch">1</span><span class="ch">&nbsp;</span><span class="ch">S</span><span class="ch">T</span><span class="ch">A</span><span class="ch">M</span><span class="ch">P</span></div>
+        <div id="h4" class="hw" style="top:560px;font-size:160px"><span class="ink">a day</span><svg class="squig" viewBox="0 0 220 40" preserveAspectRatio="none"><path pathLength="1" d="M6,26 C30,8 52,8 74,24 C96,38 118,36 140,20 C160,8 186,10 214,22"/></svg></div>
+        <div id="h5" class="sub">One stamp for every day you show up.</div>
+        <div id="h6" class="sub">Every task gets checked.</div>
+        <div id="s0l0" class="ln" style="top:320px;left:66px;width:340px;font-size:104px;font-family:var(--sans);color:#fff;text-align:left"><span class="w" data-t="5.75">Day 1,</span></div>
+        <div id="s0l1" class="ln serif" style="top:470px;left:66px;width:340px;font-size:64px;font-family:var(--serif);color:#fff;text-align:left"><span class="w" data-t="6.4">starts</span> <span class="w" data-t="6.75">with</span></div>
+        <div id="s0l2" class="ln" style="top:560px;left:66px;width:340px;font-size:72px;font-family:var(--sans);color:#ffd83d;text-align:left"><span class="w" data-t="7.2">revision.</span></div>
+        <div id="s1l0" class="ln" style="top:1290px;left:90px;width:900px;font-size:86px;font-family:var(--sans);color:#3b1d8f;text-align:center"><span class="w" data-t="9.05">store</span> <span class="w" data-t="9.35">of</span> <span class="w" data-t="9.55">value,</span></div>
+        <div id="s1l1" class="ln serif" style="top:1395px;left:90px;width:900px;font-size:66px;font-family:var(--serif);color:#1c1630;text-align:center"><span class="w" data-t="10.05">standard</span> <span class="w" data-t="10.45">of</span> <span class="w" data-t="10.6">deferred</span> <span class="w" data-t="10.95">payment,</span></div>
+        <div id="s1l2" class="ln" style="top:1490px;left:90px;width:900px;font-size:86px;font-family:var(--sans);color:#3b1d8f;text-align:center"><span class="w" data-t="11.35">transfer</span> <span class="w" data-t="11.65">of</span> <span class="w" data-t="11.8">value…</span></div>
+        <div id="s2l0" class="ln onvid" style="top:230px;left:90px;width:900px;font-size:150px;font-family:var(--sans);color:#fff;text-align:center"><span class="w" data-t="12.25">the</span> <span class="w" data-t="12.55">gate.</span></div>
+        <div id="s2l1" class="ln onvid" style="top:230px;left:90px;width:900px;font-size:150px;font-family:var(--sans);color:#fff;text-align:center"><span class="w" data-t="14.75">the</span> <span class="w" data-t="15.0">badge.</span></div>
+        <div id="s2l2" class="ln onvid" style="top:230px;left:90px;width:900px;font-size:150px;font-family:var(--sans);color:#fff;text-align:center"><span class="w" data-t="17.27">the</span> <span class="w" data-t="17.5">trophy.</span></div>
+        <div id="s2l3" class="ln onvid" style="top:230px;left:90px;width:900px;font-size:150px;font-family:var(--sans);color:#fff;text-align:center"><span class="w" data-t="19.82">the</span> <span class="w" data-t="20.05">stamp.</span></div>
+        <div id="s3l0" class="ln" style="top:150px;left:60px;width:480px;font-size:84px;font-family:var(--sans);color:#3b1d8f;text-align:left"><span class="w" data-t="22.32">my</span> <span class="w" data-t="22.7">goal</span></div>
+        <div id="s3l1" class="ln serif" style="top:150px;left:540px;width:480px;font-size:84px;font-family:var(--serif);color:#1c1630;text-align:right"><span class="w" data-t="23.02">is</span> <span class="w" data-t="23.2">to</span> <span class="w" data-t="23.63">achieve</span></div>
+        <div id="s3l2" class="ln serif" style="top:1440px;left:60px;width:520px;font-size:84px;font-family:var(--serif);color:#1c1630;text-align:left"><span class="w" data-t="25.21">in</span> <span class="w" data-t="25.35">my</span> <span class="w" data-t="25.5">boards,</span></div>
+        <div id="s3l3" class="ln" style="top:1550px;left:60px;width:960px;font-size:84px;font-family:var(--sans);color:#3b1d8f;text-align:right"><span class="w" data-t="26.11">only</span> <span class="w" data-t="26.3">3</span> <span class="w" data-t="26.38">months</span> <span class="w" data-t="26.55">left.</span></div>
+        <div id="s4l0" class="ln serif" style="top:1290px;left:90px;width:900px;font-size:72px;font-family:var(--serif);color:#1c1630;text-align:center"><span class="w" data-t="26.99">Dono</span> <span class="w" data-t="27.44">mein</span></div>
+        <div id="s4l1" class="ln" style="top:1370px;left:90px;width:900px;font-size:150px;font-family:var(--sans);color:#3b1d8f;text-align:center"><span class="w" data-t="27.72">zero-zero</span></div>
+        <div id="s4l2" class="ln serif" style="top:1530px;left:90px;width:900px;font-size:72px;font-family:var(--serif);color:#1c1630;text-align:center"><span class="w" data-t="28.44">aa</span> <span class="w" data-t="28.6">rahe</span> <span class="w" data-t="28.79">hain</span></div>
+        <div id="s5l0" class="ln serif" style="top:1180px;left:60px;width:960px;font-size:96px;font-family:var(--serif);color:#1c1630;text-align:left"><span class="w" data-t="29.2">Bahut</span></div>
+        <div id="s5l1" class="ln" style="top:1270px;left:60px;width:960px;font-size:230px;font-family:var(--deva);color:#3b1d8f;text-align:left"><span class="w" data-t="29.9">गलत</span></div>
+        <div id="s5l2" class="ln serif" style="top:1500px;left:60px;width:960px;font-size:96px;font-family:var(--serif);color:#1c1630;text-align:right"><span class="w" data-t="30.5">hai.</span></div>
+        <div id="s6l0" class="ln serif" style="top:290px;left:66px;width:340px;font-size:56px;font-family:var(--serif);color:#fff;text-align:left"><span class="w" data-t="32.1">aur</span></div>
+        <div id="s6l1" class="ln" style="top:360px;left:66px;width:340px;font-size:84px;font-family:var(--sans);color:#fff;text-align:left"><span class="w" data-t="32.28">kitna</span></div>
+        <div id="s6l2" class="ln" style="top:460px;left:66px;width:340px;font-size:116px;font-family:var(--sans);color:#ffd83d;text-align:left"><span class="w" data-t="32.49">time</span></div>
+        <div id="s6l3" class="ln" style="top:590px;left:66px;width:340px;font-size:84px;font-family:var(--sans);color:#fff;text-align:left"><span class="w" data-t="32.73">laga</span></div>
+        <div id="s6l4" class="ln serif" style="top:690px;left:66px;width:340px;font-size:64px;font-family:var(--serif);color:#fff;text-align:left"><span class="w" data-t="33.29">padhne</span></div>
+        <div id="s6l5" class="ln" style="top:770px;left:66px;width:340px;font-size:84px;font-family:var(--sans);color:#fff;text-align:left"><span class="w" data-t="33.7">mein?</span></div>
+        <div id="s7l0" class="ln onvid" style="top:150px;left:90px;width:900px;font-size:130px;font-family:var(--sans);color:#fff;text-align:center"><span class="w" data-t="34.62">two</span> <span class="w" data-t="34.9">teams.</span></div>
+        <div id="s7l1" class="ln onvid" style="top:1420px;left:90px;width:900px;font-size:110px;font-family:var(--sans);color:#fff;text-align:center"><span class="w" data-t="35.9">one</span> <span class="w" data-t="36.15">leaderboard.</span></div>
+        <div id="s7l2" class="ln serif onvid" style="top:1550px;left:90px;width:900px;font-size:80px;font-family:var(--serif);color:#fff;text-align:center"><span class="w" data-t="37.15">60</span> <span class="w" data-t="37.4">points</span> <span class="w" data-t="37.65">apart.</span></div>
+        <div id="s8l0" class="ln serif" style="top:1250px;left:90px;width:900px;font-size:76px;font-family:var(--serif);color:#1c1630;text-align:center"><span class="w" data-t="38.39">Kiski</span></div>
+        <div id="s8l1" class="ln" style="top:1345px;left:90px;width:900px;font-size:180px;font-family:var(--deva);color:#3b1d8f;text-align:center"><span class="w" data-t="38.83">टीम</span></div>
+        <div id="s8l2" class="ln" style="top:1580px;left:90px;width:900px;font-size:70px;font-family:var(--sans);color:#1c1630;text-align:center"><span class="w" data-t="39.1">mein</span> <span class="w" data-t="39.2">hai</span> <span class="w" data-t="39.3">beta</span> <span class="w" data-t="39.8">tu?</span></div>
+        <div id="s9l0" class="ln onvid" style="top:1330px;left:90px;width:900px;font-size:78px;font-family:var(--sans);color:#fff;text-align:left"><span class="w" data-t="41.67">Woh</span> <span class="w" data-t="41.82">toh</span> <span class="w" data-t="41.95">ChatGPT</span> <span class="w" data-t="42.35">ka</span> <span class="w" data-t="42.45">kamaal</span> <span class="w" data-t="42.75">hai.</span></div>
+        <div id="s10l0" class="ln serif" style="top:1180px;left:60px;width:960px;font-size:96px;font-family:var(--serif);color:#1c1630;text-align:left"><span class="w" data-t="44.12">ChatGPT</span> <span class="w" data-t="44.45">ka</span></div>
+        <div id="s10l1" class="ln" style="top:1270px;left:60px;width:960px;font-size:210px;font-family:var(--deva);color:#3b1d8f;text-align:left"><span class="w" data-t="44.55">कमाल?</span></div>
+        <div id="s10l2" class="ln" style="top:1500px;left:60px;width:960px;font-size:96px;font-family:var(--sans);color:#1c1630;text-align:right"><span class="w" data-t="45.1">toh</span> <span class="w" data-t="45.3">samjhaiye.</span></div>
+        <div id="s11l0" class="ln onvid" style="top:200px;left:90px;width:900px;font-size:160px;font-family:var(--sans);color:#fff;text-align:center"><span class="w" data-t="46.3">the</span> <span class="w" data-t="46.55">test.</span></div>
+        <div id="s12l0" class="ln serif" style="top:290px;left:66px;width:340px;font-size:54px;font-family:var(--serif);color:#fff;text-align:left"><span class="w" data-t="49.62">Ironman</span> <span class="w" data-t="49.95">se</span></div>
+        <div id="s12l1" class="ln" style="top:370px;left:66px;width:340px;font-size:72px;font-family:var(--sans);color:#fff;text-align:left"><span class="w" data-t="50.43">bahut</span></div>
+        <div id="s12l2" class="ln" style="top:460px;left:66px;width:340px;font-size:58px;font-family:var(--sans);color:#ffd83d;text-align:left"><span class="w" data-t="50.7">productive</span></div>
+        <div id="s12l3" class="ln serif" style="top:540px;left:66px;width:340px;font-size:50px;font-family:var(--serif);color:#fff;text-align:left"><span class="w" data-t="51.26">feel</span> <span class="w" data-t="51.45">ho</span> <span class="w" data-t="51.55">raha</span> <span class="w" data-t="51.7">hai</span></div>
+        <div id="s12l4" class="ln serif" style="top:700px;left:66px;width:340px;font-size:50px;font-family:var(--serif);color:#fff;text-align:left"><span class="w" data-t="52.2">aur</span> <span class="w" data-t="52.35">bahut</span> <span class="w" data-t="52.45">zyada</span></div>
+        <div id="s12l5" class="ln" style="top:770px;left:66px;width:340px;font-size:48px;font-family:var(--sans);color:#ffd83d;text-align:left"><span class="w" data-t="52.6">improvement</span></div>
+        <div id="s14l0" class="ln serif" style="top:1290px;left:90px;width:900px;font-size:72px;font-family:var(--serif);color:#1c1630;text-align:center"><span class="w" data-t="55.13">teen</span> <span class="w" data-t="55.54">din</span> <span class="w" data-t="56.03">mein</span> <span class="w" data-t="56.19">ek</span></div>
+        <div id="s14l1" class="ln" style="top:1370px;left:90px;width:900px;font-size:160px;font-family:var(--sans);color:#3b1d8f;text-align:center"><span class="w" data-t="56.77">routine</span></div>
+        <div id="s14l2" class="ln serif" style="top:1540px;left:90px;width:900px;font-size:72px;font-family:var(--serif);color:#1c1630;text-align:center"><span class="w" data-t="57.75">sa</span> <span class="w" data-t="57.84">ban</span> <span class="w" data-t="58.19">gaya</span> <span class="w" data-t="58.5">hai.</span></div>
+        <div id="s16l0" class="ln onvid" style="top:1290px;left:90px;width:900px;font-size:70px;font-family:var(--sans);color:#fff;text-align:left"><span class="w" data-t="60.2">aaj</span> <span class="w" data-t="60.45">toh</span> <span class="w" data-t="60.81">pehla</span> <span class="w" data-t="61.05">test</span> <span class="w" data-t="61.38">khatam</span> <span class="w" data-t="61.7">ho</span> <span class="w" data-t="61.8">gaya,</span></div>
+        <div id="s16l1" class="ln onvid" style="top:1460px;left:90px;width:900px;font-size:70px;font-family:var(--sans);color:#ffd83d;text-align:left"><span class="w" data-t="62.03">ab</span> <span class="w" data-t="62.29">next</span> <span class="w" data-t="62.5">level</span> <span class="w" data-t="62.75">ki</span> <span class="w" data-t="62.85">taiyari</span></div>
+        <div id="s17l0" class="ln" style="top:140px;left:60px;width:960px;font-size:150px;font-family:var(--sans);color:#3b1d8f;text-align:left"><span class="w" data-t="63.66">Day 1</span></div>
+        <div id="s17l1" class="ln serif" style="top:1450px;left:60px;width:960px;font-size:96px;font-family:var(--serif);color:#1c1630;text-align:right"><span class="w" data-t="64.0">task</span> <span class="w" data-t="64.27">is</span> <span class="w" data-t="64.4">done</span></div>
+        <div id="s18l0" class="ln serif" style="top:1290px;left:90px;width:900px;font-size:68px;font-family:var(--serif);color:#1c1630;text-align:center"><span class="w" data-t="65.32">this</span> <span class="w" data-t="65.53">Ironman</span> <span class="w" data-t="66.06">series</span></div>
+        <div id="s18l1" class="ln" style="top:1380px;left:90px;width:900px;font-size:120px;font-family:var(--sans);color:#3b1d8f;text-align:center"><span class="w" data-t="66.52">is</span> <span class="w" data-t="66.65">very</span> <span class="w" data-t="66.97">helpful</span></div>
+        <div id="s18l2" class="ln serif" style="top:1540px;left:90px;width:900px;font-size:68px;font-family:var(--serif);color:#1c1630;text-align:center"><span class="w" data-t="67.59">to</span> <span class="w" data-t="67.7">score</span> <span class="w" data-t="67.95">good</span> <span class="w" data-t="68.1">marks.</span></div>
+        <div id="s19l0" class="ln onvid" style="top:1230px;left:90px;width:900px;font-size:120px;font-family:var(--sans);color:#fff;text-align:center"><span class="w" data-t="68.5">every</span> <span class="w" data-t="68.8">day</span></div>
+        <div id="s19l1" class="ln serif onvid" style="top:1370px;left:90px;width:900px;font-size:90px;font-family:var(--serif);color:#fff;text-align:center"><span class="w" data-t="69.8">you</span> <span class="w" data-t="70.0">show</span> <span class="w" data-t="70.25">up,</span></div>
+        <div id="s19l2" class="ln onvid" style="top:1480px;left:90px;width:900px;font-size:110px;font-family:var(--sans);color:#ffd83d;text-align:center"><span class="w" data-t="70.9">you</span> <span class="w" data-t="71.1">get</span> <span class="w" data-t="71.35">stronger.</span></div>
+        <div id="endcard">
+          <div class="see">See you</div>
+          <div class="tom">tomorrow</div>
+          <div class="cred">Ironman Series · Day 1 of 21<br/>Class 12 Commerce<br/>IPA Institute</div>
+        </div>
       </div>
       <audio id="music" class="clip" src="assets/music.wav" data-start="0" data-duration="75.47" data-track-index="10" data-volume="0.7"></audio>
     </div>
@@ -122,70 +153,117 @@
           tl.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", ...IR }, a);
         } else if (kind === "kw") {
           const ch = el.querySelectorAll(".ch");
-          const step = Math.min(0.05, 0.45 / ch.length);
-          tl.fromTo(ch, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.12, stagger: step, ease: "power2.out", ...IR }, a);
-          tl.set(ch, { opacity: 0 }, b + 0.001);
+          tl.fromTo(ch, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.12, stagger: Math.min(0.05, 0.45 / ch.length), ease: "power2.out", ...IR }, a);
         } else {
-          tl.fromTo(el.querySelector(".ink"), { clipPath: "inset(0 100% 0 0)" },
-            { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power1.inOut", ...IR }, a);
+          tl.fromTo(el.querySelector(".ink"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power1.inOut", ...IR }, a);
           const p = el.querySelector(".squig path");
           if (p) tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: "power1.out", ...IR }, a + 0.45);
         }
         tl.to(el, { opacity: 0, duration: 0.15, ease: "power1.in" }, b - 0.15);
       }
+      // reel-2 layout switch: a hard cut to a new arrangement, like the reference
+      function layout(t, x, y, s, clip, canvasOn, blockOn) {
+        tl.set("#base", { x: x, y: y, scale: s, clipPath: clip }, t);
+        tl.set("#vig", { opacity: canvasOn ? 0 : 1 }, t);
+        tl.set("#block", { opacity: blockOn ? 1 : 0 }, t);
+      }
+      // words appear one at a time with the voice, then the line clears at the segment's end
+      function words(sel, end) {
+        document.querySelectorAll(sel + " .w").forEach((w) => {
+          tl.fromTo(w, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.14, ease: "power2.out", ...IR }, parseFloat(w.dataset.t));
+          tl.set(w, { opacity: 0 }, end);
+        });
+      }
+      tl.set("#base", { x: 0, y: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)" }, 0);
       tl.fromTo("#corners", { opacity: 0 }, { opacity: 1, duration: 0.3, ...IR }, 0.1);
       tl.to("#corners", { opacity: 0, duration: 0.2 }, 5.4);
-      cue("#c0",0.15,2.45,"hw");
-      cue("#c1",0.75,2.45,"hw");
-      cue("#c2",0.3,2.45,"sub");
-      cue("#c3",2.55,4.35,"kw");
-      cue("#c4",2.95,4.35,"hw");
-      cue("#c5",2.6,4.35,"sub");
-      cue("#c6",4.45,5.62,"sub");
-      cue("#c7",5.8,8.8,"kw");
-      cue("#c8",6.25,8.8,"hw");
-      cue("#c9",5.85,8.85,"sub");
-      cue("#c10",8.95,12.1,"sub");
-      cue("#c11",12.2,14.65,"kw");
-      cue("#c12",12.2,14.65,"sub");
-      cue("#c13",14.75,17.18,"kw");
-      cue("#c14",14.75,17.18,"sub");
-      cue("#c15",17.27,19.72,"kw");
-      cue("#c16",17.27,19.72,"sub");
-      cue("#c17",19.82,22.25,"kw");
-      cue("#c18",19.82,22.25,"sub");
-      cue("#c19",22.6,26.7,"hw");
-      cue("#c20",22.45,26.75,"sub");
-      cue("#c21",26.9,29.1,"kw");
-      cue("#c22",26.85,29.1,"sub");
-      cue("#c23",29.22,31.02,"kw");
-      cue("#c24",29.22,31.02,"sub");
-      cue("#c25",31.15,34.5,"kw");
-      cue("#c26",31.15,34.5,"sub");
-      cue("#c27",34.62,38.3,"kw");
-      cue("#c28",34.62,36.4,"sub");
-      cue("#c29",36.45,38.3,"sub");
-      cue("#c30",38.45,41.38,"kw");
-      cue("#c31",38.45,41.38,"sub");
-      cue("#c32",41.5,43.35,"kw");
-      cue("#c33",41.5,43.35,"sub");
-      cue("#c34",43.45,46.18,"kw");
-      cue("#c35",43.45,46.18,"sub");
-      cue("#c36",46.3,48.72,"kw");
-      cue("#c37",46.3,48.72,"sub");
-      cue("#c38",48.9,53.45,"kw");
-      cue("#c39",48.9,53.45,"sub");
-      cue("#c40",54.9,58.7,"kw");
-      cue("#c41",54.9,58.7,"sub");
-      cue("#c42",60.12,63.28,"kw");
-      cue("#c43",60.12,63.28,"sub");
-      cue("#c44",63.42,65.18,"kw");
-      cue("#c45",63.42,65.18,"sub");
-      cue("#c46",65.3,68.35,"sub");
-      cue("#c47",68.45,72.6,"sub");
-      cue("#c48",72.85,75.4,"kw");
-      cue("#c49",73.35,75.4,"hw");
-      cue("#c50",73.1,75.4,"sub");
+      cue("#h0",0.15,2.45,"hw");
+      cue("#h1",0.75,2.45,"hw");
+      cue("#h2",0.3,2.45,"sub");
+      cue("#h3",2.55,4.35,"kw");
+      cue("#h4",2.95,4.35,"hw");
+      cue("#h5",2.6,4.35,"sub");
+      cue("#h6",4.45,5.62,"sub");
+      layout(5.67,210,-193,0.555,"inset(0% 0% 0% 0%)",true,true);
+      words("#s0l0",8.95);
+      words("#s0l1",8.95);
+      words("#s0l2",8.95);
+      layout(8.95,0,-325,0.62,"inset(0% 0% 0% 0%)",true,false);
+      words("#s1l0",12.17);
+      words("#s1l1",12.17);
+      words("#s1l2",12.17);
+      layout(12.17,0,0,1,"inset(0% 0% 0% 0%)",false,false);
+      words("#s2l0",14.7);
+      words("#s2l1",17.23);
+      words("#s2l2",19.77);
+      words("#s2l3",22.3);
+      layout(22.3,0,-170,0.5,"inset(0% 0% 0% 0%)",true,false);
+      words("#s3l0",26.8);
+      words("#s3l1",26.8);
+      words("#s3l2",26.8);
+      words("#s3l3",26.8);
+      layout(26.8,0,-325,0.62,"inset(0% 0% 0% 0%)",true,false);
+      words("#s4l0",29.17);
+      words("#s4l1",29.17);
+      words("#s4l2",29.17);
+      layout(29.17,110,-380,0.78,"circle(34% at 50% 42%)",true,false);
+      words("#s5l0",31.07);
+      words("#s5l1",31.07);
+      words("#s5l2",31.07);
+      layout(31.07,210,-193,0.555,"inset(0% 0% 0% 0%)",true,true);
+      words("#s6l0",34.57);
+      words("#s6l1",34.57);
+      words("#s6l2",34.57);
+      words("#s6l3",34.57);
+      words("#s6l4",34.57);
+      words("#s6l5",34.57);
+      layout(34.57,0,0,1,"inset(0% 0% 0% 0%)",false,false);
+      words("#s7l0",38.37);
+      words("#s7l1",38.37);
+      words("#s7l2",38.37);
+      layout(38.37,0,-325,0.62,"inset(0% 0% 0% 0%)",true,false);
+      words("#s8l0",41.43);
+      words("#s8l1",41.43);
+      words("#s8l2",41.43);
+      layout(41.43,0,0,1,"inset(0% 0% 0% 0%)",false,false);
+      words("#s9l0",43.9);
+      layout(43.9,110,-380,0.78,"circle(34% at 50% 42%)",true,false);
+      words("#s10l0",46.23);
+      words("#s10l1",46.23);
+      words("#s10l2",46.23);
+      layout(46.23,0,0,1,"inset(0% 0% 0% 0%)",false,false);
+      words("#s11l0",48.77);
+      layout(48.77,210,-193,0.555,"inset(0% 0% 0% 0%)",true,true);
+      words("#s12l0",53.53);
+      words("#s12l1",53.53);
+      words("#s12l2",53.53);
+      words("#s12l3",53.53);
+      words("#s12l4",53.53);
+      words("#s12l5",53.53);
+      layout(53.53,0,0,1,"inset(0% 0% 0% 0%)",false,false);
+      layout(54.8,0,-325,0.62,"inset(0% 0% 0% 0%)",true,false);
+      words("#s14l0",58.77);
+      words("#s14l1",58.77);
+      words("#s14l2",58.77);
+      layout(58.77,0,0,1,"inset(0% 0% 0% 0%)",false,false);
+      layout(60.03,0,0,1,"inset(0% 0% 0% 0%)",false,false);
+      words("#s16l0",63.33);
+      words("#s16l1",63.33);
+      layout(63.33,0,-170,0.5,"inset(0% 0% 0% 0%)",true,false);
+      words("#s17l0",65.23);
+      words("#s17l1",65.23);
+      layout(65.23,0,-325,0.62,"inset(0% 0% 0% 0%)",true,false);
+      words("#s18l0",68.4);
+      words("#s18l1",68.4);
+      words("#s18l2",68.4);
+      layout(68.4,0,0,1,"inset(0% 0% 0% 0%)",false,false);
+      words("#s19l0",72.67);
+      words("#s19l1",72.67);
+      words("#s19l2",72.67);
+      tl.fromTo("#endcard", { opacity: 0 }, { opacity: 1, duration: 0.2, ...IR }, 72.67);
+      tl.fromTo("#endcard .see", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", ...IR }, 72.8);
+      tl.fromTo("#endcard .tom", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power1.inOut", ...IR }, 73.3);
+      tl.fromTo("#endcard .cred", { opacity: 0 }, { opacity: 1, duration: 0.3, ...IR }, 73.9);
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>
