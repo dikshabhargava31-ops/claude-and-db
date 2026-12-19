@@ -303,13 +303,13 @@ def hot_word(c, word, fnt, x, y, lt, k, o, color):
     """Keyword: white on a red block that wipes in (red), or white with a red underline (white)."""
     wi, p = text_img(word, fnt, WHITE)
     tw, th = wi.width - 2 * p, wi.height - 2 * p
-    asc, desc = fnt.getmetrics()
-    cap_top = y + int(asc * 0.17)       # Anton's caps sit low in the em box
+    bb = fnt.getbbox(word)
+    cap_top, cap_bot = y + bb[1], y + bb[3]     # the letters' real top and bottom
     a = ramp(lt, k, 0.22) * o
     if color == RED:
         f = ease((lt - k) / 0.28)
         if f > 0.01:
-            ImageDraw.Draw(c).rounded_rectangle([x - 18, cap_top - 14, x - 18 + (tw + 36) * f, y + asc + 14],
+            ImageDraw.Draw(c).rounded_rectangle([x - 18, cap_top - 16, x - 18 + (tw + 36) * f, cap_bot + 16],
                                                 radius=12, fill=HOT + (int(255 * o),))
         a = ramp(lt, k + 0.12, 0.2) * o
     sc = 1.0 + 0.06 * (1 - ease((lt - k) / 0.3))
@@ -317,8 +317,8 @@ def hot_word(c, word, fnt, x, y, lt, k, o, color):
     if color != RED:
         sw = int(tw * ease((lt - k - 0.15) / 0.35))
         if sw > 4:
-            ImageDraw.Draw(c).rectangle([x, y + asc + 16, x + sw, y + asc + 24], fill=HOT + (int(255 * o),))
-    return y + asc + 30
+            ImageDraw.Draw(c).rectangle([x, cap_bot + 14, x + sw, cap_bot + 22], fill=HOT + (int(255 * o),))
+    return cap_bot + 30
 
 def keyword(lead_t, kw_t, end, lead, word, color=RED, side='L', y=440):
     lead_t = min(lead_t, kw_t)
@@ -331,8 +331,8 @@ def keyword(lead_t, kw_t, end, lead, word, color=RED, side='L', y=440):
         asc = fnt.getmetrics()[0]
         top = y - (len(bwrap(lead, play(72), ZW + 40)) * 75 if lead else 0) - 20
         scrim(c, LX - 30, top, LX + ZW + 10, y + asc + 40, ramp(lt, 0, 0.4) * o)
-        if lead:
-            lead_lines(c, lead, lt, LX, y - 14, o * 0.96)
+        if lead:   # the lead's last line ends a fixed 26 px above the keyword's letters (or its red block)
+            lead_lines(c, lead, lt, LX, y + fnt.getbbox(word)[1] - (16 if color == RED else 0) - 26 + 19, o * 0.96)
         hot_word(c, word, fnt, LX, y, lt, k, o, color)
 
 def part(t, end, n, title, hl=None, side='L', y=380):
@@ -617,14 +617,20 @@ stack(T('koi concept'), T('concept wala teacher') - 0.05,
 @add(T('anuj jalota'), T('lekin iska matlab') - 0.05, 'front', 'R')
 def anuj(c, lt, dur):
     o = outa(lt, dur) * ramp(lt, 0)
-    d = ImageDraw.Draw(c)
-    lw = int(8)
-    d.rectangle([LX, 380, LX + lw, 690], fill=RED + (int(255 * o),))
-    ti, p = text_img('ANUJ JALOTA SIR', anton(72), WHITE); put(c, ti, LX + 30 - p, 378 - p, alpha=o)
+    x = LX + 30; y = 360
+    nf = anton(76); ti, p = text_img('ANUJ JALOTA SIR', nf, WHITE)
+    bb = nf.getbbox('ANUJ JALOTA SIR')
+    put(c, ti, x - p, y - bb[1] - p + 10 * (1 - o), alpha=o)          # name letters start exactly at y
+    yy = y + (bb[3] - bb[1]) + 24
+    lf = mont(44, 'SemiBold')
     for j, ln in enumerate(('made CA study', 'simple for')):
-        t2, p = text_img(ln, play(58), WHITE); put(c, t2, LX + 30 - p, 462 + j * 70 - p, alpha=o * 0.95)
-    t3 = tag_img('LAKHS OF STUDENTS', mont(40, 'ExtraBold'), WHITE, HOT); p = 0; put(c, t3, LX + 14, 618,
-                                                                     alpha=ramp(lt, T('lakhon students') - T('anuj jalota')) * o)
+        lb = lf.getbbox(ln); t2, p = text_img(ln, lf, WHITE)
+        put(c, t2, x - p, yy - lb[1] - p, alpha=o * 0.95); yy += (lb[3] - lb[1]) + 16
+    yy += 10
+    t3 = tag_img('LAKHS OF STUDENTS', mont(40, 'ExtraBold'), WHITE, HOT)
+    a3 = ramp(lt, T('lakhon students') - T('anuj jalota')) * o
+    put(c, t3, x - 22, yy - 14, alpha=a3)                            # tag text lines up with the name above
+    ImageDraw.Draw(c).rectangle([LX, y - 6, LX + 8, yy + t3.height - 14], fill=RED + (int(255 * o),))
 
 keyword(T('blame mat karo') - 1.4, T('blame mat karo'), T('haar teacher apni') + 0.5, 'free lectures, free notes: don’t',
         'BLAME', RED, 'L')
@@ -757,42 +763,113 @@ def bars(c, lt, dur):
         ti, p = text_img(lab, mont(30, 'Bold'), fill if lab == 'BOUGHT' else WHITE, track=4)
         put(c, ti, x + 75, base + 40, alpha=ramp(lt, 0.2) * o, anchor='c')
 
+def fig(c, x, top, size, col, alpha=1.0, key=None):
+    """Person silhouette as a cached layer, so it can float, fade and slide."""
+    k = ('fig', size, col)
+    if k not in _cache:
+        im = Image.new('RGBA', (int(size * 1.1), int(size * 1.35)), (0, 0, 0, 0))
+        silhouette(ImageDraw.Draw(im), im.width / 2, 4, size, fill=col); _cache[k] = im
+    put(c, _cache[k], x - _cache[k].width / 2, top, alpha=alpha)
+
 @add(T('pressure aata'), T('matlab paid pr') - 0.05, 'full')
 def quit(c, lt, dur):
+    """Pressure gauge climbs and shakes; the honest teacher's students drain away; 'buy reviews?'; he walks out."""
+    s0 = T('pressure aata')
+    k_t, k_s, k_b, k_q = (T('je teacher') - s0, T('student nahi aare') - s0, T('reviews khareetne') - s0, T('teachingi chhot') - s0)
     o = ramp(lt, 0)
     d = ImageDraw.Draw(c)
-    cx, cy, r = W / 2, 560, 260
-    d.arc([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=(205, 202, 198, int(255 * o)), width=34)
-    v = ease((lt - 0.2) / 1.6) * 0.92
-    d.arc([cx - r, cy - r, cx + r, cy + r], 180, 180 + 180 * v, fill=RED + (int(255 * o),), width=34)
+    # gauge (left)
+    cx, cy, r = 520, 560, 230
+    d.arc([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=(205, 202, 198, int(255 * o)), width=30)
+    v = min(0.97, ease(lt / 1.4) * 0.55 + 0.42 * ease((lt - k_s) / 2.5)) + 0.012 * math.sin(lt * 23) * ramp(lt, 1.0)
+    d.arc([cx - r, cy - r, cx + r, cy + r], 180, 180 + 180 * v, fill=RED + (int(255 * o),), width=30)
     ang = math.pi * (1 - v)
-    d.line([(cx, cy), (cx + (r - 50) * math.cos(ang), cy - (r - 50) * math.sin(ang))], fill=INK + (int(255 * o),), width=8)
-    d.ellipse([cx - 16, cy - 16, cx + 16, cy + 16], fill=INK + (int(255 * o),))
-    ti, p = text_img('PRESSURE', mont(40, 'Bold'), INK, track=8)
-    put(c, ti, cx, cy + 60, alpha=o, anchor='c')
-    k = T('teachingi chhot') - T('pressure aata')
-    if lt > k:
-        q = tag_img('OR QUIT', anton(96), WHITE, RED)
-        slam(c, q, cx, cy + 200, lt, k, o, rot=-3)
+    d.line([(cx, cy), (cx + (r - 46) * math.cos(ang), cy - (r - 46) * math.sin(ang))], fill=INK + (int(255 * o),), width=8)
+    d.ellipse([cx - 15, cy - 15, cx + 15, cy + 15], fill=INK + (int(255 * o),))
+    ti, p = text_img('PRESSURE', mont(42, 'ExtraBold'), INK, track=8)
+    put(c, ti, cx, cy + 62, alpha=o, anchor='c')
+    # honest teacher (right) with his students draining away
+    tx = 1340 + 520 * ease((lt - k_q - 0.3) / 1.2)
+    ta = ramp(lt, k_t, 0.3) * (1 - ramp(lt, k_q + 0.6, 0.8))
+    bob = 4 * math.sin(lt * 2.2)
+    fig(c, tx, 300 + bob, 230, INK, ta)
+    if lt > k_t:
+        put(c, tag_img('HONEST TEACHER', mont(32, 'ExtraBold'), WHITE, INK), tx, 250 + bob, alpha=ta, anchor='c')
+    for i in range(6):                      # students in front of him, leaving one by one
+        sx = 1110 + i * 92; leave = k_s + 0.25 * i
+        f = ease((lt - leave) / 0.7)
+        fig(c, sx + 140 * f, 640 + 6 * math.sin(lt * 3 + i) + 40 * f, 110, (150, 148, 146), ramp(lt, k_t + 0.4 + 0.05 * i, 0.3) * (1 - f))
+    if lt > k_s:
+        put(c, text_img('students stop coming', mont(36, 'SemiBold'), GREYT)[0], 1340, 860, alpha=ramp(lt, k_s, 0.3) * (1 - ramp(lt, k_q, 0.3)), anchor='c')
+    # the temptation
+    if lt > k_b:
+        ba = ramp(lt, k_b, 0.25) * (1 - ramp(lt, k_q + 0.6, 0.5))
+        bb = tag_img('BUY REVIEWS TOO?', anton(64), WHITE, RED)
+        put(c, bb, 1340, 170 + 5 * math.sin(lt * 3), alpha=ba, scale=1.2 - 0.2 * ease((lt - k_b) / 0.25), anchor='c', rot=-2)
+    if lt > k_q:
+        slam(c, tag_img('…OR QUIT TEACHING', anton(96), WHITE, RED), W / 2, 900, lt, k_q, o, rot=-3)
 
 @add(T('tisra'), T('isli mai aan') - 0.05, 'full')
 def trust(c, lt, dur):
-    k = T('barusa sabka') - T('tisra') + 0.3
-    br = ease((lt - k) / 0.6)
+    """One paid review knocks down years of work, then every teacher is doubted, then TRUST cracks."""
+    s0 = T('tisra')
+    k_r, k_y, k_g, k_d, k_t = (T('paid negative') - s0, T('saalon ki mehnat') - s0, T('gara daata') - s0,
+                               T('har teacher pe') - s0 if False else T('teacher pe shakarne') - s0, T('barusa sabka') - s0)
+    k_st = T('student se pe') - s0 if False else T('aisi baate') - s0
+    br = ease((lt - k_t - 0.2) / 0.6)
+    # big pale TRUST behind everything, cracking at the end
     gi, p = text_img('TRUST', anton(380), PALE)
-    a = ramp(lt, 0.2, 0.8)
+    a = ramp(lt, 0.0, 0.8)
     if br <= 0:
-        put(c, gi, W / 2, 500, alpha=a, anchor='c')
+        put(c, gi, W / 2, 470, alpha=a * 0.9, anchor='c', scale=1 + 0.01 * lt / dur)
     else:
         lw = gi.width // 2
-        put(c, gi.crop((0, 0, lw, gi.height)), W / 2 - lw - 14 * br, 500 - gi.height // 2, alpha=a)
-        put(c, gi.crop((lw, 0, gi.width, gi.height)), W / 2 + 14 * br, 500 - gi.height // 2, alpha=a)
-        pts = [(W / 2, 260), (W / 2 + 18, 360), (W / 2 - 14, 460), (W / 2 + 16, 560), (W / 2 - 10, 700)]
-        ImageDraw.Draw(c).line(pts[:int(1 + 4 * br) + 1], fill=RED, width=6)
-    ti, p = text_img('ONE PAID NEGATIVE REVIEW', mont(40, 'Bold'), INK, track=4)
-    put(c, ti, W / 2, 830, alpha=ramp(lt, 0.3) * (1 - ramp(lt, k - 0.3)), anchor='c')
-    t2, p = text_img('EVERY TEACHER IS DOUBTED', anton(70), RED)
-    put(c, t2, W / 2, 840, alpha=ramp(lt, k + 0.3), anchor='c')
+        put(c, gi.crop((0, 0, lw, gi.height)), W / 2 - lw - 30 * br, 470 - gi.height // 2 + 20 * br, alpha=a, rot=3 * br)
+        put(c, gi.crop((lw, 0, gi.width, gi.height)), W / 2 + 30 * br, 470 - gi.height // 2 + 20 * br, alpha=a, rot=-3 * br)
+        pts = [(W / 2, 250), (W / 2 + 18, 350), (W / 2 - 14, 450), (W / 2 + 16, 560), (W / 2 - 10, 690)]
+        ImageDraw.Draw(c).line(pts[:int(1 + 4 * br) + 1], fill=RED, width=7)
+    put(c, tag_img('03', anton(60), WHITE, RED), 140, 110, alpha=ramp(lt, 0), anchor='c')
+    phase1 = 1 - ramp(lt, k_st, 0.4)
+    if phase1 > 0:
+        # years of work: blocks stacking up, then knocked down by the review card
+        fall = ease((lt - k_g) / 0.7)
+        rnd = random.Random(4)
+        for i in range(7):
+            bk = k_y + 0.14 * i
+            if lt < bk: continue
+            bx, by = 1320, 840 - i * 78
+            dx = rnd.uniform(40, 260) * fall; dy = rnd.uniform(0.2, 1) * 300 * fall ** 1.6; rr = rnd.uniform(-50, 50) * fall
+            blk = tag_img(str(2015 + i), mont(44, 'ExtraBold'), WHITE, INK)
+            put(c, blk, bx + dx, by + dy, alpha=ramp(lt, bk, 0.15) * phase1 * (1 - 0.6 * fall), anchor='c', rot=rr)
+        if lt > k_y:
+            put(c, text_img('years of hard work', mont(40, 'SemiBold'), GREYT)[0], 1320, 930, alpha=ramp(lt, k_y, 0.3) * phase1 * (1 - fall), anchor='c')
+        # the review card flies in and hits the stack
+        hit = ease((lt - k_g + 0.5) / 0.5)
+        if lt > k_r:
+            k_ = ('rev1',)
+            if k_ not in _cache:
+                im = Image.new('RGBA', (520, 170), (0, 0, 0, 0)); dd = ImageDraw.Draw(im)
+                dd.rounded_rectangle([0, 0, 519, 169], 18, fill=(255, 255, 255), outline=(210, 206, 200), width=3)
+                si, _ = text_img('★☆☆☆☆', font('DejaVuSans.ttf', 44) if False else mont(44, 'Bold'), RED)
+                dd.text((28, 22), '1 / 5', font=anton(56), fill=RED)
+                dd.text((150, 30), 'PAID REVIEW', font=mont(36, 'ExtraBold'), fill=INK)
+                dd.text((150, 88), '“don’t join this teacher”', font=mont(28, 'SemiBold'), fill=GREYT)
+                _cache[k_] = im
+            rx = 520 + 560 * hit + 10 * math.sin(lt * 2); ry = 520 - 60 * hit + 6 * math.sin(lt * 2.6)
+            put(c, _cache[k_], rx, ry, alpha=ramp(lt, k_r, 0.25) * phase1, anchor='c', rot=-4 + 10 * hit,
+                scale=1.15 - 0.15 * ease((lt - k_r) / 0.3))
+    if lt > k_st:
+        # every teacher in a row, each gets a red question mark
+        for i in range(5):
+            x = 400 + i * 280; ph = 4 * math.sin(lt * 2 + i)
+            fig(c, x, 560 + ph, 170, INK, ramp(lt, k_st + 0.08 * i, 0.3) * (1 - 0.5 * br))
+            qk = k_d - 1.0 + 0.3 * i
+            if lt > qk:
+                qi, p = text_img('?', anton(110), RED)
+                put(c, qi, x, 500 + ph, alpha=ramp(lt, qk, 0.15) * (1 - 0.5 * br), scale=1.4 - 0.4 * ease((lt - qk) / 0.2), anchor='c')
+        put(c, tag_img('EVERY TEACHER IS DOUBTED', anton(66), WHITE, RED), W / 2, 920, alpha=ramp(lt, k_d - 0.2, 0.3) * (1 - br), anchor='c')
+    if lt > k_t:
+        put(c, tag_img('EVERYONE’S TRUST BREAKS. MINE TOO.', anton(66), WHITE, RED), W / 2, 920, alpha=ramp(lt, k_t + 0.3, 0.3), anchor='c')
 
 keyword(T('kisi teacher ke khilaf') - 0.3, T('paid pr ke khilaf'), T('paid reviews bando') - 0.05,
         'not against any teacher. Against', 'PAID PR', RED, 'R')
@@ -890,13 +967,22 @@ class Reader:
         return self.last
 
 # ---------------------------------------------------------------- main
+def idle(im, lt, dur, push=0.035, fl=6.0):
+    # never let a graphic sit frozen: a slow push-in over its life plus a gentle float
+    bb = im.getbbox()
+    if not bb: return im
+    sc = 1 + push * min(1, lt / max(dur, 1)); dy = fl * math.sin(lt * 1.6)
+    cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
+    return im.transform(im.size, Image.AFFINE, (1 / sc, 0, cx - cx / sc, 0, 1 / sc, cy - cy / sc - dy / sc), Image.BICUBIC)
+
 def draw_side(cv, items, t):
     for s, e, l, fn, sd in items:
+        tmp = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fn(tmp, t - s, e - s)
+        tmp = idle(tmp, t - s, e - s)
         if sd == 'R':
-            tmp = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fn(tmp, t - s, e - s)
             cv.alpha_composite(tmp.crop((0, 0, W - DX, H)), (DX, 0))
         else:
-            fn(cv, t - s, e - s)
+            cv.alpha_composite(tmp)
 
 WALL = None
 def render(f0, f1, out):
@@ -960,6 +1046,8 @@ def render(f0, f1, out):
             set_mode(light)
             cv = Image.fromarray((FSBG_L if light else FSBG_D).astype(np.uint8)).convert('RGBA')
             for s, e, l, fn, sd in full: fn(cv, t - s, e - s)
+            s_, e_ = full[0][0], full[0][1]
+            cv = idle(cv, t - s_, e_ - s_, push=0.04, fl=0)
             fs = np.asarray(cv.convert('RGB'), np.float32)
             img = fs if img is None else img * (1 - fa) + fs * fa
         # fade in from black at start, fade out at end

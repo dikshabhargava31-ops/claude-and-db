@@ -16,13 +16,22 @@ R = [("""        act = [(s, e, l, fn) for (s, e, l, fn) in G if s <= t < e]
 def render(f0, f1, out):
     global WALL, FSBG
     WALL = build_wall()""", """# ---------------------------------------------------------------- main
+def idle(im, lt, dur, push=0.035, fl=6.0):
+    # never let a graphic sit frozen: a slow push-in over its life plus a gentle float
+    bb = im.getbbox()
+    if not bb: return im
+    sc = 1 + push * min(1, lt / max(dur, 1)); dy = fl * math.sin(lt * 1.6)
+    cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
+    return im.transform(im.size, Image.AFFINE, (1 / sc, 0, cx - cx / sc, 0, 1 / sc, cy - cy / sc - dy / sc), Image.BICUBIC)
+
 def draw_side(cv, items, t):
     for s, e, l, fn, sd in items:
+        tmp = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fn(tmp, t - s, e - s)
+        tmp = idle(tmp, t - s, e - s)
         if sd == 'R':
-            tmp = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fn(tmp, t - s, e - s)
             cv.alpha_composite(tmp.crop((0, 0, W - DX, H)), (DX, 0))
         else:
-            fn(cv, t - s, e - s)
+            cv.alpha_composite(tmp)
 
 WALL = None
 def render(f0, f1, out):
@@ -40,7 +49,9 @@ def render(f0, f1, out):
             for s, e, l, fn, sd in full: fn(cv, t - s, e - s)""", """            light = any(x[3].__name__ in LIGHT_FS for x in full)
             set_mode(light)
             cv = Image.fromarray((FSBG_L if light else FSBG_D).astype(np.uint8)).convert('RGBA')
-            for s, e, l, fn, sd in full: fn(cv, t - s, e - s)"""),
+            for s, e, l, fn, sd in full: fn(cv, t - s, e - s)
+            s_, e_ = full[0][0], full[0][1]
+            cv = idle(cv, t - s_, e_ - s_, push=0.04, fl=0)"""),
      ("TOTAL = 493.8\n", ""),
      ("def raw_time(t):\n    for s in SEGS", "def raw_time_old(t):\n    for s in SEGS")]
 for a, b in R:
