@@ -65,13 +65,8 @@ def wrap(txt, fnt, maxw):
 
 _pf = {}
 def play(size):
-    """Playfair Display Italic: the elegant lead-in line above a keyword."""
-    if size not in _pf:
-        f = ImageFont.truetype('assets/fonts/PlayfairDisplay-Italic.ttf', size)
-        try: f.set_variation_by_name('Medium Italic')
-        except Exception: pass
-        _pf[size] = f
-    return _pf[size]
+    """Lead-in line font: upright Montserrat SemiBold (no italics), sized to match the old serif's visual size."""
+    return mont(int(size * 0.82), 'SemiBold')
 
 HOT = (232, 30, 40)      # red highlight block: white type sits on it, so red never has to read against the wall
 def scrim(c, x0, y0, x1, y1, o):
@@ -92,8 +87,8 @@ def bwrap(txt, fnt, maxw):
     return wrap(txt, fnt, w)
 
 def lead_lines(c, lead, lt, x, ybot, o, size=72, maxw=ZW + 40):
-    """Italic serif lead-in, words rising in one after another. Returns the top y."""
-    f = play(size); ls = bwrap(lead, f, maxw); lh = int(size * 1.22)
+    """Lead-in line, words rising in one after another. Returns the top y."""
+    f = play(size); ls = bwrap(lead, f, maxw); lh = int(size * 1.04)
     top = ybot - lh * len(ls)
     n = 0
     for j, ln in enumerate(ls):
@@ -135,7 +130,7 @@ def keyword(lead_t, kw_t, end, lead, word, color=RED, side='L', y=440):
         k = kw_t - lead_t
         fnt = fit_font(word, ZW - 40, 150)
         asc = fnt.getmetrics()[0]
-        top = y - (len(wrap(lead, play(72), ZW + 40)) * 88 if lead else 0) - 20
+        top = y - (len(bwrap(lead, play(72), ZW + 40)) * 75 if lead else 0) - 20
         scrim(c, LX - 30, top, LX + ZW + 10, y + asc + 40, ramp(lt, 0, 0.4) * o)
         if lead:
             lead_lines(c, lead, lt, LX, y - 14, o * 0.96)
