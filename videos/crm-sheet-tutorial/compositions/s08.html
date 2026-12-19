@@ -1,0 +1,178 @@
+<template>
+<style>
+
+#root{position:absolute;inset:0;background:#EEF1F5;font-family:'Roboto',sans-serif;overflow:hidden}
+.key{position:absolute;left:192px;width:1536px;top:112px;height:64px;display:flex;align-items:center;justify-content:center;
+ font-family:'Poppins',sans-serif;font-weight:600;font-size:44px;color:#1F2A37;letter-spacing:-0.01em}
+.key b{color:#993300;font-weight:700}
+.win{position:absolute;left:160px;top:190px;width:1600px;height:820px;background:#fff;border-radius:14px;
+ box-shadow:0 18px 50px rgba(20,40,70,.18);overflow:hidden}
+.ttl{position:absolute;left:0;top:0;width:100%;height:56px;display:flex;align-items:center;padding-left:28px;gap:14px;
+ font-size:22px;color:#1F2A37;border-bottom:1px solid #E3E7EC}
+.ttl .doc{width:26px;height:32px;border-radius:4px;background:#1E8E3E}
+.menu{position:absolute;left:0;top:56px;width:100%;height:36px;display:flex;align-items:center;gap:30px;padding-left:28px;font-size:18px;color:#3C4650}
+.tool{position:absolute;left:0;top:92px;width:100%;height:40px;background:#F1F4F8;border-bottom:1px solid #DDE2E8}
+.fvbar{position:absolute;left:0;top:92px;width:100%;height:40px;background:#3C4043;color:#fff;display:flex;align-items:center;
+ padding-left:28px;font-size:19px;gap:12px;opacity:0}
+.fvbar .x{position:absolute;right:26px;font-size:22px}
+.cell{position:absolute;box-sizing:border-box;border-right:1px solid #E2E6EA;border-bottom:1px solid #E2E6EA;display:flex;align-items:center;
+ padding:0 10px;font-size:19px;color:#202124;white-space:nowrap;overflow:hidden}
+.let{background:#F4F6F8;color:#5F6368;justify-content:center;font-size:15px}
+.hd{color:#fff;font-weight:700;font-size:16px}
+.hd.base{background:#1F4E78}.hd.crm{background:#993300}
+.num{background:#F4F6F8;color:#5F6368;justify-content:center;font-size:15px}
+.rowbg{position:absolute;opacity:0}
+.tabs{position:absolute;left:0;top:780px;width:100%;height:40px;background:#F1F4F8;border-top:1px solid #DDE2E8;display:flex;align-items:center;padding-left:16px;gap:4px}
+.tab{height:32px;padding:0 14px;display:flex;align-items:center;font-size:15px;color:#3C4650;border-radius:6px 6px 0 0}
+.tab.on{background:#fff;color:#1967D2;font-weight:700;box-shadow:inset 0 -3px 0 #1967D2}
+.cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:50}
+.ring{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:3px solid #1967D2;opacity:0}
+.pop{position:absolute;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);opacity:0;z-index:40}
+.item{height:40px;display:flex;align-items:center;padding:0 18px;font-size:20px;color:#202124}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;font-size:16px;color:#202124}
+.note{position:absolute;font-family:'Poppins',sans-serif;font-weight:600;font-size:22px;color:#fff;padding:8px 16px;border-radius:10px;opacity:0;z-index:45}
+
+
+#s08-dd{left:530px;top:286px;width:300px;padding:8px 0}
+#s08-sub{left:832px;top:334px;width:360px;padding:8px 0}
+.late{color:#A50000;font-weight:700}
+
+</style>
+<div id="root" data-composition-id="s08" data-width="1920" data-height="1080" data-start="0" data-duration="8.67">
+<div class="key" id="s08-key" style="opacity:0"><span>Start every day with <b>Follow-ups due</b></span></div>
+<div class="win" id="s08-win">
+<div class="ttl"><div class="doc"></div>Student Calling Sheet</div>
+<div class="menu"><span id="s08-m-file">File</span><span id="s08-m-edit">Edit</span><span id="s08-m-view">View</span><span id="s08-m-insert">Insert</span><span id="s08-m-format">Format</span><span id="s08-m-data">Data</span><span id="s08-m-tools">Tools</span></div>
+<div class="tool"></div>
+<div class="fvbar" id="s08-fv"><span id="s08-fvt">Filter view</span><span class="x">&#10005;</span></div>
+<div class="cell let" style="left:0px;top:132px;width:46px;height:28px"></div>
+<div class="cell num" style="left:0px;top:160px;width:46px;height:40px">1</div>
+<div class="cell let" style="left:46px;top:132px;width:150px;height:28px">A</div>
+<div class="cell hd base" style="left:46px;top:160px;width:150px;height:40px">Class</div>
+<div class="cell let" style="left:196px;top:132px;width:210px;height:28px">C</div>
+<div class="cell hd base" style="left:196px;top:160px;width:210px;height:40px">Student Name</div>
+<div class="cell let" style="left:406px;top:132px;width:150px;height:28px">D</div>
+<div class="cell hd base" style="left:406px;top:160px;width:150px;height:40px">Student Phone</div>
+<div class="cell let" style="left:556px;top:132px;width:170px;height:28px">K</div>
+<div class="cell hd crm" style="left:556px;top:160px;width:170px;height:40px">Call Status</div>
+<div class="cell let" style="left:726px;top:132px;width:120px;height:28px">L</div>
+<div class="cell hd crm" style="left:726px;top:160px;width:120px;height:40px">Spoke To</div>
+<div class="cell let" style="left:846px;top:132px;width:330px;height:28px">M</div>
+<div class="cell hd crm" style="left:846px;top:160px;width:330px;height:40px">Remarks</div>
+<div class="cell let" style="left:1176px;top:132px;width:150px;height:28px">N</div>
+<div class="cell hd crm" style="left:1176px;top:160px;width:150px;height:40px">Next Follow-up</div>
+<div class="cell let" style="left:1326px;top:132px;width:150px;height:28px">O</div>
+<div class="cell hd crm" style="left:1326px;top:160px;width:150px;height:40px">Last Called On</div>
+<div class="cell let" style="left:1476px;top:132px;width:124px;height:28px">P</div>
+<div class="cell hd crm" style="left:1476px;top:160px;width:124px;height:40px">Called By</div>
+<div class="rowbg" id="s08-bg0" style="left:46px;top:200px;width:1554px;height:44px"></div>
+<div id="s08-r0">
+<div class="cell num" id="s08-c0" style="left:0px;top:200px;width:46px;height:44px"><span id="s08-t0">2</span></div>
+<div class="cell " id="s08-c0A" style="left:46px;top:200px;width:150px;height:44px"><span id="s08-t0A">Class 10</span></div>
+<div class="cell " id="s08-c0C" style="left:196px;top:200px;width:210px;height:44px"><span id="s08-t0C">Rohan Das</span></div>
+<div class="cell " id="s08-c0D" style="left:406px;top:200px;width:150px;height:44px"><span id="s08-t0D">90000 00001</span></div>
+<div class="cell " id="s08-c0K" style="left:556px;top:200px;width:170px;height:44px"><span id="s08-t0K">Call Back</span></div>
+<div class="cell " id="s08-c0L" style="left:726px;top:200px;width:120px;height:44px"><span id="s08-t0L"></span></div>
+<div class="cell " id="s08-c0M" style="left:846px;top:200px;width:330px;height:44px"><span id="s08-t0M">Asked to call after 6 pm</span></div>
+<div class="cell " id="s08-c0N" style="left:1176px;top:200px;width:150px;height:44px"><span id="s08-t0N">15-Dec-2026</span></div>
+<div class="cell " id="s08-c0O" style="left:1326px;top:200px;width:150px;height:44px"><span id="s08-t0O"></span></div>
+<div class="cell " id="s08-c0P" style="left:1476px;top:200px;width:124px;height:44px"><span id="s08-t0P"></span></div>
+</div>
+<div class="rowbg" id="s08-bg1" style="left:46px;top:244px;width:1554px;height:44px"></div>
+<div id="s08-r1">
+<div class="cell num" id="s08-c1" style="left:0px;top:244px;width:46px;height:44px"><span id="s08-t1">3</span></div>
+<div class="cell " id="s08-c1A" style="left:46px;top:244px;width:150px;height:44px"><span id="s08-t1A">Class 12 JEE</span></div>
+<div class="cell " id="s08-c1C" style="left:196px;top:244px;width:210px;height:44px"><span id="s08-t1C">Sara Thomas</span></div>
+<div class="cell " id="s08-c1D" style="left:406px;top:244px;width:150px;height:44px"><span id="s08-t1D">90000 00002</span></div>
+<div class="cell " id="s08-c1K" style="left:556px;top:244px;width:170px;height:44px"><span id="s08-t1K">DNP</span></div>
+<div class="cell " id="s08-c1L" style="left:726px;top:244px;width:120px;height:44px"><span id="s08-t1L"></span></div>
+<div class="cell " id="s08-c1M" style="left:846px;top:244px;width:330px;height:44px"><span id="s08-t1M">Rang twice, no answer</span></div>
+<div class="cell " id="s08-c1N" style="left:1176px;top:244px;width:150px;height:44px"><span id="s08-t1N">17-Dec-2026</span></div>
+<div class="cell " id="s08-c1O" style="left:1326px;top:244px;width:150px;height:44px"><span id="s08-t1O"></span></div>
+<div class="cell " id="s08-c1P" style="left:1476px;top:244px;width:124px;height:44px"><span id="s08-t1P"></span></div>
+</div>
+<div class="rowbg" id="s08-bg2" style="left:46px;top:288px;width:1554px;height:44px"></div>
+<div id="s08-r2">
+<div class="cell num" id="s08-c2" style="left:0px;top:288px;width:46px;height:44px"><span id="s08-t2">4</span></div>
+<div class="cell " id="s08-c2A" style="left:46px;top:288px;width:150px;height:44px"><span id="s08-t2A">Class 9</span></div>
+<div class="cell " id="s08-c2C" style="left:196px;top:288px;width:210px;height:44px"><span id="s08-t2C">Diya Kapoor</span></div>
+<div class="cell " id="s08-c2D" style="left:406px;top:288px;width:150px;height:44px"><span id="s08-t2D">90000 00003</span></div>
+<div class="cell " id="s08-c2K" style="left:556px;top:288px;width:170px;height:44px"><span id="s08-t2K">Interacted</span></div>
+<div class="cell " id="s08-c2L" style="left:726px;top:288px;width:120px;height:44px"><span id="s08-t2L"></span></div>
+<div class="cell " id="s08-c2M" style="left:846px;top:288px;width:330px;height:44px"><span id="s08-t2M">Mother will visit Saturday</span></div>
+<div class="cell " id="s08-c2N" style="left:1176px;top:288px;width:150px;height:44px"><span id="s08-t2N">18-Dec-2026</span></div>
+<div class="cell " id="s08-c2O" style="left:1326px;top:288px;width:150px;height:44px"><span id="s08-t2O"></span></div>
+<div class="cell " id="s08-c2P" style="left:1476px;top:288px;width:124px;height:44px"><span id="s08-t2P"></span></div>
+</div>
+<div class="rowbg" id="s08-bg3" style="left:46px;top:332px;width:1554px;height:44px"></div>
+<div id="s08-r3">
+<div class="cell num" id="s08-c3" style="left:0px;top:332px;width:46px;height:44px"><span id="s08-t3">5</span></div>
+<div class="cell " id="s08-c3A" style="left:46px;top:332px;width:150px;height:44px"><span id="s08-t3A">CA Foundation</span></div>
+<div class="cell " id="s08-c3C" style="left:196px;top:332px;width:210px;height:44px"><span id="s08-t3C">Zoya Ali</span></div>
+<div class="cell " id="s08-c3D" style="left:406px;top:332px;width:150px;height:44px"><span id="s08-t3D">90000 00004</span></div>
+<div class="cell " id="s08-c3K" style="left:556px;top:332px;width:170px;height:44px"><span id="s08-t3K">Call Back</span></div>
+<div class="cell " id="s08-c3L" style="left:726px;top:332px;width:120px;height:44px"><span id="s08-t3L"></span></div>
+<div class="cell " id="s08-c3M" style="left:846px;top:332px;width:330px;height:44px"><span id="s08-t3M">Father travelling till Friday</span></div>
+<div class="cell " id="s08-c3N" style="left:1176px;top:332px;width:150px;height:44px"><span id="s08-t3N">19-Dec-2026</span></div>
+<div class="cell " id="s08-c3O" style="left:1326px;top:332px;width:150px;height:44px"><span id="s08-t3O"></span></div>
+<div class="cell " id="s08-c3P" style="left:1476px;top:332px;width:124px;height:44px"><span id="s08-t3P"></span></div>
+</div>
+<div class="tabs"><div class="tab" id="s08-tab0">How to Use</div><div class="tab" id="s08-tab1">Call Summary</div><div class="tab on" id="s08-tab2">All Classes</div><div class="tab" id="s08-tab3">Class 8</div><div class="tab" id="s08-tab4">Class 9</div><div class="tab" id="s08-tab5">Class 10</div><div class="tab" id="s08-tab6">Class 11 Commerce</div><div class="tab" id="s08-tab7">Class 11 JEE</div><div class="tab" id="s08-tab8">Class 12 Commerce</div><div class="tab" id="s08-tab9">Class 12 JEE</div><div class="tab" id="s08-tab10">CA Foundation</div></div>
+</div>
+<div class="pop" data-layout-allow-overlap data-layout-allow-occlusion id="s08-dd"><div class="item">Sort range</div><div class="item" style="background:#E8F0FE">Filter views &#9656;</div><div class="item">Data validation</div></div>
+<div class="pop" data-layout-allow-overlap data-layout-allow-occlusion id="s08-sub"><div class="item" id="s08-v0">Class 8</div><div class="item" id="s08-v1">Class 9</div><div class="item" id="s08-v2">Class 10</div><div class="item" id="s08-v3">Class 11 Commerce</div><div class="item" id="s08-v4">Class 12 JEE</div><div class="item" id="s08-v5">Follow-ups due (today or earlier)</div><div class="item" id="s08-v6">Not called yet</div><div class="item" id="s08-v7">DNP - call again</div></div>
+<div class="cursor" id="s08-cur"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.2 L17.5 13.2 Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><div class="ring" id="s08-ring"></div></div>
+<audio id="s08-ck0" class="clip" src="assets/sfx/click.mp3" data-start="1.11" data-duration="0.37" data-track-index="9" data-volume="0.9"></audio>
+<audio id="s08-ck1" class="clip" src="assets/sfx/click.mp3" data-start="2.71" data-duration="0.37" data-track-index="10" data-volume="0.9"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.set("#s08-cur",{x:1400,y:760},0);
+tl.fromTo("#s08-key",{opacity:0,y:14},{opacity:1,y:0,duration:0.4,ease:"power2.out"},0.15);
+tl.set("#s08-r0",{opacity:0},0);
+tl.set("#s08-r1",{opacity:0},0);
+tl.set("#s08-r2",{opacity:0},0);
+tl.set("#s08-r3",{opacity:0},0);
+tl.to("#s08-cur",{x:556,y:264,duration:0.6,ease:"power2.inOut"},0.5);
+tl.set("#s08-ring",{opacity:0.9,scale:0.4},1.15);
+tl.to("#s08-ring",{opacity:0,scale:1.4,duration:0.35,ease:"power1.out"},1.15);
+tl.to("#s08-cur",{scale:0.85,duration:0.07},1.15);
+tl.to("#s08-cur",{scale:1,duration:0.07},1.22);
+tl.fromTo("#s08-dd",{opacity:0,y:4},{opacity:1,y:0,duration:0.15,ease:"power2.out"},1.2);
+tl.to("#s08-cur",{x:656,y:352,duration:0.4,ease:"power2.inOut"},1.4);
+tl.fromTo("#s08-sub",{opacity:0,y:4},{opacity:1,y:0,duration:0.15,ease:"power2.out"},1.85);
+tl.to("#s08-cur",{x:956,y:560,duration:0.5,ease:"power2.inOut"},2.05);
+tl.set("#s08-v5",{backgroundColor:"#E8F0FE"},2.55);
+tl.set("#s08-ring",{opacity:0.9,scale:0.4},2.75);
+tl.to("#s08-ring",{opacity:0,scale:1.4,duration:0.35,ease:"power1.out"},2.75);
+tl.to("#s08-cur",{scale:0.85,duration:0.07},2.75);
+tl.to("#s08-cur",{scale:1,duration:0.07},2.82);
+tl.to("#s08-sub",{opacity:0,duration:0.12},2.85);
+tl.to("#s08-dd",{opacity:0,duration:0.12},2.85);
+tl.fromTo("#s08-fv",{opacity:0,y:0},{opacity:1,y:0,duration:0.2,ease:"power2.out"},2.9);
+tl.set("#s08-fvt",{textContent:"Filter view: Follow-ups due (today or earlier)"},2.9);
+tl.to("#s08-r0",{opacity:1,duration:0.3},3.1);
+tl.set("#s08-bg0",{backgroundColor:"#FFF2B3"},3.1);
+tl.to("#s08-bg0",{opacity:1,duration:0.3},3.1);
+tl.to("#s08-r1",{opacity:1,duration:0.3},3.25);
+tl.set("#s08-bg1",{backgroundColor:"#FACCCC"},3.25);
+tl.to("#s08-bg1",{opacity:1,duration:0.3},3.25);
+tl.to("#s08-r2",{opacity:1,duration:0.3},3.4);
+tl.set("#s08-bg2",{backgroundColor:"#C7EBCC"},3.4);
+tl.to("#s08-bg2",{opacity:1,duration:0.3},3.4);
+tl.to("#s08-r3",{opacity:1,duration:0.3},3.55);
+tl.set("#s08-bg3",{backgroundColor:"#FFF2B3"},3.55);
+tl.to("#s08-bg3",{opacity:1,duration:0.3},3.55);
+tl.set("#s08-t0N",{className:"late"},6.4);
+tl.fromTo("#s08-c0N",{backgroundColor:"rgba(204,0,0,0)"},{backgroundColor:"rgba(204,0,0,0.06)",duration:0.3},6.4);
+tl.set("#s08-t1N",{className:"late"},6.4);
+tl.fromTo("#s08-c1N",{backgroundColor:"rgba(204,0,0,0)"},{backgroundColor:"rgba(204,0,0,0.06)",duration:0.3},6.4);
+tl.set("#s08-t2N",{className:"late"},6.4);
+tl.fromTo("#s08-c2N",{backgroundColor:"rgba(204,0,0,0)"},{backgroundColor:"rgba(204,0,0,0.06)",duration:0.3},6.4);
+tl.set("#s08-t3N",{className:"late"},6.4);
+tl.fromTo("#s08-c3N",{backgroundColor:"rgba(204,0,0,0)"},{backgroundColor:"rgba(204,0,0,0.06)",duration:0.3},6.4);
+tl.to("#s08-cur",{x:1496,y:898,duration:0.8,ease:"power2.inOut"},4.0);
+tl.set({}, {}, 8.66);
+window.__timelines["s08"] = tl;
+</script>
+</template>

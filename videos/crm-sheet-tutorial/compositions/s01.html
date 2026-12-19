@@ -1,0 +1,69 @@
+<template>
+<style>
+
+#root{position:absolute;inset:0;background:#EEF1F5;font-family:'Roboto',sans-serif;overflow:hidden}
+.key{position:absolute;left:192px;width:1536px;top:112px;height:64px;display:flex;align-items:center;justify-content:center;
+ font-family:'Poppins',sans-serif;font-weight:600;font-size:44px;color:#1F2A37;letter-spacing:-0.01em}
+.key b{color:#993300;font-weight:700}
+.win{position:absolute;left:160px;top:190px;width:1600px;height:820px;background:#fff;border-radius:14px;
+ box-shadow:0 18px 50px rgba(20,40,70,.18);overflow:hidden}
+.ttl{position:absolute;left:0;top:0;width:100%;height:56px;display:flex;align-items:center;padding-left:28px;gap:14px;
+ font-size:22px;color:#1F2A37;border-bottom:1px solid #E3E7EC}
+.ttl .doc{width:26px;height:32px;border-radius:4px;background:#1E8E3E}
+.menu{position:absolute;left:0;top:56px;width:100%;height:36px;display:flex;align-items:center;gap:30px;padding-left:28px;font-size:18px;color:#3C4650}
+.tool{position:absolute;left:0;top:92px;width:100%;height:40px;background:#F1F4F8;border-bottom:1px solid #DDE2E8}
+.fvbar{position:absolute;left:0;top:92px;width:100%;height:40px;background:#3C4043;color:#fff;display:flex;align-items:center;
+ padding-left:28px;font-size:19px;gap:12px;opacity:0}
+.fvbar .x{position:absolute;right:26px;font-size:22px}
+.cell{position:absolute;box-sizing:border-box;border-right:1px solid #E2E6EA;border-bottom:1px solid #E2E6EA;display:flex;align-items:center;
+ padding:0 10px;font-size:19px;color:#202124;white-space:nowrap;overflow:hidden}
+.let{background:#F4F6F8;color:#5F6368;justify-content:center;font-size:15px}
+.hd{color:#fff;font-weight:700;font-size:16px}
+.hd.base{background:#1F4E78}.hd.crm{background:#993300}
+.num{background:#F4F6F8;color:#5F6368;justify-content:center;font-size:15px}
+.rowbg{position:absolute;opacity:0}
+.tabs{position:absolute;left:0;top:780px;width:100%;height:40px;background:#F1F4F8;border-top:1px solid #DDE2E8;display:flex;align-items:center;padding-left:16px;gap:4px}
+.tab{height:32px;padding:0 14px;display:flex;align-items:center;font-size:15px;color:#3C4650;border-radius:6px 6px 0 0}
+.tab.on{background:#fff;color:#1967D2;font-weight:700;box-shadow:inset 0 -3px 0 #1967D2}
+.cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:50}
+.ring{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:3px solid #1967D2;opacity:0}
+.pop{position:absolute;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);opacity:0;z-index:40}
+.item{height:40px;display:flex;align-items:center;padding:0 18px;font-size:20px;color:#202124}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;font-size:16px;color:#202124}
+.note{position:absolute;font-family:'Poppins',sans-serif;font-weight:600;font-size:22px;color:#fff;padding:8px 16px;border-radius:10px;opacity:0;z-index:45}
+
+
+#root{background:#14324F}
+#s01-h{position:absolute;left:192px;width:1536px;top:250px;text-align:center;font-family:'Poppins',sans-serif;font-weight:700;
+ font-size:110px;color:#fff;letter-spacing:-0.03em;opacity:0}
+#s01-sub{position:absolute;left:192px;width:1536px;top:400px;text-align:center;font-family:'Poppins',sans-serif;font-size:40px;color:#C9D6E3;opacity:0}
+.mini{position:absolute;left:510px;width:900px;height:56px;border-radius:8px;background:#fff;opacity:0;display:flex;align-items:center;
+ padding:0 26px;font-size:30px;color:#202124;gap:20px}
+.mini .st{margin-left:auto;font-weight:700}
+
+</style>
+<div id="root" data-composition-id="s01" data-width="1920" data-height="1080" data-start="0" data-duration="6.15">
+<div id="s01-h">Every call. One sheet.</div>
+<div id="s01-sub">How to log your calls in the Student Calling Sheet</div>
+<div class="mini" id="s01-m0" style="top:530px"><span>Aarav Mehta</span><span class="st">DNP</span></div>
+<div class="mini" id="s01-m1" style="top:602px"><span>Diya Kapoor</span><span class="st">Interacted</span></div>
+<div class="mini" id="s01-m2" style="top:674px"><span>Ishaan Verma</span><span class="st">Call Back</span></div>
+<div class="mini" id="s01-m3" style="top:746px"><span>Kavya Iyer</span><span class="st">WhatsApp Sent</span></div>
+
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.set("#s01-h",{opacity:1},0);
+tl.fromTo("#s01-sub",{opacity:0,y:16},{opacity:1,y:0,duration:0.5,ease:"power2.out"},1.1);
+tl.fromTo("#s01-m0",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power2.out"},2.0);
+tl.to("#s01-m0",{backgroundColor:"#FACCCC",duration:0.3},2.5);
+tl.fromTo("#s01-m1",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power2.out"},2.35);
+tl.to("#s01-m1",{backgroundColor:"#C7EBCC",duration:0.3},2.85);
+tl.fromTo("#s01-m2",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power2.out"},2.7);
+tl.to("#s01-m2",{backgroundColor:"#FFF2B3",duration:0.3},3.2);
+tl.fromTo("#s01-m3",{opacity:0,y:20},{opacity:1,y:0,duration:0.35,ease:"power2.out"},3.05);
+tl.to("#s01-m3",{backgroundColor:"#CCE0FA",duration:0.3},3.55);
+tl.set({}, {}, 6.140000000000001);
+window.__timelines["s01"] = tl;
+</script>
+</template>

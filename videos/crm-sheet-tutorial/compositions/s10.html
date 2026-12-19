@@ -1,0 +1,239 @@
+<template>
+<style>
+
+#root{position:absolute;inset:0;background:#EEF1F5;font-family:'Roboto',sans-serif;overflow:hidden}
+.key{position:absolute;left:192px;width:1536px;top:112px;height:64px;display:flex;align-items:center;justify-content:center;
+ font-family:'Poppins',sans-serif;font-weight:600;font-size:44px;color:#1F2A37;letter-spacing:-0.01em}
+.key b{color:#993300;font-weight:700}
+.win{position:absolute;left:160px;top:190px;width:1600px;height:820px;background:#fff;border-radius:14px;
+ box-shadow:0 18px 50px rgba(20,40,70,.18);overflow:hidden}
+.ttl{position:absolute;left:0;top:0;width:100%;height:56px;display:flex;align-items:center;padding-left:28px;gap:14px;
+ font-size:22px;color:#1F2A37;border-bottom:1px solid #E3E7EC}
+.ttl .doc{width:26px;height:32px;border-radius:4px;background:#1E8E3E}
+.menu{position:absolute;left:0;top:56px;width:100%;height:36px;display:flex;align-items:center;gap:30px;padding-left:28px;font-size:18px;color:#3C4650}
+.tool{position:absolute;left:0;top:92px;width:100%;height:40px;background:#F1F4F8;border-bottom:1px solid #DDE2E8}
+.fvbar{position:absolute;left:0;top:92px;width:100%;height:40px;background:#3C4043;color:#fff;display:flex;align-items:center;
+ padding-left:28px;font-size:19px;gap:12px;opacity:0}
+.fvbar .x{position:absolute;right:26px;font-size:22px}
+.cell{position:absolute;box-sizing:border-box;border-right:1px solid #E2E6EA;border-bottom:1px solid #E2E6EA;display:flex;align-items:center;
+ padding:0 10px;font-size:19px;color:#202124;white-space:nowrap;overflow:hidden}
+.let{background:#F4F6F8;color:#5F6368;justify-content:center;font-size:15px}
+.hd{color:#fff;font-weight:700;font-size:16px}
+.hd.base{background:#1F4E78}.hd.crm{background:#993300}
+.num{background:#F4F6F8;color:#5F6368;justify-content:center;font-size:15px}
+.rowbg{position:absolute;opacity:0}
+.tabs{position:absolute;left:0;top:780px;width:100%;height:40px;background:#F1F4F8;border-top:1px solid #DDE2E8;display:flex;align-items:center;padding-left:16px;gap:4px}
+.tab{height:32px;padding:0 14px;display:flex;align-items:center;font-size:15px;color:#3C4650;border-radius:6px 6px 0 0}
+.tab.on{background:#fff;color:#1967D2;font-weight:700;box-shadow:inset 0 -3px 0 #1967D2}
+.cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:50}
+.ring{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:3px solid #1967D2;opacity:0}
+.pop{position:absolute;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.22);opacity:0;z-index:40}
+.item{height:40px;display:flex;align-items:center;padding:0 18px;font-size:20px;color:#202124}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;font-size:16px;color:#202124}
+.note{position:absolute;font-family:'Poppins',sans-serif;font-weight:600;font-size:22px;color:#fff;padding:8px 16px;border-radius:10px;opacity:0;z-index:45}
+
+
+#s10-ctx{left:190px;top:592px;width:260px;padding:8px 0}
+#s10-mini{position:absolute;left:1240px;top:430px;width:470px;background:#fff;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.2);opacity:0;z-index:55;overflow:hidden}
+#s10-mini .mh{background:#1F4E78;color:#fff;font-weight:700;font-size:18px;padding:12px 18px}
+#s10-mini .mr{height:44px;display:flex;align-items:center;padding:0 18px;font-size:18px;border-bottom:1px solid #E2E6EA}
+
+</style>
+<div id="root" data-composition-id="s10" data-width="1920" data-height="1080" data-start="0" data-duration="7.81">
+<div class="key" id="s10-key" style="opacity:0"><span>Remove a student: <b>delete the row</b> on All Classes</span></div>
+<div class="win" id="s10-win">
+<div class="ttl"><div class="doc"></div>Student Calling Sheet</div>
+<div class="menu"><span id="s10-m-file">File</span><span id="s10-m-edit">Edit</span><span id="s10-m-view">View</span><span id="s10-m-insert">Insert</span><span id="s10-m-format">Format</span><span id="s10-m-data">Data</span><span id="s10-m-tools">Tools</span></div>
+<div class="tool"></div>
+<div class="fvbar" id="s10-fv"><span id="s10-fvt">Filter view</span><span class="x">&#10005;</span></div>
+<div class="cell let" style="left:0px;top:132px;width:46px;height:28px"></div>
+<div class="cell num" style="left:0px;top:160px;width:46px;height:40px">1</div>
+<div class="cell let" style="left:46px;top:132px;width:150px;height:28px">A</div>
+<div class="cell hd base" style="left:46px;top:160px;width:150px;height:40px">Class</div>
+<div class="cell let" style="left:196px;top:132px;width:210px;height:28px">C</div>
+<div class="cell hd base" style="left:196px;top:160px;width:210px;height:40px">Student Name</div>
+<div class="cell let" style="left:406px;top:132px;width:150px;height:28px">D</div>
+<div class="cell hd base" style="left:406px;top:160px;width:150px;height:40px">Student Phone</div>
+<div class="cell let" style="left:556px;top:132px;width:170px;height:28px">K</div>
+<div class="cell hd crm" style="left:556px;top:160px;width:170px;height:40px">Call Status</div>
+<div class="cell let" style="left:726px;top:132px;width:120px;height:28px">L</div>
+<div class="cell hd crm" style="left:726px;top:160px;width:120px;height:40px">Spoke To</div>
+<div class="cell let" style="left:846px;top:132px;width:330px;height:28px">M</div>
+<div class="cell hd crm" style="left:846px;top:160px;width:330px;height:40px">Remarks</div>
+<div class="cell let" style="left:1176px;top:132px;width:150px;height:28px">N</div>
+<div class="cell hd crm" style="left:1176px;top:160px;width:150px;height:40px">Next Follow-up</div>
+<div class="cell let" style="left:1326px;top:132px;width:150px;height:28px">O</div>
+<div class="cell hd crm" style="left:1326px;top:160px;width:150px;height:40px">Last Called On</div>
+<div class="cell let" style="left:1476px;top:132px;width:124px;height:28px">P</div>
+<div class="cell hd crm" style="left:1476px;top:160px;width:124px;height:40px">Called By</div>
+<div class="rowbg" id="s10-bg0" style="left:46px;top:200px;width:1554px;height:44px"></div>
+<div id="s10-r0">
+<div class="cell num" id="s10-c0" style="left:0px;top:200px;width:46px;height:44px"><span id="s10-t0">2</span></div>
+<div class="cell " id="s10-c0A" style="left:46px;top:200px;width:150px;height:44px"><span id="s10-t0A">Class 8</span></div>
+<div class="cell " id="s10-c0C" style="left:196px;top:200px;width:210px;height:44px"><span id="s10-t0C">Aarav Mehta</span></div>
+<div class="cell " id="s10-c0D" style="left:406px;top:200px;width:150px;height:44px"><span id="s10-t0D">90000 00001</span></div>
+<div class="cell " id="s10-c0K" style="left:556px;top:200px;width:170px;height:44px"><span id="s10-t0K"></span></div>
+<div class="cell " id="s10-c0L" style="left:726px;top:200px;width:120px;height:44px"><span id="s10-t0L"></span></div>
+<div class="cell " id="s10-c0M" style="left:846px;top:200px;width:330px;height:44px"><span id="s10-t0M"></span></div>
+<div class="cell " id="s10-c0N" style="left:1176px;top:200px;width:150px;height:44px"><span id="s10-t0N"></span></div>
+<div class="cell " id="s10-c0O" style="left:1326px;top:200px;width:150px;height:44px"><span id="s10-t0O"></span></div>
+<div class="cell " id="s10-c0P" style="left:1476px;top:200px;width:124px;height:44px"><span id="s10-t0P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg1" style="left:46px;top:244px;width:1554px;height:44px"></div>
+<div id="s10-r1">
+<div class="cell num" id="s10-c1" style="left:0px;top:244px;width:46px;height:44px"><span id="s10-t1">3</span></div>
+<div class="cell " id="s10-c1A" style="left:46px;top:244px;width:150px;height:44px"><span id="s10-t1A">Class 9</span></div>
+<div class="cell " id="s10-c1C" style="left:196px;top:244px;width:210px;height:44px"><span id="s10-t1C">Diya Kapoor</span></div>
+<div class="cell " id="s10-c1D" style="left:406px;top:244px;width:150px;height:44px"><span id="s10-t1D">90000 00002</span></div>
+<div class="cell " id="s10-c1K" style="left:556px;top:244px;width:170px;height:44px"><span id="s10-t1K"></span></div>
+<div class="cell " id="s10-c1L" style="left:726px;top:244px;width:120px;height:44px"><span id="s10-t1L"></span></div>
+<div class="cell " id="s10-c1M" style="left:846px;top:244px;width:330px;height:44px"><span id="s10-t1M"></span></div>
+<div class="cell " id="s10-c1N" style="left:1176px;top:244px;width:150px;height:44px"><span id="s10-t1N"></span></div>
+<div class="cell " id="s10-c1O" style="left:1326px;top:244px;width:150px;height:44px"><span id="s10-t1O"></span></div>
+<div class="cell " id="s10-c1P" style="left:1476px;top:244px;width:124px;height:44px"><span id="s10-t1P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg2" style="left:46px;top:288px;width:1554px;height:44px"></div>
+<div id="s10-r2">
+<div class="cell num" id="s10-c2" style="left:0px;top:288px;width:46px;height:44px"><span id="s10-t2">4</span></div>
+<div class="cell " id="s10-c2A" style="left:46px;top:288px;width:150px;height:44px"><span id="s10-t2A">Class 10</span></div>
+<div class="cell " id="s10-c2C" style="left:196px;top:288px;width:210px;height:44px"><span id="s10-t2C">Ishaan Verma</span></div>
+<div class="cell " id="s10-c2D" style="left:406px;top:288px;width:150px;height:44px"><span id="s10-t2D">90000 00003</span></div>
+<div class="cell " id="s10-c2K" style="left:556px;top:288px;width:170px;height:44px"><span id="s10-t2K"></span></div>
+<div class="cell " id="s10-c2L" style="left:726px;top:288px;width:120px;height:44px"><span id="s10-t2L"></span></div>
+<div class="cell " id="s10-c2M" style="left:846px;top:288px;width:330px;height:44px"><span id="s10-t2M"></span></div>
+<div class="cell " id="s10-c2N" style="left:1176px;top:288px;width:150px;height:44px"><span id="s10-t2N"></span></div>
+<div class="cell " id="s10-c2O" style="left:1326px;top:288px;width:150px;height:44px"><span id="s10-t2O"></span></div>
+<div class="cell " id="s10-c2P" style="left:1476px;top:288px;width:124px;height:44px"><span id="s10-t2P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg3" style="left:46px;top:332px;width:1554px;height:44px"></div>
+<div id="s10-r3">
+<div class="cell num" id="s10-c3" style="left:0px;top:332px;width:46px;height:44px"><span id="s10-t3">5</span></div>
+<div class="cell " id="s10-c3A" style="left:46px;top:332px;width:150px;height:44px"><span id="s10-t3A">Class 10</span></div>
+<div class="cell " id="s10-c3C" style="left:196px;top:332px;width:210px;height:44px"><span id="s10-t3C">Kavya Iyer</span></div>
+<div class="cell " id="s10-c3D" style="left:406px;top:332px;width:150px;height:44px"><span id="s10-t3D">90000 00004</span></div>
+<div class="cell " id="s10-c3K" style="left:556px;top:332px;width:170px;height:44px"><span id="s10-t3K"></span></div>
+<div class="cell " id="s10-c3L" style="left:726px;top:332px;width:120px;height:44px"><span id="s10-t3L"></span></div>
+<div class="cell " id="s10-c3M" style="left:846px;top:332px;width:330px;height:44px"><span id="s10-t3M"></span></div>
+<div class="cell " id="s10-c3N" style="left:1176px;top:332px;width:150px;height:44px"><span id="s10-t3N"></span></div>
+<div class="cell " id="s10-c3O" style="left:1326px;top:332px;width:150px;height:44px"><span id="s10-t3O"></span></div>
+<div class="cell " id="s10-c3P" style="left:1476px;top:332px;width:124px;height:44px"><span id="s10-t3P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg4" style="left:46px;top:376px;width:1554px;height:44px"></div>
+<div id="s10-r4">
+<div class="cell num" id="s10-c4" style="left:0px;top:376px;width:46px;height:44px"><span id="s10-t4">6</span></div>
+<div class="cell " id="s10-c4A" style="left:46px;top:376px;width:150px;height:44px"><span id="s10-t4A">Class 10</span></div>
+<div class="cell " id="s10-c4C" style="left:196px;top:376px;width:210px;height:44px"><span id="s10-t4C">Mihir Joshi</span></div>
+<div class="cell " id="s10-c4D" style="left:406px;top:376px;width:150px;height:44px"><span id="s10-t4D">90000 00005</span></div>
+<div class="cell " id="s10-c4K" style="left:556px;top:376px;width:170px;height:44px"><span id="s10-t4K"></span></div>
+<div class="cell " id="s10-c4L" style="left:726px;top:376px;width:120px;height:44px"><span id="s10-t4L"></span></div>
+<div class="cell " id="s10-c4M" style="left:846px;top:376px;width:330px;height:44px"><span id="s10-t4M"></span></div>
+<div class="cell " id="s10-c4N" style="left:1176px;top:376px;width:150px;height:44px"><span id="s10-t4N"></span></div>
+<div class="cell " id="s10-c4O" style="left:1326px;top:376px;width:150px;height:44px"><span id="s10-t4O"></span></div>
+<div class="cell " id="s10-c4P" style="left:1476px;top:376px;width:124px;height:44px"><span id="s10-t4P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg5" style="left:46px;top:420px;width:1554px;height:44px"></div>
+<div id="s10-r5">
+<div class="cell num" id="s10-c5" style="left:0px;top:420px;width:46px;height:44px"><span id="s10-t5">7</span></div>
+<div class="cell " id="s10-c5A" style="left:46px;top:420px;width:150px;height:44px"><span id="s10-t5A">Class 11 Commerce</span></div>
+<div class="cell " id="s10-c5C" style="left:196px;top:420px;width:210px;height:44px"><span id="s10-t5C">Naina Bose</span></div>
+<div class="cell " id="s10-c5D" style="left:406px;top:420px;width:150px;height:44px"><span id="s10-t5D">90000 00006</span></div>
+<div class="cell " id="s10-c5K" style="left:556px;top:420px;width:170px;height:44px"><span id="s10-t5K"></span></div>
+<div class="cell " id="s10-c5L" style="left:726px;top:420px;width:120px;height:44px"><span id="s10-t5L"></span></div>
+<div class="cell " id="s10-c5M" style="left:846px;top:420px;width:330px;height:44px"><span id="s10-t5M"></span></div>
+<div class="cell " id="s10-c5N" style="left:1176px;top:420px;width:150px;height:44px"><span id="s10-t5N"></span></div>
+<div class="cell " id="s10-c5O" style="left:1326px;top:420px;width:150px;height:44px"><span id="s10-t5O"></span></div>
+<div class="cell " id="s10-c5P" style="left:1476px;top:420px;width:124px;height:44px"><span id="s10-t5P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg6" style="left:46px;top:464px;width:1554px;height:44px"></div>
+<div id="s10-r6">
+<div class="cell num" id="s10-c6" style="left:0px;top:464px;width:46px;height:44px"><span id="s10-t6">8</span></div>
+<div class="cell " id="s10-c6A" style="left:46px;top:464px;width:150px;height:44px"><span id="s10-t6A">Class 10</span></div>
+<div class="cell " id="s10-c6C" style="left:196px;top:464px;width:210px;height:44px"><span id="s10-t6C">Rohan Das</span></div>
+<div class="cell " id="s10-c6D" style="left:406px;top:464px;width:150px;height:44px"><span id="s10-t6D">90000 00007</span></div>
+<div class="cell " id="s10-c6K" style="left:556px;top:464px;width:170px;height:44px"><span id="s10-t6K"></span></div>
+<div class="cell " id="s10-c6L" style="left:726px;top:464px;width:120px;height:44px"><span id="s10-t6L"></span></div>
+<div class="cell " id="s10-c6M" style="left:846px;top:464px;width:330px;height:44px"><span id="s10-t6M"></span></div>
+<div class="cell " id="s10-c6N" style="left:1176px;top:464px;width:150px;height:44px"><span id="s10-t6N"></span></div>
+<div class="cell " id="s10-c6O" style="left:1326px;top:464px;width:150px;height:44px"><span id="s10-t6O"></span></div>
+<div class="cell " id="s10-c6P" style="left:1476px;top:464px;width:124px;height:44px"><span id="s10-t6P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg7" style="left:46px;top:508px;width:1554px;height:44px"></div>
+<div id="s10-r7">
+<div class="cell num" id="s10-c7" style="left:0px;top:508px;width:46px;height:44px"><span id="s10-t7">9</span></div>
+<div class="cell " id="s10-c7A" style="left:46px;top:508px;width:150px;height:44px"><span id="s10-t7A">Class 12 JEE</span></div>
+<div class="cell " id="s10-c7C" style="left:196px;top:508px;width:210px;height:44px"><span id="s10-t7C">Sara Thomas</span></div>
+<div class="cell " id="s10-c7D" style="left:406px;top:508px;width:150px;height:44px"><span id="s10-t7D">90000 00008</span></div>
+<div class="cell " id="s10-c7K" style="left:556px;top:508px;width:170px;height:44px"><span id="s10-t7K"></span></div>
+<div class="cell " id="s10-c7L" style="left:726px;top:508px;width:120px;height:44px"><span id="s10-t7L"></span></div>
+<div class="cell " id="s10-c7M" style="left:846px;top:508px;width:330px;height:44px"><span id="s10-t7M"></span></div>
+<div class="cell " id="s10-c7N" style="left:1176px;top:508px;width:150px;height:44px"><span id="s10-t7N"></span></div>
+<div class="cell " id="s10-c7O" style="left:1326px;top:508px;width:150px;height:44px"><span id="s10-t7O"></span></div>
+<div class="cell " id="s10-c7P" style="left:1476px;top:508px;width:124px;height:44px"><span id="s10-t7P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg8" style="left:46px;top:552px;width:1554px;height:44px"></div>
+<div id="s10-r8">
+<div class="cell num" id="s10-c8" style="left:0px;top:552px;width:46px;height:44px"><span id="s10-t8">10</span></div>
+<div class="cell " id="s10-c8A" style="left:46px;top:552px;width:150px;height:44px"><span id="s10-t8A">Class 10</span></div>
+<div class="cell " id="s10-c8C" style="left:196px;top:552px;width:210px;height:44px"><span id="s10-t8C">Vivaan Nair</span></div>
+<div class="cell " id="s10-c8D" style="left:406px;top:552px;width:150px;height:44px"><span id="s10-t8D">90000 00009</span></div>
+<div class="cell " id="s10-c8K" style="left:556px;top:552px;width:170px;height:44px"><span id="s10-t8K"></span></div>
+<div class="cell " id="s10-c8L" style="left:726px;top:552px;width:120px;height:44px"><span id="s10-t8L"></span></div>
+<div class="cell " id="s10-c8M" style="left:846px;top:552px;width:330px;height:44px"><span id="s10-t8M"></span></div>
+<div class="cell " id="s10-c8N" style="left:1176px;top:552px;width:150px;height:44px"><span id="s10-t8N"></span></div>
+<div class="cell " id="s10-c8O" style="left:1326px;top:552px;width:150px;height:44px"><span id="s10-t8O"></span></div>
+<div class="cell " id="s10-c8P" style="left:1476px;top:552px;width:124px;height:44px"><span id="s10-t8P"></span></div>
+</div>
+<div class="rowbg" id="s10-bg9" style="left:46px;top:596px;width:1554px;height:44px"></div>
+<div id="s10-r9">
+<div class="cell num" id="s10-c9" style="left:0px;top:596px;width:46px;height:44px"><span id="s10-t9">11</span></div>
+<div class="cell " id="s10-c9A" style="left:46px;top:596px;width:150px;height:44px"><span id="s10-t9A">CA Foundation</span></div>
+<div class="cell " id="s10-c9C" style="left:196px;top:596px;width:210px;height:44px"><span id="s10-t9C">Zoya Ali</span></div>
+<div class="cell " id="s10-c9D" style="left:406px;top:596px;width:150px;height:44px"><span id="s10-t9D">90000 00010</span></div>
+<div class="cell " id="s10-c9K" style="left:556px;top:596px;width:170px;height:44px"><span id="s10-t9K"></span></div>
+<div class="cell " id="s10-c9L" style="left:726px;top:596px;width:120px;height:44px"><span id="s10-t9L"></span></div>
+<div class="cell " id="s10-c9M" style="left:846px;top:596px;width:330px;height:44px"><span id="s10-t9M"></span></div>
+<div class="cell " id="s10-c9N" style="left:1176px;top:596px;width:150px;height:44px"><span id="s10-t9N"></span></div>
+<div class="cell " id="s10-c9O" style="left:1326px;top:596px;width:150px;height:44px"><span id="s10-t9O"></span></div>
+<div class="cell " id="s10-c9P" style="left:1476px;top:596px;width:124px;height:44px"><span id="s10-t9P"></span></div>
+</div>
+<div class="tabs"><div class="tab" id="s10-tab0">How to Use</div><div class="tab" id="s10-tab1">Call Summary</div><div class="tab on" id="s10-tab2">All Classes</div><div class="tab" id="s10-tab3">Class 8</div><div class="tab" id="s10-tab4">Class 9</div><div class="tab" id="s10-tab5">Class 10</div><div class="tab" id="s10-tab6">Class 11 Commerce</div><div class="tab" id="s10-tab7">Class 11 JEE</div><div class="tab" id="s10-tab8">Class 12 Commerce</div><div class="tab" id="s10-tab9">Class 12 JEE</div><div class="tab" id="s10-tab10">CA Foundation</div></div>
+</div>
+<div class="pop" data-layout-allow-overlap data-layout-allow-occlusion id="s10-ctx"><div class="item">Insert 1 row above</div><div class="item">Insert 1 row below</div><div class="item" id="s10-del">Delete row</div><div class="item">Clear row</div></div>
+<div id="s10-mini"><div class="mh">Class 10 tab</div><div class="mr" id="s10-mm0">Ishaan Verma</div><div class="mr" id="s10-mm1">Kavya Iyer</div><div class="mr" id="s10-mm2">Mihir Joshi</div><div class="mr" id="s10-mm3">Rohan Das</div></div>
+<div class="cursor" id="s10-cur"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.2 L17.5 13.2 Z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><div class="ring" id="s10-ring"></div></div>
+<audio id="s10-ck0" class="clip" src="assets/sfx/click.mp3" data-start="1.56" data-duration="0.37" data-track-index="9" data-volume="0.9"></audio>
+<audio id="s10-ck1" class="clip" src="assets/sfx/click.mp3" data-start="3.16" data-duration="0.37" data-track-index="10" data-volume="0.9"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.set("#s10-cur",{x:1400,y:760},0);
+tl.fromTo("#s10-key",{opacity:0,y:14},{opacity:1,y:0,duration:0.4,ease:"power2.out"},0.15);
+tl.to("#s10-cur",{x:178,y:586.0,duration:0.8,ease:"power2.inOut"},0.6);
+tl.set("#s10-ring",{opacity:0.9,scale:0.4},1.6);
+tl.to("#s10-ring",{opacity:0,scale:1.4,duration:0.35,ease:"power1.out"},1.6);
+tl.to("#s10-cur",{scale:0.85,duration:0.07},1.6);
+tl.to("#s10-cur",{scale:1,duration:0.07},1.67);
+tl.set("#s10-c4",{},1.6);
+tl.to("#s10-bg4",{backgroundColor:"#D2E3FC",opacity:1,duration:0.15},1.6);
+tl.fromTo("#s10-ctx",{opacity:0,y:4},{opacity:1,y:0,duration:0.15,ease:"power2.out"},1.75);
+tl.to("#s10-cur",{x:266,y:698.0,duration:0.5,ease:"power2.inOut"},2.3);
+tl.set("#s10-del",{backgroundColor:"#E8F0FE"},2.85);
+tl.set("#s10-ring",{opacity:0.9,scale:0.4},3.2);
+tl.to("#s10-ring",{opacity:0,scale:1.4,duration:0.35,ease:"power1.out"},3.2);
+tl.to("#s10-cur",{scale:0.85,duration:0.07},3.2);
+tl.to("#s10-cur",{scale:1,duration:0.07},3.27);
+tl.to("#s10-ctx",{opacity:0,duration:0.12},3.3);
+tl.to(["#s10-r4","#s10-bg4"],{opacity:0,duration:0.25},3.35);
+tl.to(["#s10-r5","#s10-bg5"],{y:-44,duration:0.45,ease:"power2.inOut"},3.6);
+tl.to(["#s10-r6","#s10-bg6"],{y:-44,duration:0.45,ease:"power2.inOut"},3.6);
+tl.to(["#s10-r7","#s10-bg7"],{y:-44,duration:0.45,ease:"power2.inOut"},3.6);
+tl.to(["#s10-r8","#s10-bg8"],{y:-44,duration:0.45,ease:"power2.inOut"},3.6);
+tl.to(["#s10-r9","#s10-bg9"],{y:-44,duration:0.45,ease:"power2.inOut"},3.6);
+tl.fromTo("#s10-mini",{opacity:0,y:12},{opacity:1,y:0,duration:0.3,ease:"power2.out"},4.4);
+tl.to("#s10-mm2",{backgroundColor:"#FACCCC",duration:0.2},5.2);
+tl.to("#s10-mm2",{height:0,opacity:0,duration:0.4,ease:"power2.inOut"},5.7);
+tl.to("#s10-cur",{x:1496,y:918,duration:0.6,ease:"power2.inOut"},4.2);
+tl.set({}, {}, 7.8);
+window.__timelines["s10"] = tl;
+</script>
+</template>
