@@ -1013,7 +1013,7 @@ def render(f0, f1, out):
         full = [x for x in act if x[2] == 'full']
         fa = 0.0
         for s, e, l, fn, sd in full:
-            fa = max(fa, min(1, (t - s) / 0.3, (e - t) / 0.3))
+            u_ = max(0.0, min(1, (t - s) / 0.6, (e - t) / 0.6)); fa = max(fa, u_ * u_ * (3 - 2 * u_))   # 0.6 s eased dissolve
         if frame is None: fa = 1.0
         img = None
         if fa < 1:
