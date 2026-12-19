@@ -200,9 +200,8 @@ def shape_layer(fn, size=(W, H)):
 # ---------------------------------------------------------------- v3 timeline: raw recording, small pauses cut, no inserted cards
 import re
 SEG2, _o = [], 0.0
-for _s in SEGS:
-    _L = _s['e1'] - _s['e0']
-    SEG2.append({'o0': _o, 'o1': _o + _L, 'r0': _s['r0']}); _o += _L
+for _r0, _r1 in json.load(open('segs_tight.json')):   # built by pausecut.py: long silences shortened to ~0.3 s
+    SEG2.append({'o0': _o, 'o1': _o + _r1 - _r0, 'r0': _r0}); _o += _r1 - _r0
 TOTAL = round(_o + 3.0, 2)
 
 def raw_time(t):
@@ -263,6 +262,69 @@ def wrap(txt, fnt, maxw):
     lines.append(cur)
     return lines
 
+_pf = {}
+def play(size):
+    """Playfair Display Italic: the elegant lead-in line above a keyword."""
+    if size not in _pf:
+        f = ImageFont.truetype('assets/fonts/PlayfairDisplay-Italic.ttf', size)
+        try: f.set_variation_by_name('Medium Italic')
+        except Exception: pass
+        _pf[size] = f
+    return _pf[size]
+
+HOT = (232, 30, 40)      # red highlight block: white type sits on it, so red never has to read against the wall
+def scrim(c, x0, y0, x1, y1, o):
+    """Soft dark wash behind a text block so the busy wall doesn't fight the type."""
+    k = ('scrim', x1 - x0, y1 - y0)
+    if k not in _cache:
+        w, h = x1 - x0 + 240, y1 - y0 + 240
+        im = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(im).rounded_rectangle([120, 120, w - 120, h - 120], radius=60, fill=150)
+        im = im.filter(ImageFilter.GaussianBlur(60))
+        s = Image.new('RGBA', (w, h), (6, 6, 7, 0)); s.putalpha(im); _cache[k] = s
+    put(c, _cache[k], x0 - 120, y0 - 120, alpha=o)
+
+def bwrap(txt, fnt, maxw):
+    """Wrap into the fewest lines, then even them out so no word sits alone on the last line."""
+    n = len(wrap(txt, fnt, maxw)); w = maxw
+    while w > 120 and len(wrap(txt, fnt, w - 10)) == n: w -= 10
+    return wrap(txt, fnt, w)
+
+def lead_lines(c, lead, lt, x, ybot, o, size=72, maxw=ZW + 40):
+    """Italic serif lead-in, words rising in one after another. Returns the top y."""
+    f = play(size); ls = bwrap(lead, f, maxw); lh = int(size * 1.22)
+    top = ybot - lh * len(ls)
+    n = 0
+    for j, ln in enumerate(ls):
+        xx = x
+        for wd in ln.split():
+            a = ramp(lt, 0.05 * n, 0.3) * o; n += 1
+            wi, p = text_img(wd, f, WHITE)
+            put(c, wi, xx - p, top + j * lh - p + 16 * (1 - a), alpha=a)
+            xx += f.getlength(wd + ' ')
+    return top
+
+def hot_word(c, word, fnt, x, y, lt, k, o, color):
+    """Keyword: white on a red block that wipes in (red), or white with a red underline (white)."""
+    wi, p = text_img(word, fnt, WHITE)
+    tw, th = wi.width - 2 * p, wi.height - 2 * p
+    asc, desc = fnt.getmetrics()
+    cap_top = y + int(asc * 0.17)       # Anton's caps sit low in the em box
+    a = ramp(lt, k, 0.22) * o
+    if color == RED:
+        f = ease((lt - k) / 0.28)
+        if f > 0.01:
+            ImageDraw.Draw(c).rounded_rectangle([x - 18, cap_top - 14, x - 18 + (tw + 36) * f, y + asc + 14],
+                                                radius=12, fill=HOT + (int(255 * o),))
+        a = ramp(lt, k + 0.12, 0.2) * o
+    sc = 1.0 + 0.06 * (1 - ease((lt - k) / 0.3))
+    put(c, wi, x - p, y - p, alpha=a, scale=sc)
+    if color != RED:
+        sw = int(tw * ease((lt - k - 0.15) / 0.35))
+        if sw > 4:
+            ImageDraw.Draw(c).rectangle([x, y + asc + 16, x + sw, y + asc + 24], fill=HOT + (int(255 * o),))
+    return y + asc + 30
+
 def keyword(lead_t, kw_t, end, lead, word, color=RED, side='L', y=440):
     lead_t = min(lead_t, kw_t)
     lead_t = max(lead_t, kw_t - 1.8)
@@ -270,44 +332,40 @@ def keyword(lead_t, kw_t, end, lead, word, color=RED, side='L', y=440):
     def _(c, lt, dur):
         o = outa(lt, dur)
         k = kw_t - lead_t
+        fnt = fit_font(word, ZW - 40, 150)
+        asc = fnt.getmetrics()[0]
+        top = y - (len(wrap(lead, play(72), ZW + 40)) * 88 if lead else 0) - 20
+        scrim(c, LX - 30, top, LX + ZW + 10, y + asc + 40, ramp(lt, 0, 0.4) * o)
         if lead:
-            ls = wrap(lead, mont(32, 'SemiBold'), ZW)
-            for j, ln in enumerate(ls):
-                li, p = text_img(ln, mont(32, 'SemiBold'), WHITE)
-                put(c, li, LX - p, y - 48 * (len(ls) - j) - p + 12 * (1 - ramp(lt, 0)), alpha=ramp(lt, 0) * o * 0.92)
-        wi, p = text_img(word, fit_font(word, ZW, 150), color, glow=14 if color == RED else 0)
-        a = ramp(lt, k, 0.22) * o
-        put(c, wi, LX - p, y - p, alpha=a, scale=1.0 + 0.07 * (1 - ease((lt - k) / 0.28)))
-        if color == RED:   # highlight sweep under red keywords
-            sw = int((wi.width - 2 * p) * ease((lt - k - 0.15) / 0.35))
-            if sw > 4:
-                ImageDraw.Draw(c).rectangle([LX, y + wi.height - 2 * p + 4, LX + sw, y + wi.height - 2 * p + 9],
-                                            fill=RED + (int(255 * o),))
+            lead_lines(c, lead, lt, LX, y - 14, o * 0.96)
+        hot_word(c, word, fnt, LX, y, lt, k, o, color)
 
 def part(t, end, n, title, hl=None, side='L', y=380):
     @add(t, end, 'front', side)
     def _(c, lt, dur):
         o = outa(lt, dur)
-        pi, p = text_img('PART 0%d' % n, mont(28, 'Bold'), RED, track=10)
-        put(c, pi, LX - p, y - p, alpha=ramp(lt, 0) * o)
-        lw = int(130 * ease((lt - 0.15) / 0.5))
-        if lw > 2:
-            ImageDraw.Draw(c).rectangle([LX, y + 46, LX + lw, y + 50], fill=RED + (int(255 * o),))
-        ls = wrap(title, mont(50, 'Bold'), ZW)
+        tf = mont(64, 'Black'); ls = wrap(title, tf, ZW); lh = 80
+        scrim(c, LX - 30, y - 10, LX + ZW + 10, y + 100 + lh * len(ls) + 10, ramp(lt, 0, 0.4) * o)
+        tg = tag_img('PART 0%d' % n, mont(34, 'ExtraBold'), WHITE, HOT)
+        put(c, tg, LX - 22, y - 8 + 10 * (1 - ramp(lt, 0)), alpha=ramp(lt, 0) * o)
         for j, ln in enumerate(ls):
             x = LX
-            a = ramp(lt, 0.2 + 0.12 * j, 0.45) * o
             for k_, wd in enumerate(ln.split()):
-                col = RED if hl and hl.lower() in wd.lower() else WHITE
-                wi, p = text_img(wd, mont(50, 'Bold'), col)
-                put(c, wi, x - p, y + 74 + j * 64 - p + 14 * (1 - a), alpha=a)
-                x += mont(50, 'Bold').getlength(wd + ' ')
+                a = ramp(lt, 0.2 + 0.07 * (j * 4 + k_), 0.35) * o
+                yy = y + 96 + j * lh + 16 * (1 - a)
+                wi, p = text_img(wd, tf, WHITE)
+                if hl and hl.lower() in wd.lower() and a > 0.02:
+                    ImageDraw.Draw(c).rounded_rectangle([x - 10, yy + 14, x + wi.width - 2 * p + 10, yy + lh + 4],
+                                                        radius=10, fill=HOT + (int(255 * a),))
+                put(c, wi, x - p, yy - p, alpha=a)
+                x += tf.getlength(wd + ' ')
 
 def stack(t0, end, items, side='L', y=300, size=78, num=True, tick=False):
     """items: [(text, time)] stacked; the newest is white, older ones dim."""
     @add(t0, end, 'front', side)
     def _(c, lt, dur):
         o = outa(lt, dur)
+        scrim(c, LX - 30, y - 10, LX + ZW + 10, y + int(size * 1.45) * len(items), ramp(lt, 0, 0.4) * o)
         for i, (txt, ti_) in enumerate(items):
             st = ti_ - t0
             a = ramp(lt, st)
@@ -316,8 +374,8 @@ def stack(t0, end, items, side='L', y=300, size=78, num=True, tick=False):
             yy = y + i * int(size * 1.45)
             x = LX
             if num:
-                ni, p = text_img('0%d' % (i + 1), mont(28, 'Bold'), RED)
-                put(c, ni, x - p, yy + size * 0.3 - p, alpha=a * o); x += 58
+                ni = tag_img('0%d' % (i + 1), mont(30, 'ExtraBold'), WHITE, HOT)
+                put(c, ni, x - 14, yy + size * 0.22, alpha=a * o); x += 74
             if tick:
                 d = ImageDraw.Draw(c)
                 d.ellipse([x, yy + size * 0.18, x + 44, yy + size * 0.18 + 44], fill=RED + (int(255 * a * o),))
@@ -387,11 +445,16 @@ keyword(T('kaun sahi'), T('kaun galat'), T('main is jhagde') + 1.2, 'who’s rig
 
 @add(T('hum sab business'), T('jo free lecture') - 0.1, 'full')
 def allbiz(c, lt, dur):
-    ti, p = text_img('WE ARE ALL DOING', mont(54, 'ExtraBold'), INK, track=4)
-    put(c, ti, W / 2, 400, alpha=ramp(lt, 0.05), anchor='c')
-    bi, p = text_img('BUSINESS', anton(260), RED)
-    k = T('business', 2) - T('hum sab business') if False else 0.45
-    put(c, bi, W / 2, 590, alpha=ramp(lt, k, 0.25), scale=1.08 - 0.08 * ease((lt - k) / 0.35), anchor='c')
+    ti, p = text_img('we are all doing', play(84), INK)
+    put(c, ti, W / 2, 360 + 14 * (1 - ramp(lt, 0.05)), alpha=ramp(lt, 0.05), anchor='c')
+    k = 0.45
+    bi, p = text_img('BUSINESS', anton(230), WHITE)
+    bw, bh = bi.width - 2 * p, anton(230).getmetrics()[0]
+    f = ease((lt - k) / 0.3)
+    if f > 0.01:
+        x0 = W / 2 - bw / 2 - 40
+        ImageDraw.Draw(c).rounded_rectangle([x0, 470, x0 + (bw + 80) * f, 470 + bh * 0.86], radius=18, fill=HOT)
+    put(c, bi, W / 2, 470 + bh * 0.43, alpha=ramp(lt, k + 0.12, 0.22), scale=1.06 - 0.06 * ease((lt - k) / 0.35), anchor='c')
 
 _fl = T('jo free lecture', k=1)
 stack(_fl, T('aur yeh koi confession') - 0.05,
@@ -415,10 +478,10 @@ def sides(c, lt, dur):
     s0 = T('ek taraf se')
     q1, p = text_img('“WE DON’T DO BUSINESS”', anton(66), INK)
     put(c, q1, 560, 300, alpha=ramp(lt, T('hum business nahi') - s0), anchor='c')
-    q2, p = text_img('“THEY DO”', anton(66), RED)
+    q2 = tag_img('“THEY DO”', anton(66), WHITE, HOT)
     put(c, q2, 1360, 300, alpha=ramp(lt, T('business toh vo') - s0 + 0.4), anchor='c')
     k = T('trap') - s0
-    tr = tag_img('FREE NOTES = TRAP?', anton(64), WHITE, RED)
+    tr = tag_img('FREE NOTES = TRAP?', anton(64), WHITE, HOT)
     slam(c, tr, 1360, 930, lt, k, 1, rot=-4)
 
 @add(T('aur beech mein'), T('mera opinion') - 0.05, 'full')
@@ -561,10 +624,11 @@ def anuj(c, lt, dur):
     o = outa(lt, dur) * ramp(lt, 0)
     d = ImageDraw.Draw(c)
     lw = int(8)
-    d.rectangle([LX, 380, LX + lw, 520], fill=RED + (int(255 * o),))
+    d.rectangle([LX, 380, LX + lw, 690], fill=RED + (int(255 * o),))
     ti, p = text_img('ANUJ JALOTA SIR', anton(72), WHITE); put(c, ti, LX + 30 - p, 378 - p, alpha=o)
-    t2, p = text_img('made CA study simple for', mont(30, 'SemiBold'), WHITE); put(c, t2, LX + 30 - p, 470 - p, alpha=o * 0.9)
-    t3, p = text_img('LAKHS OF STUDENTS', mont(30, 'Bold'), RED); put(c, t3, LX + 30 - p, 508 - p,
+    for j, ln in enumerate(('made CA study', 'simple for')):
+        t2, p = text_img(ln, play(58), WHITE); put(c, t2, LX + 30 - p, 462 + j * 70 - p, alpha=o * 0.95)
+    t3 = tag_img('LAKHS OF STUDENTS', mont(40, 'ExtraBold'), WHITE, HOT); p = 0; put(c, t3, LX + 14, 618,
                                                                      alpha=ramp(lt, T('lakhon students') - T('anuj jalota')) * o)
 
 keyword(T('blame mat karo') - 1.4, T('blame mat karo'), T('haar teacher apni') + 0.5, 'free lectures, free notes: don’t',
@@ -661,7 +725,7 @@ def topper(c, lt, dur):
     put(c, _cache['topper'], LX, 290 + 20 * (1 - ramp(lt, 0, 0.5)), alpha=ramp(lt, 0) * o)
     k = T('humara student') - s0
     for i, (dk, dx, dy, r) in enumerate([(0, 0, 160, 8), (0.35, 30, 270, -6), (0.7, -10, 380, 4)]):
-        slam(c, tag_img('OUR STUDENT', anton(54), RED, (0, 0, 0, 0), RED), LX + 175 + dx, 290 + dy, lt, k + dk, o, rot=r)
+        slam(c, tag_img('OUR STUDENT', anton(54), WHITE, HOT), LX + 175 + dx, 290 + dy, lt, k + dk, o, rot=r)
 
 @add(T('marketing kahi'), T('business such') - 0.05, 'front', 'R')
 def mkt_pr(c, lt, dur):
@@ -785,8 +849,8 @@ keyword(T('1 lakh') - 0.3, T('apna before'), T('agli video') - 0.05, '1 lakh CA 
 
 @add(T('agli video'), TOTAL + 1, 'full')
 def endcard(c, lt, dur):
-    ti, p = text_img('CA MAHENDRA SIR', mont(28, 'Bold'), RED, track=10)
-    put(c, ti, W / 2, 480, alpha=ramp(lt, 0.2), anchor='c')
+    ti = tag_img('CA MAHENDRA SIR', mont(32, 'ExtraBold'), WHITE, HOT)
+    put(c, ti, W / 2, 470, alpha=ramp(lt, 0.2), anchor='c')
     t2, p = text_img('See you in the next video', mont(64, 'Bold'), INK)
     put(c, t2, W / 2, 560 + 16 * (1 - ramp(lt, 0.4, 0.5)), alpha=ramp(lt, 0.4, 0.5), anchor='c')
 
@@ -858,6 +922,8 @@ def render(f0, f1, out):
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H),
                             '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16',
                             '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+    cuts = [s['o0'] for s in globals().get('SEG2', [])[1:]]
+    hold, XD = None, 0.17                     # dissolve Sir across each cut so the joins don't jump
     for fi in range(f0, f1):
         t = fi / FPS
         rt = raw_time(t)
@@ -878,6 +944,12 @@ def render(f0, f1, out):
                 ca = np.asarray(cv, np.float32); al = ca[..., 3:4] / 255
                 bg = bg * (1 - al) + ca[..., :3] * al
             fg, al = key_sir(frame)
+            dc = [t - c_ for c_ in cuts if 0 <= t - c_ < XD]
+            if dc and hold is not None:
+                w_ = ease(dc[0] / XD)
+                fg = hold[0] * (1 - w_) + fg * w_; al = hold[1] * (1 - w_) + al * w_
+            elif not dc:
+                hold = (fg, al)
             x0 = SX + int(CX0 * SS)
             reg = bg[SY:SY + SH, x0:x0 + KW]
             reg[:] = fg * al[..., None] + reg * (1 - al[..., None])

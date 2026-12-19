@@ -621,6 +621,8 @@ def render(f0, f1, out):
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H),
                             '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16',
                             '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+    cuts = [s['o0'] for s in globals().get('SEG2', [])[1:]]
+    hold, XD = None, 0.17                     # dissolve Sir across each cut so the joins don't jump
     for fi in range(f0, f1):
         t = fi / FPS
         rt = raw_time(t)
@@ -641,6 +643,12 @@ def render(f0, f1, out):
                 ca = np.asarray(cv, np.float32); al = ca[..., 3:4] / 255
                 bg = bg * (1 - al) + ca[..., :3] * al
             fg, al = key_sir(frame)
+            dc = [t - c_ for c_ in cuts if 0 <= t - c_ < XD]
+            if dc and hold is not None:
+                w_ = ease(dc[0] / XD)
+                fg = hold[0] * (1 - w_) + fg * w_; al = hold[1] * (1 - w_) + al * w_
+            elif not dc:
+                hold = (fg, al)
             x0 = SX + int(CX0 * SS)
             reg = bg[SY:SY + SH, x0:x0 + KW]
             reg[:] = fg * al[..., None] + reg * (1 - al[..., None])
