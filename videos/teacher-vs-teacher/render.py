@@ -43,7 +43,7 @@ def silhouette(d, cx, top, size, fill=None, outline=None, w=4):
     bt = top + 2 * hr + size * 0.04
     d.chord([cx - size * 0.5, bt, cx + size * 0.5, bt + size * 1.5], 180, 360, fill=fill, outline=outline, width=w)
 
-def clipping(w, h, kicker, head, seed, photo=False):
+def clipping(w, h, kicker, head, seed, photo=False, accent=RED):
     rnd = random.Random(seed)
     im = Image.new('RGBA', (w, h), (232, 226, 212, 255))
     d = ImageDraw.Draw(im)
@@ -62,7 +62,7 @@ def clipping(w, h, kicker, head, seed, photo=False):
     lines.append(line)
     for ln in lines:
         d.text((pad, y), ln, font=serif(fs), fill=(25, 22, 20)); y += int(fs * 1.08)
-    d.line([pad, y + 6, w - pad * 1.5, y + 6], fill=RED, width=max(3, w // 90))
+    d.line([pad, y + 6, w - pad * 1.5, y + 6], fill=accent, width=max(3, w // 90))
     y += 26
     if photo:
         ph = int(h * 0.3)
@@ -93,7 +93,7 @@ def polaroid(w, seed):
 def build_wall():
     BW, BH = 2040, 1148
     rng = np.random.default_rng(3)
-    base = np.zeros((BH, BW, 3), np.float32) + np.array([24, 20, 20], np.float32)
+    base = np.zeros((BH, BW, 3), np.float32) + np.array([22, 22, 23], np.float32)
     n = rng.normal(0, 1, (BH // 8, BW // 8)).astype(np.float32)
     n = np.asarray(Image.fromarray(((n * 30) + 128).clip(0, 255).astype(np.uint8)).resize((BW, BH), Image.BICUBIC),
                    np.float32) - 128
@@ -111,7 +111,7 @@ def build_wall():
     ]
     pins = []
     for k, (kind, x, y, w, h, kick, head, rot, photo) in enumerate(items):
-        el = clipping(w, h, kick, head, k, photo) if kind == 'c' else polaroid(w, k)
+        el = clipping(w, h, kick, head, k, photo, accent=(90, 86, 80)) if kind == 'c' else polaroid(w, k)
         el = el.rotate(rot, expand=True, resample=Image.BICUBIC)
         sh = Image.new('RGBA', el.size, (0, 0, 0, 0))
         sh.putalpha(el.getchannel('A').point(lambda a: int(a * 0.7)))
@@ -121,9 +121,9 @@ def build_wall():
         pins.append((x + el.size[0] // 2, y + 18))
     d = ImageDraw.Draw(im)
     for a, b in [(0, 6), (6, 7), (2, 5), (3, 4), (0, 3)]:
-        d.line([pins[a], pins[b]], fill=(170, 30, 35), width=3)
+        d.line([pins[a], pins[b]], fill=(95, 92, 88), width=3)
     for p in pins:
-        d.ellipse([p[0] - 7, p[1] - 7, p[0] + 7, p[1] + 7], fill=(200, 35, 40))
+        d.ellipse([p[0] - 7, p[1] - 7, p[0] + 7, p[1] + 7], fill=(150, 146, 140))
     im = im.convert('RGB').filter(ImageFilter.GaussianBlur(3.5))
     a = np.asarray(im, np.float32) * 0.36
     # warm-red glow behind the speaker + vignette
@@ -131,7 +131,7 @@ def build_wall():
     cx, cy = BW / 2, BH * 0.42
     r = np.sqrt(((xx - cx) / (BW * 0.42)) ** 2 + ((yy - cy) / (BH * 0.55)) ** 2)
     glow = np.exp(-r ** 2 * 1.6)
-    a += glow[..., None] * np.array([46, 8, 10], np.float32)
+    a += glow[..., None] * np.array([22, 21, 20], np.float32)
     vig = np.clip(1.15 - 0.55 * np.sqrt(((xx - BW / 2) / (BW / 2)) ** 2 + ((yy - BH / 2) / (BH / 2)) ** 2), 0.35, 1)
     a *= vig[..., None]
     return a.clip(0, 255).astype(np.float32)
