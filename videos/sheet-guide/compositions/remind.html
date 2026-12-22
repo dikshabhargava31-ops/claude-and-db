@@ -1,0 +1,225 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; background:#EEF1F5; font-family:Inter, sans-serif; color:#1F2937; overflow:hidden; }
+.cap { position:absolute; left:100px; top:66px; width:1500px; z-index:35; }
+.cap .k { font-size:26px; font-weight:700; letter-spacing:.12em; color:#15803D; text-transform:uppercase; }
+.cap .h { font-size:64px; font-weight:800; letter-spacing:-.02em; margin-top:10px; line-height:1.05; }
+.cap .s { font-size:34px; font-weight:500; color:#4B5563; margin-top:14px; }
+.sheet { position:absolute; left:100px; top:300px; width:1720px; height:700px; background:#fff; border-radius:14px; box-shadow:0 18px 50px rgba(15,23,42,.14); overflow:hidden; }
+.tbar { position:absolute; left:0; top:0; width:1720px; height:50px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; display:flex; align-items:center; padding-left:20px; font-size:22px; font-weight:600; color:#334155; }
+.tbar i { width:24px; height:30px; background:#16A34A; border-radius:4px; margin-right:14px; display:block; }
+.banner { position:absolute; left:0; top:50px; width:1720px; height:46px; background:#D9EAFF; font-size:22px; font-weight:700; display:flex; align-items:center; padding-left:20px; }
+.hd { position:absolute; top:96px; height:56px; background:#424242; color:#fff; font-size:19px; font-weight:700; display:flex; align-items:center; padding-left:14px; border-right:1px solid #5b5b5b; }
+.hd.g { background:#228C4D; }
+.rw { position:absolute; left:0; width:1720px; height:64px; }
+.rw .base { position:absolute; inset:0; background:#fff; border-bottom:1px solid #E5E7EB; }
+.rw .gr { position:absolute; top:0; height:63px; background:#F2FFF2; }
+.rw .ov { position:absolute; inset:0 0 1px 0; opacity:0; }
+.cl { position:absolute; top:0; height:64px; display:flex; align-items:center; padding:0 14px; font-size:21px; line-height:1.15; border-right:1px solid #EEF0F2; overflow:hidden; }
+.ly { position:absolute; left:14px; right:10px; top:0; bottom:0; display:flex; align-items:center; }
+.grid { position:absolute; left:0; width:1720px; height:64px; border-bottom:1px solid #F1F2F4; }
+.tabs { position:absolute; left:0; bottom:0; width:1720px; height:50px; background:#F1F3F4; border-top:1px solid #DADCE0; display:flex; align-items:flex-end; padding-left:20px; gap:6px; }
+.tab { height:40px; padding:0 22px; display:flex; align-items:center; font-size:20px; color:#3C4043; border-radius:8px 8px 0 0; position:relative; }
+.tab .on { position:absolute; inset:0; background:#fff; border-radius:8px 8px 0 0; border-bottom:4px solid #16A34A; opacity:0; }
+.tab span { position:relative; }
+.cur { position:absolute; left:0; top:0; width:40px; height:40px; z-index:50; }
+.rip { position:absolute; left:0; top:0; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; border:4px solid #16A34A; opacity:0; z-index:49; }
+.pop { position:absolute; background:#fff; border-radius:10px; box-shadow:0 14px 40px rgba(15,23,42,.25); z-index:40; opacity:0; }
+.chip { position:absolute; display:flex; align-items:center; gap:14px; font-size:26px; font-weight:600; opacity:0; }
+.chip b { display:block; padding:8px 18px; border-radius:8px; font-size:24px; }
+
+
+.clock { position:absolute; right:100px; top:96px; background:#111827; color:#fff; border-radius:14px; padding:16px 26px; font-size:34px; font-weight:700; opacity:0; }
+
+.leg { position:absolute; left:0; top:0; width:1920px; height:1080px; background:rgba(238,241,245,.94); opacity:0; z-index:30; }
+.lg { position:absolute; left:300px; width:1320px; height:84px; display:flex; align-items:center; gap:30px; font-size:34px; font-weight:600; opacity:0; z-index:31; }
+.lg b { width:340px; height:64px; border-radius:10px; display:flex; align-items:center; padding-left:22px; font-size:28px; }
+
+  </style>
+  <div id="root" data-composition-id="remind" data-width="1920" data-height="1080">
+<div class="cap" id="remind-cap1" style="opacity:0"><div class="k">Reminders</div><div class="h">The sheet reminds you</div><div class="s">Next day, when Riya&#x27;s time comes…</div></div>
+<div class="clock" id="remind-clk"><span id="remind-c1">26 Dec · 4:59 pm</span><span id="remind-c2" style="position:absolute;left:26px;top:16px;opacity:0">26 Dec · 5:00 pm</span></div>
+<div class="cap" id="remind-cap8" style="opacity:0"><div class="k">Call now</div><div class="h">Red row + red bar = call now</div><div class="s">Name and phone are right there in the bar.</div></div>
+<div class="cap" id="remind-cap9" style="opacity:0"><div class="k">Colours</div><div class="h">What the colours mean</div></div>
+<div class="leg" data-layout-allow-occlusion data-layout-allow-overlap id="remind-leg"></div>
+<div class="lg" data-layout-allow-overlap data-layout-allow-occlusion id="remind-lg0" style="top:330px"><b style="background:#CC0000;color:#fff">Call now</b>time has come</div>
+<div class="lg" data-layout-allow-overlap data-layout-allow-occlusion id="remind-lg1" style="top:434px"><b style="background:#F5CCCC;color:#1F2937">Overdue</b>missed, call first</div>
+<div class="lg" data-layout-allow-overlap data-layout-allow-occlusion id="remind-lg2" style="top:538px"><b style="background:#FBE4CD;color:#1F2937">Due today</b>later today</div>
+<div class="lg" data-layout-allow-overlap data-layout-allow-occlusion id="remind-lg3" style="top:642px"><b style="background:#D9EAFF;color:#1F2937">New – call today</b>today's 50 new leads</div>
+<div class="lg" data-layout-allow-overlap data-layout-allow-occlusion id="remind-lg4" style="top:746px"><b style="background:#FFF2CC;color:#1F2937">No next call set</b>add a date</div>
+<div class="sheet" id="remind-sheet">
+<div class="tbar"><i></i>IPA Telecalling Tracker</div>
+<div class="banner" id="remind-ban" style="background:#D9EAFF;color:#1F2937"><span id="remind-bant">No timed calls left for today.</span><span id="remind-bann" style="position:absolute;left:20px;opacity:0">CALL NOW: Riya Sharma 98290 11223 (5:00 pm)     |     1 overdue</span></div>
+<div class="hd" id="remind-hd-rem" style="left:0px;width:200px">Reminder<span id="remind-farrow" style="margin-left:auto;margin-right:12px;font-size:16px;opacity:.9">▼</span></div>
+<div class="hd" style="left:200px;width:190px">Student</div>
+<div class="hd" style="left:390px;width:70px">Class</div>
+<div class="hd" style="left:460px;width:140px">School</div>
+<div class="hd" style="left:600px;width:170px">Phone 1</div>
+<div class="hd g" style="left:770px;width:160px">Status</div>
+<div class="hd g" style="left:930px;width:310px">Call 1 Notes</div>
+<div class="hd g" style="left:1240px;width:230px">Call 2 Notes</div>
+<div class="hd g" style="left:1470px;width:130px">Next Call Date</div>
+<div class="hd g" style="left:1600px;width:120px">Next Call Time</div>
+<div class="grid" style="top:536px"></div>
+<div class="rw" id="remind-rw0" style="top:152px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="remind-ov0" style="background:#fff;opacity:0"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="remind-r0rem0" style="color:#1F2937;font-weight:700">Upcoming</div><div class="ly" id="remind-r0rem7" style="opacity:0;color:#FFFFFF;font-weight:800">Call now</div><!--remind-slot-0-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="remind-r0stu0" style="font-weight:600">Riya Sharma</div><!--remind-slot-0-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="remind-r0cls0" style="">9th</div><!--remind-slot-0-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="remind-r0sch0" style="">Sophia</div><!--remind-slot-0-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="remind-r0ph0" style="">98290 11223</div><!--remind-slot-0-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="remind-r0st0" style="">Interested</div><!--remind-slot-0-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="remind-r0c10" style="">Mother picked up. Interested, call after 25th.</div><!--remind-slot-0-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="remind-r0c20" style=""></div><!--remind-slot-0-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="remind-r0dt0" style="">26-Dec-26</div><!--remind-slot-0-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="remind-r0tm0" style="">5:00 pm</div><!--remind-slot-0-tm--></div>
+</div>
+<div class="rw" id="remind-rw1" style="top:216px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="remind-ov1" style="background:#FFF2CC;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="remind-r1rem0" style="color:#1F2937;font-weight:700">No next call set</div><div class="ly" id="remind-r1rem3" style="opacity:0;color:#1F2937;font-weight:700">Overdue</div><!--remind-slot-1-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="remind-r1stu0" style="font-weight:600">Aarav Mathur</div><!--remind-slot-1-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="remind-r1cls0" style="">10th</div><!--remind-slot-1-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="remind-r1sch0" style="">MPS</div><!--remind-slot-1-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="remind-r1ph0" style="">94141 55678</div><!--remind-slot-1-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="remind-r1st0" style="">Demo Booked</div><!--remind-slot-1-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="remind-r1c10" style="">DNP</div><!--remind-slot-1-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="remind-r1c20" style="">Father busy, call 5 pm</div><!--remind-slot-1-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="remind-r1dt0" style=""></div><div class="ly" id="remind-r1dt2" style="opacity:0;">25-Dec-26</div><!--remind-slot-1-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="remind-r1tm0" style=""></div><!--remind-slot-1-tm--></div>
+</div>
+<div class="rw" id="remind-rw2" style="top:280px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="remind-ov2" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="remind-r2rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--remind-slot-2-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="remind-r2stu0" style="font-weight:600">Kavya Jain</div><!--remind-slot-2-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="remind-r2cls0" style="">8th</div><!--remind-slot-2-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="remind-r2sch0" style="">MAPS</div><!--remind-slot-2-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="remind-r2ph0" style="">76650 33412</div><!--remind-slot-2-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="remind-r2st0" style="">New</div><!--remind-slot-2-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="remind-r2c10" style=""></div><!--remind-slot-2-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="remind-r2c20" style=""></div><!--remind-slot-2-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="remind-r2dt0" style=""></div><!--remind-slot-2-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="remind-r2tm0" style=""></div><!--remind-slot-2-tm--></div>
+</div>
+<div class="rw" id="remind-rw3" style="top:344px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="remind-ov3" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="remind-r3rem0" style="color:#1F2937;font-weight:700">New – call today</div><div class="ly" id="remind-r3rem6" style="opacity:0;color:#1F2937;font-weight:700">Due today</div><!--remind-slot-3-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="remind-r3stu0" style="font-weight:600">Ishaan Gupta</div><!--remind-slot-3-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="remind-r3cls0" style="">10th</div><!--remind-slot-3-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="remind-r3sch0" style="">St. Anselm&#x27;s</div><!--remind-slot-3-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="remind-r3ph0" style="">98281 77890</div><!--remind-slot-3-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="remind-r3st0" style="">Follow Up</div><!--remind-slot-3-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="remind-r3c10" style=""></div><!--remind-slot-3-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="remind-r3c20" style=""></div><!--remind-slot-3-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="remind-r3dt0" style=""></div><div class="ly" id="remind-r3dt4" style="opacity:0;">26-Dec-26</div><!--remind-slot-3-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="remind-r3tm0" style=""></div><div class="ly" id="remind-r3tm5" style="opacity:0;">7:30 pm</div><!--remind-slot-3-tm--></div>
+</div>
+<div class="rw" id="remind-rw4" style="top:408px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="remind-ov4" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="remind-r4rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--remind-slot-4-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="remind-r4stu0" style="font-weight:600">Meera Rathore</div><!--remind-slot-4-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="remind-r4cls0" style="">9th</div><!--remind-slot-4-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="remind-r4sch0" style="">KV-1</div><!--remind-slot-4-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="remind-r4ph0" style="">80030 44521</div><!--remind-slot-4-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="remind-r4st0" style="">New</div><!--remind-slot-4-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="remind-r4c10" style=""></div><!--remind-slot-4-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="remind-r4c20" style=""></div><!--remind-slot-4-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="remind-r4dt0" style=""></div><!--remind-slot-4-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="remind-r4tm0" style=""></div><!--remind-slot-4-tm--></div>
+</div>
+<div class="rw" id="remind-rw5" style="top:472px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="remind-ov5" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="remind-r5rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--remind-slot-5-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="remind-r5stu0" style="font-weight:600">Dev Chouhan</div><!--remind-slot-5-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="remind-r5cls0" style="">8th</div><!--remind-slot-5-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="remind-r5sch0" style="">Aryaan</div><!--remind-slot-5-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="remind-r5ph0" style="">93520 66104</div><!--remind-slot-5-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="remind-r5st0" style="">New</div><!--remind-slot-5-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="remind-r5c10" style=""></div><!--remind-slot-5-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="remind-r5c20" style=""></div><!--remind-slot-5-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="remind-r5dt0" style=""></div><!--remind-slot-5-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="remind-r5tm0" style=""></div><!--remind-slot-5-tm--></div>
+</div>
+<div class="tabs">
+<div class="tab" id="remind-tab-Start"><div class="on" id="remind-ton-Start" style="opacity:0"></div><span>Start Here</span></div>
+<div class="tab" id="remind-tab-Shetal"><div class="on" id="remind-ton-Shetal" style="opacity:1"></div><span>Shetal</span></div>
+<div class="tab" id="remind-tab-Muskan"><div class="on" id="remind-ton-Muskan" style="opacity:0"></div><span>Muskan</span></div>
+<div class="tab" id="remind-tab-Krishna"><div class="on" id="remind-ton-Krishna" style="opacity:0"></div><span>Krishna</span></div>
+<div class="tab" id="remind-tab-Leads"><div class="on" id="remind-ton-Leads" style="opacity:0"></div><span>Leads</span></div>
+<div class="tab" id="remind-tab-Pipeline"><div class="on" id="remind-ton-Pipeline" style="opacity:0"></div><span>Pipeline</span></div>
+</div></div>
+<div class="cur" id="remind-cur"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M3 2 L3 20 L8 15.5 L11.5 22.5 L14.5 21 L11 14 L18 14 Z" fill="#111827" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="rip" id="remind-rip"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.set("#remind-cur",{x:1185.0,y:612.0,opacity:1},0);
+    tl.set("#remind-rip",{opacity:0,scale:0.3},0);
+    tl.to("#remind-cur",{opacity:0,duration:0.3},0.2);
+    tl.fromTo("#remind-cap1",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.2);
+    tl.to("#remind-cap1",{opacity:0,y:-16,duration:0.35,ease:"power2.in"},3.6);
+    tl.fromTo("#remind-clk",{opacity:0,y:-10},{opacity:1,y:0,duration:0.4},0.6);
+    tl.to("#remind-r1dt0",{opacity:0,duration:0.2},1.0);tl.to("#remind-r1dt2",{opacity:1,duration:0.25},1.0);
+    tl.to("#remind-r1rem0",{opacity:0,duration:0.2},1.0);tl.to("#remind-r1rem3",{opacity:1,duration:0.25},1.0);
+    tl.to("#remind-ov1",{backgroundColor:"#F5CCCC",opacity:1,duration:0.4},1.0);
+    tl.to("#remind-rw1",{color:"#1F2937",duration:0.3},1.0);
+    tl.to("#remind-r3dt0",{opacity:0,duration:0.2},1.0);tl.to("#remind-r3dt4",{opacity:1,duration:0.25},1.0);
+    tl.to("#remind-r3tm0",{opacity:0,duration:0.2},1.0);tl.to("#remind-r3tm5",{opacity:1,duration:0.25},1.0);
+    tl.to("#remind-r3rem0",{opacity:0,duration:0.2},1.0);tl.to("#remind-r3rem6",{opacity:1,duration:0.25},1.0);
+    tl.to("#remind-ov3",{backgroundColor:"#FBE4CD",opacity:1,duration:0.4},1.0);
+    tl.to("#remind-rw3",{color:"#1F2937",duration:0.3},1.0);
+    tl.to("#remind-c1",{opacity:0,duration:0.15},3.0);tl.to("#remind-c2",{opacity:1,duration:0.15},3.0);
+    tl.to("#remind-r0rem0",{opacity:0,duration:0.2},3.2);tl.to("#remind-r0rem7",{opacity:1,duration:0.25},3.2);
+    tl.to("#remind-ov0",{backgroundColor:"#CC0000",opacity:1,duration:0.4},3.2);
+    tl.to("#remind-rw0",{color:"#FFFFFF",duration:0.3},3.2);
+    tl.to("#remind-ban",{backgroundColor:"#CC0000",color:"#FFFFFF",duration:0.3},3.2);
+    tl.to("#remind-bant",{opacity:0,duration:0.15},3.2);
+    tl.to("#remind-bann",{opacity:1,duration:0.25},3.35);
+    tl.fromTo("#remind-rw0",{scale:1},{scale:1.012,duration:0.3,yoyo:true,repeat:15,transformOrigin:"50% 50%"},3.4);
+    tl.fromTo("#remind-cap8",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},4.0);
+    tl.to("#remind-cap8",{opacity:0,y:-16,duration:0.35,ease:"power2.in"},8.4);
+    tl.fromTo("#remind-cap9",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},8.8);
+    tl.to("#remind-leg",{opacity:1,duration:0.35},8.9);
+    tl.fromTo("#remind-lg0",{opacity:0,x:-30},{opacity:1,x:0,duration:0.4,ease:"power3.out"},9.3);
+    tl.fromTo("#remind-lg1",{opacity:0,x:-30},{opacity:1,x:0,duration:0.4,ease:"power3.out"},10.05);
+    tl.fromTo("#remind-lg2",{opacity:0,x:-30},{opacity:1,x:0,duration:0.4,ease:"power3.out"},10.8);
+    tl.fromTo("#remind-lg3",{opacity:0,x:-30},{opacity:1,x:0,duration:0.4,ease:"power3.out"},11.55);
+    tl.fromTo("#remind-lg4",{opacity:0,x:-30},{opacity:1,x:0,duration:0.4,ease:"power3.out"},12.3);
+    tl.set({},{},14.99);
+    window.__timelines["remind"] = tl;
+  </script>
+</template>

@@ -1,0 +1,198 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; background:#EEF1F5; font-family:Inter, sans-serif; color:#1F2937; overflow:hidden; }
+.cap { position:absolute; left:100px; top:66px; width:1500px; z-index:35; }
+.cap .k { font-size:26px; font-weight:700; letter-spacing:.12em; color:#15803D; text-transform:uppercase; }
+.cap .h { font-size:64px; font-weight:800; letter-spacing:-.02em; margin-top:10px; line-height:1.05; }
+.cap .s { font-size:34px; font-weight:500; color:#4B5563; margin-top:14px; }
+.sheet { position:absolute; left:100px; top:300px; width:1720px; height:700px; background:#fff; border-radius:14px; box-shadow:0 18px 50px rgba(15,23,42,.14); overflow:hidden; }
+.tbar { position:absolute; left:0; top:0; width:1720px; height:50px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; display:flex; align-items:center; padding-left:20px; font-size:22px; font-weight:600; color:#334155; }
+.tbar i { width:24px; height:30px; background:#16A34A; border-radius:4px; margin-right:14px; display:block; }
+.banner { position:absolute; left:0; top:50px; width:1720px; height:46px; background:#D9EAFF; font-size:22px; font-weight:700; display:flex; align-items:center; padding-left:20px; }
+.hd { position:absolute; top:96px; height:56px; background:#424242; color:#fff; font-size:19px; font-weight:700; display:flex; align-items:center; padding-left:14px; border-right:1px solid #5b5b5b; }
+.hd.g { background:#228C4D; }
+.rw { position:absolute; left:0; width:1720px; height:64px; }
+.rw .base { position:absolute; inset:0; background:#fff; border-bottom:1px solid #E5E7EB; }
+.rw .gr { position:absolute; top:0; height:63px; background:#F2FFF2; }
+.rw .ov { position:absolute; inset:0 0 1px 0; opacity:0; }
+.cl { position:absolute; top:0; height:64px; display:flex; align-items:center; padding:0 14px; font-size:21px; line-height:1.15; border-right:1px solid #EEF0F2; overflow:hidden; }
+.ly { position:absolute; left:14px; right:10px; top:0; bottom:0; display:flex; align-items:center; }
+.grid { position:absolute; left:0; width:1720px; height:64px; border-bottom:1px solid #F1F2F4; }
+.tabs { position:absolute; left:0; bottom:0; width:1720px; height:50px; background:#F1F3F4; border-top:1px solid #DADCE0; display:flex; align-items:flex-end; padding-left:20px; gap:6px; }
+.tab { height:40px; padding:0 22px; display:flex; align-items:center; font-size:20px; color:#3C4043; border-radius:8px 8px 0 0; position:relative; }
+.tab .on { position:absolute; inset:0; background:#fff; border-radius:8px 8px 0 0; border-bottom:4px solid #16A34A; opacity:0; }
+.tab span { position:relative; }
+.cur { position:absolute; left:0; top:0; width:40px; height:40px; z-index:50; }
+.rip { position:absolute; left:0; top:0; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; border:4px solid #16A34A; opacity:0; z-index:49; }
+.pop { position:absolute; background:#fff; border-radius:10px; box-shadow:0 14px 40px rgba(15,23,42,.25); z-index:40; opacity:0; }
+.chip { position:absolute; display:flex; align-items:center; gap:14px; font-size:26px; font-weight:600; opacity:0; }
+.chip b { display:block; padding:8px 18px; border-radius:8px; font-size:24px; }
+
+
+  </style>
+  <div id="root" data-composition-id="tabs" data-width="1920" data-height="1080">
+<div class="cap" id="tabs-cap1" style="opacity:0"><div class="k">Start</div><div class="h">Open your own tab</div><div class="s">Shetal, Muskan or Krishna: only your leads are there.</div></div>
+<div class="cap" id="tabs-cap2" style="opacity:0"><div class="k">Your list</div><div class="h">Every student has one row</div><div class="s">Name, class, school, phone. Rows never move.</div></div>
+<div class="sheet" id="tabs-sheet">
+<div class="tbar"><i></i>IPA Telecalling Tracker</div>
+<div class="banner" id="tabs-ban" style="background:#D9EAFF;color:#1F2937"><span id="tabs-bant">No timed calls left for today.</span><span id="tabs-bann" style="position:absolute;left:20px;opacity:0"></span></div>
+<div class="hd" id="tabs-hd-rem" style="left:0px;width:200px">Reminder<span id="tabs-farrow" style="margin-left:auto;margin-right:12px;font-size:16px;opacity:.9">▼</span></div>
+<div class="hd" style="left:200px;width:190px">Student</div>
+<div class="hd" style="left:390px;width:70px">Class</div>
+<div class="hd" style="left:460px;width:140px">School</div>
+<div class="hd" style="left:600px;width:170px">Phone 1</div>
+<div class="hd g" style="left:770px;width:160px">Status</div>
+<div class="hd g" style="left:930px;width:310px">Call 1 Notes</div>
+<div class="hd g" style="left:1240px;width:230px">Call 2 Notes</div>
+<div class="hd g" style="left:1470px;width:130px">Next Call Date</div>
+<div class="hd g" style="left:1600px;width:120px">Next Call Time</div>
+<div class="grid" style="top:536px"></div>
+<div class="rw" id="tabs-rw0" style="top:152px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="tabs-ov0" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="tabs-r0rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--tabs-slot-0-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="tabs-r0stu0" style="font-weight:600">Riya Sharma</div><!--tabs-slot-0-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="tabs-r0cls0" style="">9th</div><!--tabs-slot-0-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="tabs-r0sch0" style="">Sophia</div><!--tabs-slot-0-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="tabs-r0ph0" style="">98290 11223</div><!--tabs-slot-0-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="tabs-r0st0" style="">New</div><!--tabs-slot-0-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="tabs-r0c10" style=""></div><!--tabs-slot-0-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="tabs-r0c20" style=""></div><!--tabs-slot-0-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="tabs-r0dt0" style=""></div><!--tabs-slot-0-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="tabs-r0tm0" style=""></div><!--tabs-slot-0-tm--></div>
+</div>
+<div class="rw" id="tabs-rw1" style="top:216px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="tabs-ov1" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="tabs-r1rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--tabs-slot-1-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="tabs-r1stu0" style="font-weight:600">Aarav Mathur</div><!--tabs-slot-1-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="tabs-r1cls0" style="">10th</div><!--tabs-slot-1-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="tabs-r1sch0" style="">MPS</div><!--tabs-slot-1-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="tabs-r1ph0" style="">94141 55678</div><!--tabs-slot-1-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="tabs-r1st0" style="">Demo Booked</div><!--tabs-slot-1-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="tabs-r1c10" style=""></div><!--tabs-slot-1-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="tabs-r1c20" style=""></div><!--tabs-slot-1-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="tabs-r1dt0" style=""></div><!--tabs-slot-1-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="tabs-r1tm0" style=""></div><!--tabs-slot-1-tm--></div>
+</div>
+<div class="rw" id="tabs-rw2" style="top:280px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="tabs-ov2" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="tabs-r2rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--tabs-slot-2-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="tabs-r2stu0" style="font-weight:600">Kavya Jain</div><!--tabs-slot-2-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="tabs-r2cls0" style="">8th</div><!--tabs-slot-2-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="tabs-r2sch0" style="">MAPS</div><!--tabs-slot-2-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="tabs-r2ph0" style="">76650 33412</div><!--tabs-slot-2-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="tabs-r2st0" style="">New</div><!--tabs-slot-2-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="tabs-r2c10" style=""></div><!--tabs-slot-2-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="tabs-r2c20" style=""></div><!--tabs-slot-2-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="tabs-r2dt0" style=""></div><!--tabs-slot-2-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="tabs-r2tm0" style=""></div><!--tabs-slot-2-tm--></div>
+</div>
+<div class="rw" id="tabs-rw3" style="top:344px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="tabs-ov3" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="tabs-r3rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--tabs-slot-3-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="tabs-r3stu0" style="font-weight:600">Ishaan Gupta</div><!--tabs-slot-3-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="tabs-r3cls0" style="">10th</div><!--tabs-slot-3-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="tabs-r3sch0" style="">St. Anselm&#x27;s</div><!--tabs-slot-3-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="tabs-r3ph0" style="">98281 77890</div><!--tabs-slot-3-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="tabs-r3st0" style="">Follow Up</div><!--tabs-slot-3-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="tabs-r3c10" style=""></div><!--tabs-slot-3-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="tabs-r3c20" style=""></div><!--tabs-slot-3-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="tabs-r3dt0" style=""></div><!--tabs-slot-3-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="tabs-r3tm0" style=""></div><!--tabs-slot-3-tm--></div>
+</div>
+<div class="rw" id="tabs-rw4" style="top:408px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="tabs-ov4" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="tabs-r4rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--tabs-slot-4-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="tabs-r4stu0" style="font-weight:600">Meera Rathore</div><!--tabs-slot-4-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="tabs-r4cls0" style="">9th</div><!--tabs-slot-4-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="tabs-r4sch0" style="">KV-1</div><!--tabs-slot-4-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="tabs-r4ph0" style="">80030 44521</div><!--tabs-slot-4-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="tabs-r4st0" style="">New</div><!--tabs-slot-4-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="tabs-r4c10" style=""></div><!--tabs-slot-4-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="tabs-r4c20" style=""></div><!--tabs-slot-4-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="tabs-r4dt0" style=""></div><!--tabs-slot-4-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="tabs-r4tm0" style=""></div><!--tabs-slot-4-tm--></div>
+</div>
+<div class="rw" id="tabs-rw5" style="top:472px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="tabs-ov5" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="tabs-r5rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--tabs-slot-5-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="tabs-r5stu0" style="font-weight:600">Dev Chouhan</div><!--tabs-slot-5-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="tabs-r5cls0" style="">8th</div><!--tabs-slot-5-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="tabs-r5sch0" style="">Aryaan</div><!--tabs-slot-5-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="tabs-r5ph0" style="">93520 66104</div><!--tabs-slot-5-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="tabs-r5st0" style="">New</div><!--tabs-slot-5-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="tabs-r5c10" style=""></div><!--tabs-slot-5-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="tabs-r5c20" style=""></div><!--tabs-slot-5-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="tabs-r5dt0" style=""></div><!--tabs-slot-5-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="tabs-r5tm0" style=""></div><!--tabs-slot-5-tm--></div>
+</div>
+<div class="tabs">
+<div class="tab" id="tabs-tab-Start"><div class="on" id="tabs-ton-Start" style="opacity:0"></div><span>Start Here</span></div>
+<div class="tab" id="tabs-tab-Shetal"><div class="on" id="tabs-ton-Shetal" style="opacity:0"></div><span>Shetal</span></div>
+<div class="tab" id="tabs-tab-Muskan"><div class="on" id="tabs-ton-Muskan" style="opacity:0"></div><span>Muskan</span></div>
+<div class="tab" id="tabs-tab-Krishna"><div class="on" id="tabs-ton-Krishna" style="opacity:0"></div><span>Krishna</span></div>
+<div class="tab" id="tabs-tab-Leads"><div class="on" id="tabs-ton-Leads" style="opacity:0"></div><span>Leads</span></div>
+<div class="tab" id="tabs-tab-Pipeline"><div class="on" id="tabs-ton-Pipeline" style="opacity:0"></div><span>Pipeline</span></div>
+</div></div>
+<div class="cur" id="tabs-cur"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M3 2 L3 20 L8 15.5 L11.5 22.5 L14.5 21 L11 14 L18 14 Z" fill="#111827" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="rip" id="tabs-rip"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#tabs-sheet",{opacity:0,y:60},{opacity:1,y:0,duration:0.7,ease:"power3.out"},0);
+    tl.fromTo("#tabs-cap1",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.3);
+    tl.to("#tabs-cap1",{opacity:0,y:-16,duration:0.35,ease:"power2.in"},4.4);
+    tl.set("#tabs-cur",{x:1300,y:900,opacity:0},0);
+    tl.set("#tabs-rip",{opacity:0,scale:0.3},0);
+    tl.to("#tabs-cur",{opacity:1,duration:0.3},0.6);
+    tl.to("#tabs-cur",{x:330,y:970,duration:1.0,ease:"power2.inOut"},1.2);
+    tl.fromTo("#tabs-rip",{x:334,y:974,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.45,ease:"power2.out"},2.25);
+    tl.fromTo("#tabs-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},2.25);
+    tl.to("#tabs-ton-Shetal",{opacity:1,duration:0.25},2.3);
+    tl.fromTo("#tabs-cap2",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},4.8);
+    tl.fromTo("#tabs-rw0",{x:0},{x:10,duration:0.18,yoyo:true,repeat:1,ease:"power1.inOut"},5.4);
+    tl.fromTo("#tabs-rw1",{x:0},{x:10,duration:0.18,yoyo:true,repeat:1,ease:"power1.inOut"},5.62);
+    tl.fromTo("#tabs-rw2",{x:0},{x:10,duration:0.18,yoyo:true,repeat:1,ease:"power1.inOut"},5.840000000000001);
+    tl.fromTo("#tabs-rw3",{x:0},{x:10,duration:0.18,yoyo:true,repeat:1,ease:"power1.inOut"},6.0600000000000005);
+    tl.fromTo("#tabs-rw4",{x:0},{x:10,duration:0.18,yoyo:true,repeat:1,ease:"power1.inOut"},6.28);
+    tl.fromTo("#tabs-rw5",{x:0},{x:10,duration:0.18,yoyo:true,repeat:1,ease:"power1.inOut"},6.5);
+    tl.to("#tabs-cur",{x:395.0,y:484.0,duration:1.2,ease:"power2.inOut"},5.6);
+    tl.to("#tabs-cur",{x:630.0,y:484.0,duration:0.9,ease:"power2.inOut"},7.0);
+    tl.set({},{},8.99);
+    window.__timelines["tabs"] = tl;
+  </script>
+</template>

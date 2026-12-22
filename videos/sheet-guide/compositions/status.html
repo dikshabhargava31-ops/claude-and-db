@@ -1,0 +1,193 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; background:#EEF1F5; font-family:Inter, sans-serif; color:#1F2937; overflow:hidden; }
+.cap { position:absolute; left:100px; top:66px; width:1500px; z-index:35; }
+.cap .k { font-size:26px; font-weight:700; letter-spacing:.12em; color:#15803D; text-transform:uppercase; }
+.cap .h { font-size:64px; font-weight:800; letter-spacing:-.02em; margin-top:10px; line-height:1.05; }
+.cap .s { font-size:34px; font-weight:500; color:#4B5563; margin-top:14px; }
+.sheet { position:absolute; left:100px; top:300px; width:1720px; height:700px; background:#fff; border-radius:14px; box-shadow:0 18px 50px rgba(15,23,42,.14); overflow:hidden; }
+.tbar { position:absolute; left:0; top:0; width:1720px; height:50px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; display:flex; align-items:center; padding-left:20px; font-size:22px; font-weight:600; color:#334155; }
+.tbar i { width:24px; height:30px; background:#16A34A; border-radius:4px; margin-right:14px; display:block; }
+.banner { position:absolute; left:0; top:50px; width:1720px; height:46px; background:#D9EAFF; font-size:22px; font-weight:700; display:flex; align-items:center; padding-left:20px; }
+.hd { position:absolute; top:96px; height:56px; background:#424242; color:#fff; font-size:19px; font-weight:700; display:flex; align-items:center; padding-left:14px; border-right:1px solid #5b5b5b; }
+.hd.g { background:#228C4D; }
+.rw { position:absolute; left:0; width:1720px; height:64px; }
+.rw .base { position:absolute; inset:0; background:#fff; border-bottom:1px solid #E5E7EB; }
+.rw .gr { position:absolute; top:0; height:63px; background:#F2FFF2; }
+.rw .ov { position:absolute; inset:0 0 1px 0; opacity:0; }
+.cl { position:absolute; top:0; height:64px; display:flex; align-items:center; padding:0 14px; font-size:21px; line-height:1.15; border-right:1px solid #EEF0F2; overflow:hidden; }
+.ly { position:absolute; left:14px; right:10px; top:0; bottom:0; display:flex; align-items:center; }
+.grid { position:absolute; left:0; width:1720px; height:64px; border-bottom:1px solid #F1F2F4; }
+.tabs { position:absolute; left:0; bottom:0; width:1720px; height:50px; background:#F1F3F4; border-top:1px solid #DADCE0; display:flex; align-items:flex-end; padding-left:20px; gap:6px; }
+.tab { height:40px; padding:0 22px; display:flex; align-items:center; font-size:20px; color:#3C4043; border-radius:8px 8px 0 0; position:relative; }
+.tab .on { position:absolute; inset:0; background:#fff; border-radius:8px 8px 0 0; border-bottom:4px solid #16A34A; opacity:0; }
+.tab span { position:relative; }
+.cur { position:absolute; left:0; top:0; width:40px; height:40px; z-index:50; }
+.rip { position:absolute; left:0; top:0; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; border:4px solid #16A34A; opacity:0; z-index:49; }
+.pop { position:absolute; background:#fff; border-radius:10px; box-shadow:0 14px 40px rgba(15,23,42,.25); z-index:40; opacity:0; }
+.chip { position:absolute; display:flex; align-items:center; gap:14px; font-size:26px; font-weight:600; opacity:0; }
+.chip b { display:block; padding:8px 18px; border-radius:8px; font-size:24px; }
+
+
+  </style>
+  <div id="root" data-composition-id="status" data-width="1920" data-height="1080">
+<div class="cap" id="status-cap1" style="opacity:0"><div class="k">Step 3 of 3</div><div class="h">Stage changed? Change Status</div><div class="s">Pick it from the dropdown.</div></div>
+<div class="sheet" id="status-sheet">
+<div class="tbar"><i></i>IPA Telecalling Tracker</div>
+<div class="banner" id="status-ban" style="background:#D9EAFF;color:#1F2937"><span id="status-bant">No timed calls left for today.</span><span id="status-bann" style="position:absolute;left:20px;opacity:0"></span></div>
+<div class="hd" id="status-hd-rem" style="left:0px;width:200px">Reminder<span id="status-farrow" style="margin-left:auto;margin-right:12px;font-size:16px;opacity:.9">▼</span></div>
+<div class="hd" style="left:200px;width:190px">Student</div>
+<div class="hd" style="left:390px;width:70px">Class</div>
+<div class="hd" style="left:460px;width:140px">School</div>
+<div class="hd" style="left:600px;width:170px">Phone 1</div>
+<div class="hd g" style="left:770px;width:160px">Status</div>
+<div class="hd g" style="left:930px;width:310px">Call 1 Notes</div>
+<div class="hd g" style="left:1240px;width:230px">Call 2 Notes</div>
+<div class="hd g" style="left:1470px;width:130px">Next Call Date</div>
+<div class="hd g" style="left:1600px;width:120px">Next Call Time</div>
+<div class="grid" style="top:536px"></div>
+<div class="rw" id="status-rw0" style="top:152px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="status-ov0" style="background:#fff;opacity:0"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="status-r0rem0" style="color:#1F2937;font-weight:700">Upcoming</div><!--status-slot-0-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="status-r0stu0" style="font-weight:600">Riya Sharma</div><!--status-slot-0-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="status-r0cls0" style="">9th</div><!--status-slot-0-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="status-r0sch0" style="">Sophia</div><!--status-slot-0-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="status-r0ph0" style="">98290 11223</div><!--status-slot-0-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="status-r0st0" style="">New</div><div class="ly" id="status-r0st2" style="opacity:0;font-weight:700">Interested</div><!--status-slot-0-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="status-r0c10" style="">Mother picked up. Interested, call after 25th.</div><!--status-slot-0-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="status-r0c20" style=""></div><!--status-slot-0-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="status-r0dt0" style="">26-Dec-26</div><!--status-slot-0-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="status-r0tm0" style="">5:00 pm</div><!--status-slot-0-tm--></div>
+</div>
+<div class="rw" id="status-rw1" style="top:216px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="status-ov1" style="background:#FFF2CC;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="status-r1rem0" style="color:#1F2937;font-weight:700">No next call set</div><!--status-slot-1-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="status-r1stu0" style="font-weight:600">Aarav Mathur</div><!--status-slot-1-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="status-r1cls0" style="">10th</div><!--status-slot-1-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="status-r1sch0" style="">MPS</div><!--status-slot-1-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="status-r1ph0" style="">94141 55678</div><!--status-slot-1-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="status-r1st0" style="">Demo Booked</div><!--status-slot-1-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="status-r1c10" style="">DNP</div><!--status-slot-1-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="status-r1c20" style="">Father busy, call 5 pm</div><!--status-slot-1-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="status-r1dt0" style=""></div><!--status-slot-1-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="status-r1tm0" style=""></div><!--status-slot-1-tm--></div>
+</div>
+<div class="rw" id="status-rw2" style="top:280px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="status-ov2" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="status-r2rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--status-slot-2-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="status-r2stu0" style="font-weight:600">Kavya Jain</div><!--status-slot-2-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="status-r2cls0" style="">8th</div><!--status-slot-2-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="status-r2sch0" style="">MAPS</div><!--status-slot-2-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="status-r2ph0" style="">76650 33412</div><!--status-slot-2-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="status-r2st0" style="">New</div><!--status-slot-2-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="status-r2c10" style=""></div><!--status-slot-2-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="status-r2c20" style=""></div><!--status-slot-2-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="status-r2dt0" style=""></div><!--status-slot-2-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="status-r2tm0" style=""></div><!--status-slot-2-tm--></div>
+</div>
+<div class="rw" id="status-rw3" style="top:344px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="status-ov3" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="status-r3rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--status-slot-3-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="status-r3stu0" style="font-weight:600">Ishaan Gupta</div><!--status-slot-3-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="status-r3cls0" style="">10th</div><!--status-slot-3-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="status-r3sch0" style="">St. Anselm&#x27;s</div><!--status-slot-3-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="status-r3ph0" style="">98281 77890</div><!--status-slot-3-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="status-r3st0" style="">Follow Up</div><!--status-slot-3-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="status-r3c10" style=""></div><!--status-slot-3-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="status-r3c20" style=""></div><!--status-slot-3-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="status-r3dt0" style=""></div><!--status-slot-3-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="status-r3tm0" style=""></div><!--status-slot-3-tm--></div>
+</div>
+<div class="rw" id="status-rw4" style="top:408px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="status-ov4" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="status-r4rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--status-slot-4-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="status-r4stu0" style="font-weight:600">Meera Rathore</div><!--status-slot-4-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="status-r4cls0" style="">9th</div><!--status-slot-4-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="status-r4sch0" style="">KV-1</div><!--status-slot-4-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="status-r4ph0" style="">80030 44521</div><!--status-slot-4-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="status-r4st0" style="">New</div><!--status-slot-4-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="status-r4c10" style=""></div><!--status-slot-4-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="status-r4c20" style=""></div><!--status-slot-4-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="status-r4dt0" style=""></div><!--status-slot-4-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="status-r4tm0" style=""></div><!--status-slot-4-tm--></div>
+</div>
+<div class="rw" id="status-rw5" style="top:472px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="status-ov5" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="status-r5rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--status-slot-5-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="status-r5stu0" style="font-weight:600">Dev Chouhan</div><!--status-slot-5-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="status-r5cls0" style="">8th</div><!--status-slot-5-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="status-r5sch0" style="">Aryaan</div><!--status-slot-5-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="status-r5ph0" style="">93520 66104</div><!--status-slot-5-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="status-r5st0" style="">New</div><!--status-slot-5-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="status-r5c10" style=""></div><!--status-slot-5-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="status-r5c20" style=""></div><!--status-slot-5-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="status-r5dt0" style=""></div><!--status-slot-5-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="status-r5tm0" style=""></div><!--status-slot-5-tm--></div>
+</div>
+<div class="tabs">
+<div class="tab" id="status-tab-Start"><div class="on" id="status-ton-Start" style="opacity:0"></div><span>Start Here</span></div>
+<div class="tab" id="status-tab-Shetal"><div class="on" id="status-ton-Shetal" style="opacity:1"></div><span>Shetal</span></div>
+<div class="tab" id="status-tab-Muskan"><div class="on" id="status-ton-Muskan" style="opacity:0"></div><span>Muskan</span></div>
+<div class="tab" id="status-tab-Krishna"><div class="on" id="status-ton-Krishna" style="opacity:0"></div><span>Krishna</span></div>
+<div class="tab" id="status-tab-Leads"><div class="on" id="status-ton-Leads" style="opacity:0"></div><span>Leads</span></div>
+<div class="tab" id="status-tab-Pipeline"><div class="on" id="status-ton-Pipeline" style="opacity:0"></div><span>Pipeline</span></div>
+</div></div>
+<div class="cur" id="status-cur"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M3 2 L3 20 L8 15.5 L11.5 22.5 L14.5 21 L11 14 L18 14 Z" fill="#111827" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="rip" id="status-rip"></div>
+<div class="pop" data-layout-allow-occlusion data-layout-allow-overlap id="status-dd" style="left:870px;top:516px;width:220px;padding:6px 0"><div id="status-o0" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">New</div><div id="status-o1" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">Contacted</div><div id="status-o2" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">Interested</div><div id="status-o3" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">Demo Booked</div><div id="status-o4" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">Demo Done</div><div id="status-o5" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">Trial</div><div id="status-o6" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">Follow Up</div><div id="status-o7" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">Admission Done</div><div id="status-o8" style="height:40px;display:flex;align-items:center;padding-left:18px;font-size:20px">Lost</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.set("#status-cur",{x:1760.0,y:484.0,opacity:1},0);
+    tl.set("#status-rip",{opacity:0,scale:0.3},0);
+    tl.fromTo("#status-cap1",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.2);
+    tl.to("#status-cur",{x:930.0,y:478.0,duration:0.9,ease:"power2.inOut"},0.9);
+    tl.fromTo("#status-rip",{x:934.0,y:482.0,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.45,ease:"power2.out"},1.85);
+    tl.fromTo("#status-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},1.85);
+    tl.fromTo("#status-dd",{opacity:0,y:-10},{opacity:1,y:0,duration:0.25},1.9500000000000002);
+    tl.to("#status-cur",{x:960,y:616,duration:0.8,ease:"power2.inOut"},2.45);
+    tl.to("#status-o2",{backgroundColor:"#DCFCE7",duration:0.15},3.2);
+    tl.fromTo("#status-rip",{x:964,y:620,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.45,ease:"power2.out"},3.35);
+    tl.fromTo("#status-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},3.35);
+    tl.to("#status-dd",{opacity:0,duration:0.2},3.6);
+    tl.to("#status-r0st0",{opacity:0,duration:0.2},3.6);tl.to("#status-r0st2",{opacity:1,duration:0.25},3.6);
+    tl.to("#status-cur",{x:1185.0,y:612.0,duration:1.2,ease:"power2.inOut"},4.25);
+    tl.set({},{},7.99);
+    window.__timelines["status"] = tl;
+  </script>
+</template>

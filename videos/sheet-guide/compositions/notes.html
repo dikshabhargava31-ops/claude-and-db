@@ -1,0 +1,210 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; background:#EEF1F5; font-family:Inter, sans-serif; color:#1F2937; overflow:hidden; }
+.cap { position:absolute; left:100px; top:66px; width:1500px; z-index:35; }
+.cap .k { font-size:26px; font-weight:700; letter-spacing:.12em; color:#15803D; text-transform:uppercase; }
+.cap .h { font-size:64px; font-weight:800; letter-spacing:-.02em; margin-top:10px; line-height:1.05; }
+.cap .s { font-size:34px; font-weight:500; color:#4B5563; margin-top:14px; }
+.sheet { position:absolute; left:100px; top:300px; width:1720px; height:700px; background:#fff; border-radius:14px; box-shadow:0 18px 50px rgba(15,23,42,.14); overflow:hidden; }
+.tbar { position:absolute; left:0; top:0; width:1720px; height:50px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; display:flex; align-items:center; padding-left:20px; font-size:22px; font-weight:600; color:#334155; }
+.tbar i { width:24px; height:30px; background:#16A34A; border-radius:4px; margin-right:14px; display:block; }
+.banner { position:absolute; left:0; top:50px; width:1720px; height:46px; background:#D9EAFF; font-size:22px; font-weight:700; display:flex; align-items:center; padding-left:20px; }
+.hd { position:absolute; top:96px; height:56px; background:#424242; color:#fff; font-size:19px; font-weight:700; display:flex; align-items:center; padding-left:14px; border-right:1px solid #5b5b5b; }
+.hd.g { background:#228C4D; }
+.rw { position:absolute; left:0; width:1720px; height:64px; }
+.rw .base { position:absolute; inset:0; background:#fff; border-bottom:1px solid #E5E7EB; }
+.rw .gr { position:absolute; top:0; height:63px; background:#F2FFF2; }
+.rw .ov { position:absolute; inset:0 0 1px 0; opacity:0; }
+.cl { position:absolute; top:0; height:64px; display:flex; align-items:center; padding:0 14px; font-size:21px; line-height:1.15; border-right:1px solid #EEF0F2; overflow:hidden; }
+.ly { position:absolute; left:14px; right:10px; top:0; bottom:0; display:flex; align-items:center; }
+.grid { position:absolute; left:0; width:1720px; height:64px; border-bottom:1px solid #F1F2F4; }
+.tabs { position:absolute; left:0; bottom:0; width:1720px; height:50px; background:#F1F3F4; border-top:1px solid #DADCE0; display:flex; align-items:flex-end; padding-left:20px; gap:6px; }
+.tab { height:40px; padding:0 22px; display:flex; align-items:center; font-size:20px; color:#3C4043; border-radius:8px 8px 0 0; position:relative; }
+.tab .on { position:absolute; inset:0; background:#fff; border-radius:8px 8px 0 0; border-bottom:4px solid #16A34A; opacity:0; }
+.tab span { position:relative; }
+.cur { position:absolute; left:0; top:0; width:40px; height:40px; z-index:50; }
+.rip { position:absolute; left:0; top:0; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; border:4px solid #16A34A; opacity:0; z-index:49; }
+.pop { position:absolute; background:#fff; border-radius:10px; box-shadow:0 14px 40px rgba(15,23,42,.25); z-index:40; opacity:0; }
+.chip { position:absolute; display:flex; align-items:center; gap:14px; font-size:26px; font-weight:600; opacity:0; }
+.chip b { display:block; padding:8px 18px; border-radius:8px; font-size:24px; }
+
+
+  </style>
+  <div id="root" data-composition-id="notes" data-width="1920" data-height="1080">
+<div class="cap" id="notes-cap1" style="opacity:0"><div class="k">Step 1 of 3</div><div class="h">After the call, write what happened</div><div class="s">Type it in the next empty Call Notes box.</div></div>
+<div class="cap" id="notes-cap4" style="opacity:0"><div class="k">No answer?</div><div class="h">Nobody picked up? Just write DNP.</div></div>
+<div class="cap" id="notes-cap7" style="opacity:0"><div class="k">Next call?</div><div class="h">Use the next box: Call 2, Call 3…</div><div class="s">Old notes stay, so the whole story is on one row.</div></div>
+<div class="sheet" id="notes-sheet">
+<div class="tbar"><i></i>IPA Telecalling Tracker</div>
+<div class="banner" id="notes-ban" style="background:#D9EAFF;color:#1F2937"><span id="notes-bant">No timed calls left for today.</span><span id="notes-bann" style="position:absolute;left:20px;opacity:0"></span></div>
+<div class="hd" id="notes-hd-rem" style="left:0px;width:200px">Reminder<span id="notes-farrow" style="margin-left:auto;margin-right:12px;font-size:16px;opacity:.9">▼</span></div>
+<div class="hd" style="left:200px;width:190px">Student</div>
+<div class="hd" style="left:390px;width:70px">Class</div>
+<div class="hd" style="left:460px;width:140px">School</div>
+<div class="hd" style="left:600px;width:170px">Phone 1</div>
+<div class="hd g" style="left:770px;width:160px">Status</div>
+<div class="hd g" style="left:930px;width:310px">Call 1 Notes</div>
+<div class="hd g" style="left:1240px;width:230px">Call 2 Notes</div>
+<div class="hd g" style="left:1470px;width:130px">Next Call Date</div>
+<div class="hd g" style="left:1600px;width:120px">Next Call Time</div>
+<div class="grid" style="top:536px"></div>
+<div class="rw" id="notes-rw0" style="top:152px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="notes-ov0" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="notes-r0rem0" style="color:#1F2937;font-weight:700">New – call today</div><div class="ly" id="notes-r0rem3" style="opacity:0;color:#1F2937;font-weight:700">No next call set</div><!--notes-slot-0-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="notes-r0stu0" style="font-weight:600">Riya Sharma</div><!--notes-slot-0-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="notes-r0cls0" style="">9th</div><!--notes-slot-0-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="notes-r0sch0" style="">Sophia</div><!--notes-slot-0-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="notes-r0ph0" style="">98290 11223</div><!--notes-slot-0-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="notes-r0st0" style="">New</div><!--notes-slot-0-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="notes-r0c10" style=""></div><div class="ly" id="notes-r0c12" style="opacity:0;"><span style="display:block"><span class="notes-ch2" style="opacity:0">M</span><span class="notes-ch2" style="opacity:0">o</span><span class="notes-ch2" style="opacity:0">t</span><span class="notes-ch2" style="opacity:0">h</span><span class="notes-ch2" style="opacity:0">e</span><span class="notes-ch2" style="opacity:0">r</span><span class="notes-ch2" style="opacity:0"> </span><span class="notes-ch2" style="opacity:0">p</span><span class="notes-ch2" style="opacity:0">i</span><span class="notes-ch2" style="opacity:0">c</span><span class="notes-ch2" style="opacity:0">k</span><span class="notes-ch2" style="opacity:0">e</span><span class="notes-ch2" style="opacity:0">d</span><span class="notes-ch2" style="opacity:0"> </span><span class="notes-ch2" style="opacity:0">u</span><span class="notes-ch2" style="opacity:0">p</span><span class="notes-ch2" style="opacity:0">.</span><span class="notes-ch2" style="opacity:0"> </span><span class="notes-ch2" style="opacity:0">I</span><span class="notes-ch2" style="opacity:0">n</span><span class="notes-ch2" style="opacity:0">t</span><span class="notes-ch2" style="opacity:0">e</span><span class="notes-ch2" style="opacity:0">r</span><span class="notes-ch2" style="opacity:0">e</span><span class="notes-ch2" style="opacity:0">s</span><span class="notes-ch2" style="opacity:0">t</span><span class="notes-ch2" style="opacity:0">e</span><span class="notes-ch2" style="opacity:0">d</span><span class="notes-ch2" style="opacity:0">,</span><span class="notes-ch2" style="opacity:0"> </span><span class="notes-ch2" style="opacity:0">c</span><span class="notes-ch2" style="opacity:0">a</span><span class="notes-ch2" style="opacity:0">l</span><span class="notes-ch2" style="opacity:0">l</span><span class="notes-ch2" style="opacity:0"> </span><span class="notes-ch2" style="opacity:0">a</span><span class="notes-ch2" style="opacity:0">f</span><span class="notes-ch2" style="opacity:0">t</span><span class="notes-ch2" style="opacity:0">e</span><span class="notes-ch2" style="opacity:0">r</span><span class="notes-ch2" style="opacity:0"> </span><span class="notes-ch2" style="opacity:0">2</span><span class="notes-ch2" style="opacity:0">5</span><span class="notes-ch2" style="opacity:0">t</span><span class="notes-ch2" style="opacity:0">h</span><span class="notes-ch2" style="opacity:0">.</span></span></div><!--notes-slot-0-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="notes-r0c20" style=""></div><!--notes-slot-0-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="notes-r0dt0" style=""></div><!--notes-slot-0-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="notes-r0tm0" style=""></div><!--notes-slot-0-tm--></div>
+</div>
+<div class="rw" id="notes-rw1" style="top:216px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="notes-ov1" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="notes-r1rem0" style="color:#1F2937;font-weight:700">New – call today</div><div class="ly" id="notes-r1rem6" style="opacity:0;color:#1F2937;font-weight:700">No next call set</div><!--notes-slot-1-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="notes-r1stu0" style="font-weight:600">Aarav Mathur</div><!--notes-slot-1-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="notes-r1cls0" style="">10th</div><!--notes-slot-1-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="notes-r1sch0" style="">MPS</div><!--notes-slot-1-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="notes-r1ph0" style="">94141 55678</div><!--notes-slot-1-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="notes-r1st0" style="">Demo Booked</div><!--notes-slot-1-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="notes-r1c10" style=""></div><div class="ly" id="notes-r1c15" style="opacity:0;"><span style="display:block"><span class="notes-ch5" style="opacity:0">D</span><span class="notes-ch5" style="opacity:0">N</span><span class="notes-ch5" style="opacity:0">P</span></span></div><!--notes-slot-1-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="notes-r1c20" style=""></div><div class="ly" id="notes-r1c28" style="opacity:0;"><span style="display:block"><span class="notes-ch8" style="opacity:0">F</span><span class="notes-ch8" style="opacity:0">a</span><span class="notes-ch8" style="opacity:0">t</span><span class="notes-ch8" style="opacity:0">h</span><span class="notes-ch8" style="opacity:0">e</span><span class="notes-ch8" style="opacity:0">r</span><span class="notes-ch8" style="opacity:0"> </span><span class="notes-ch8" style="opacity:0">b</span><span class="notes-ch8" style="opacity:0">u</span><span class="notes-ch8" style="opacity:0">s</span><span class="notes-ch8" style="opacity:0">y</span><span class="notes-ch8" style="opacity:0">,</span><span class="notes-ch8" style="opacity:0"> </span><span class="notes-ch8" style="opacity:0">c</span><span class="notes-ch8" style="opacity:0">a</span><span class="notes-ch8" style="opacity:0">l</span><span class="notes-ch8" style="opacity:0">l</span><span class="notes-ch8" style="opacity:0"> </span><span class="notes-ch8" style="opacity:0">5</span><span class="notes-ch8" style="opacity:0"> </span><span class="notes-ch8" style="opacity:0">p</span><span class="notes-ch8" style="opacity:0">m</span></span></div><!--notes-slot-1-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="notes-r1dt0" style=""></div><!--notes-slot-1-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="notes-r1tm0" style=""></div><!--notes-slot-1-tm--></div>
+</div>
+<div class="rw" id="notes-rw2" style="top:280px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="notes-ov2" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="notes-r2rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--notes-slot-2-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="notes-r2stu0" style="font-weight:600">Kavya Jain</div><!--notes-slot-2-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="notes-r2cls0" style="">8th</div><!--notes-slot-2-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="notes-r2sch0" style="">MAPS</div><!--notes-slot-2-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="notes-r2ph0" style="">76650 33412</div><!--notes-slot-2-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="notes-r2st0" style="">New</div><!--notes-slot-2-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="notes-r2c10" style=""></div><!--notes-slot-2-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="notes-r2c20" style=""></div><!--notes-slot-2-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="notes-r2dt0" style=""></div><!--notes-slot-2-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="notes-r2tm0" style=""></div><!--notes-slot-2-tm--></div>
+</div>
+<div class="rw" id="notes-rw3" style="top:344px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="notes-ov3" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="notes-r3rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--notes-slot-3-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="notes-r3stu0" style="font-weight:600">Ishaan Gupta</div><!--notes-slot-3-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="notes-r3cls0" style="">10th</div><!--notes-slot-3-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="notes-r3sch0" style="">St. Anselm&#x27;s</div><!--notes-slot-3-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="notes-r3ph0" style="">98281 77890</div><!--notes-slot-3-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="notes-r3st0" style="">Follow Up</div><!--notes-slot-3-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="notes-r3c10" style=""></div><!--notes-slot-3-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="notes-r3c20" style=""></div><!--notes-slot-3-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="notes-r3dt0" style=""></div><!--notes-slot-3-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="notes-r3tm0" style=""></div><!--notes-slot-3-tm--></div>
+</div>
+<div class="rw" id="notes-rw4" style="top:408px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="notes-ov4" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="notes-r4rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--notes-slot-4-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="notes-r4stu0" style="font-weight:600">Meera Rathore</div><!--notes-slot-4-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="notes-r4cls0" style="">9th</div><!--notes-slot-4-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="notes-r4sch0" style="">KV-1</div><!--notes-slot-4-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="notes-r4ph0" style="">80030 44521</div><!--notes-slot-4-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="notes-r4st0" style="">New</div><!--notes-slot-4-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="notes-r4c10" style=""></div><!--notes-slot-4-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="notes-r4c20" style=""></div><!--notes-slot-4-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="notes-r4dt0" style=""></div><!--notes-slot-4-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="notes-r4tm0" style=""></div><!--notes-slot-4-tm--></div>
+</div>
+<div class="rw" id="notes-rw5" style="top:472px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="notes-ov5" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="notes-r5rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--notes-slot-5-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="notes-r5stu0" style="font-weight:600">Dev Chouhan</div><!--notes-slot-5-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="notes-r5cls0" style="">8th</div><!--notes-slot-5-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="notes-r5sch0" style="">Aryaan</div><!--notes-slot-5-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="notes-r5ph0" style="">93520 66104</div><!--notes-slot-5-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="notes-r5st0" style="">New</div><!--notes-slot-5-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="notes-r5c10" style=""></div><!--notes-slot-5-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="notes-r5c20" style=""></div><!--notes-slot-5-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="notes-r5dt0" style=""></div><!--notes-slot-5-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="notes-r5tm0" style=""></div><!--notes-slot-5-tm--></div>
+</div>
+<div class="tabs">
+<div class="tab" id="notes-tab-Start"><div class="on" id="notes-ton-Start" style="opacity:0"></div><span>Start Here</span></div>
+<div class="tab" id="notes-tab-Shetal"><div class="on" id="notes-ton-Shetal" style="opacity:1"></div><span>Shetal</span></div>
+<div class="tab" id="notes-tab-Muskan"><div class="on" id="notes-ton-Muskan" style="opacity:0"></div><span>Muskan</span></div>
+<div class="tab" id="notes-tab-Krishna"><div class="on" id="notes-ton-Krishna" style="opacity:0"></div><span>Krishna</span></div>
+<div class="tab" id="notes-tab-Leads"><div class="on" id="notes-ton-Leads" style="opacity:0"></div><span>Leads</span></div>
+<div class="tab" id="notes-tab-Pipeline"><div class="on" id="notes-ton-Pipeline" style="opacity:0"></div><span>Pipeline</span></div>
+</div></div>
+<div class="cur" id="notes-cur"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M3 2 L3 20 L8 15.5 L11.5 22.5 L14.5 21 L11 14 L18 14 Z" fill="#111827" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="rip" id="notes-rip"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.set("#notes-cur",{x:630.0,y:484.0,opacity:1},0);
+    tl.set("#notes-rip",{opacity:0,scale:0.3},0);
+    tl.fromTo("#notes-cap1",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.2);
+    tl.to("#notes-cap1",{opacity:0,y:-16,duration:0.35,ease:"power2.in"},8.6);
+    tl.to("#notes-cur",{x:1045.0,y:478.0,duration:0.9,ease:"power2.inOut"},1.0);
+    tl.fromTo("#notes-rip",{x:1049.0,y:482.0,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.45,ease:"power2.out"},1.95);
+    tl.fromTo("#notes-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},1.95);
+    tl.to("#notes-cur",{opacity:0,duration:0.2},2.25);
+    tl.set("#notes-r0c10",{opacity:0},2.35);tl.set("#notes-r0c12",{opacity:1},2.35);
+    tl.fromTo(".notes-ch2",{opacity:0},{opacity:1,duration:0.01,stagger:0.0714},2.35);
+    tl.to("#notes-r0rem0",{opacity:0,duration:0.2},5.935714285714286);tl.to("#notes-r0rem3",{opacity:1,duration:0.25},5.935714285714286);
+    tl.to("#notes-ov0",{backgroundColor:"#FFF2CC",opacity:1,duration:0.4},5.935714285714286);
+    tl.to("#notes-rw0",{color:"#1F2937",duration:0.3},5.935714285714286);
+    tl.to("#notes-cur",{opacity:1,duration:0.2},6.135714285714286);
+    tl.fromTo("#notes-cap4",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},9.0);
+    tl.to("#notes-cap4",{opacity:0,y:-16,duration:0.35,ease:"power2.in"},12.1);
+    tl.to("#notes-cur",{x:1045.0,y:542.0,duration:0.8,ease:"power2.inOut"},9.4);
+    tl.fromTo("#notes-rip",{x:1049.0,y:546.0,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.45,ease:"power2.out"},10.250000000000002);
+    tl.fromTo("#notes-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},10.250000000000002);
+    tl.set("#notes-r1c10",{opacity:0},10.550000000000002);tl.set("#notes-r1c15",{opacity:1},10.550000000000002);
+    tl.fromTo(".notes-ch5",{opacity:0},{opacity:1,duration:0.01,stagger:0.1667},10.550000000000002);
+    tl.to("#notes-r1rem0",{opacity:0,duration:0.2},11.250000000000002);tl.to("#notes-r1rem6",{opacity:1,duration:0.25},11.250000000000002);
+    tl.to("#notes-ov1",{backgroundColor:"#FFF2CC",opacity:1,duration:0.4},11.250000000000002);
+    tl.to("#notes-rw1",{color:"#1F2937",duration:0.3},11.250000000000002);
+    tl.fromTo("#notes-cap7",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},12.4);
+    tl.to("#notes-cur",{x:1365.0,y:542.0,duration:0.7,ease:"power2.inOut"},12.7);
+    tl.fromTo("#notes-rip",{x:1369.0,y:546.0,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.45,ease:"power2.out"},13.45);
+    tl.fromTo("#notes-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},13.45);
+    tl.set("#notes-r1c20",{opacity:0},13.75);tl.set("#notes-r1c28",{opacity:1},13.75);
+    tl.fromTo(".notes-ch8",{opacity:0},{opacity:1,duration:0.01,stagger:0.0833},13.75);
+    tl.set({},{},15.99);
+    window.__timelines["notes"] = tl;
+  </script>
+</template>

@@ -1,0 +1,205 @@
+<template>
+  <style>
+#root { position:absolute; inset:0; background:#EEF1F5; font-family:Inter, sans-serif; color:#1F2937; overflow:hidden; }
+.cap { position:absolute; left:100px; top:66px; width:1500px; z-index:35; }
+.cap .k { font-size:26px; font-weight:700; letter-spacing:.12em; color:#15803D; text-transform:uppercase; }
+.cap .h { font-size:64px; font-weight:800; letter-spacing:-.02em; margin-top:10px; line-height:1.05; }
+.cap .s { font-size:34px; font-weight:500; color:#4B5563; margin-top:14px; }
+.sheet { position:absolute; left:100px; top:300px; width:1720px; height:700px; background:#fff; border-radius:14px; box-shadow:0 18px 50px rgba(15,23,42,.14); overflow:hidden; }
+.tbar { position:absolute; left:0; top:0; width:1720px; height:50px; background:#F8FAFC; border-bottom:1px solid #E2E8F0; display:flex; align-items:center; padding-left:20px; font-size:22px; font-weight:600; color:#334155; }
+.tbar i { width:24px; height:30px; background:#16A34A; border-radius:4px; margin-right:14px; display:block; }
+.banner { position:absolute; left:0; top:50px; width:1720px; height:46px; background:#D9EAFF; font-size:22px; font-weight:700; display:flex; align-items:center; padding-left:20px; }
+.hd { position:absolute; top:96px; height:56px; background:#424242; color:#fff; font-size:19px; font-weight:700; display:flex; align-items:center; padding-left:14px; border-right:1px solid #5b5b5b; }
+.hd.g { background:#228C4D; }
+.rw { position:absolute; left:0; width:1720px; height:64px; }
+.rw .base { position:absolute; inset:0; background:#fff; border-bottom:1px solid #E5E7EB; }
+.rw .gr { position:absolute; top:0; height:63px; background:#F2FFF2; }
+.rw .ov { position:absolute; inset:0 0 1px 0; opacity:0; }
+.cl { position:absolute; top:0; height:64px; display:flex; align-items:center; padding:0 14px; font-size:21px; line-height:1.15; border-right:1px solid #EEF0F2; overflow:hidden; }
+.ly { position:absolute; left:14px; right:10px; top:0; bottom:0; display:flex; align-items:center; }
+.grid { position:absolute; left:0; width:1720px; height:64px; border-bottom:1px solid #F1F2F4; }
+.tabs { position:absolute; left:0; bottom:0; width:1720px; height:50px; background:#F1F3F4; border-top:1px solid #DADCE0; display:flex; align-items:flex-end; padding-left:20px; gap:6px; }
+.tab { height:40px; padding:0 22px; display:flex; align-items:center; font-size:20px; color:#3C4043; border-radius:8px 8px 0 0; position:relative; }
+.tab .on { position:absolute; inset:0; background:#fff; border-radius:8px 8px 0 0; border-bottom:4px solid #16A34A; opacity:0; }
+.tab span { position:relative; }
+.cur { position:absolute; left:0; top:0; width:40px; height:40px; z-index:50; }
+.rip { position:absolute; left:0; top:0; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; border:4px solid #16A34A; opacity:0; z-index:49; }
+.pop { position:absolute; background:#fff; border-radius:10px; box-shadow:0 14px 40px rgba(15,23,42,.25); z-index:40; opacity:0; }
+.chip { position:absolute; display:flex; align-items:center; gap:14px; font-size:26px; font-weight:600; opacity:0; }
+.chip b { display:block; padding:8px 18px; border-radius:8px; font-size:24px; }
+
+
+  </style>
+  <div id="root" data-composition-id="date" data-width="1920" data-height="1080">
+<div class="cap" id="date-cap1" style="opacity:0"><div class="k">Step 2 of 3</div><div class="h">Set the next call</div><div class="s">Double-click Next Call Date, pick the day. Add a time if you want.</div></div>
+<div class="sheet" id="date-sheet">
+<div class="tbar"><i></i>IPA Telecalling Tracker</div>
+<div class="banner" id="date-ban" style="background:#D9EAFF;color:#1F2937"><span id="date-bant">No timed calls left for today.</span><span id="date-bann" style="position:absolute;left:20px;opacity:0"></span></div>
+<div class="hd" id="date-hd-rem" style="left:0px;width:200px">Reminder<span id="date-farrow" style="margin-left:auto;margin-right:12px;font-size:16px;opacity:.9">▼</span></div>
+<div class="hd" style="left:200px;width:190px">Student</div>
+<div class="hd" style="left:390px;width:70px">Class</div>
+<div class="hd" style="left:460px;width:140px">School</div>
+<div class="hd" style="left:600px;width:170px">Phone 1</div>
+<div class="hd g" style="left:770px;width:160px">Status</div>
+<div class="hd g" style="left:930px;width:310px">Call 1 Notes</div>
+<div class="hd g" style="left:1240px;width:230px">Call 2 Notes</div>
+<div class="hd g" style="left:1470px;width:130px">Next Call Date</div>
+<div class="hd g" style="left:1600px;width:120px">Next Call Time</div>
+<div class="grid" style="top:536px"></div>
+<div class="rw" id="date-rw0" style="top:152px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="date-ov0" style="background:#FFF2CC;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="date-r0rem0" style="color:#1F2937;font-weight:700">No next call set</div><div class="ly" id="date-r0rem4" style="opacity:0;color:#1F2937;font-weight:700">Upcoming</div><!--date-slot-0-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="date-r0stu0" style="font-weight:600">Riya Sharma</div><!--date-slot-0-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="date-r0cls0" style="">9th</div><!--date-slot-0-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="date-r0sch0" style="">Sophia</div><!--date-slot-0-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="date-r0ph0" style="">98290 11223</div><!--date-slot-0-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="date-r0st0" style="">New</div><!--date-slot-0-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="date-r0c10" style="">Mother picked up. Interested, call after 25th.</div><!--date-slot-0-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="date-r0c20" style=""></div><!--date-slot-0-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="date-r0dt0" style=""></div><div class="ly" id="date-r0dt2" style="opacity:0;">26-Dec-26</div><!--date-slot-0-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="date-r0tm0" style=""></div><div class="ly" id="date-r0tm3" style="opacity:0;"><span style="display:block"><span class="date-ch3" style="opacity:0">5</span><span class="date-ch3" style="opacity:0">:</span><span class="date-ch3" style="opacity:0">0</span><span class="date-ch3" style="opacity:0">0</span><span class="date-ch3" style="opacity:0"> </span><span class="date-ch3" style="opacity:0">p</span><span class="date-ch3" style="opacity:0">m</span></span></div><!--date-slot-0-tm--></div>
+</div>
+<div class="rw" id="date-rw1" style="top:216px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="date-ov1" style="background:#FFF2CC;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="date-r1rem0" style="color:#1F2937;font-weight:700">No next call set</div><!--date-slot-1-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="date-r1stu0" style="font-weight:600">Aarav Mathur</div><!--date-slot-1-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="date-r1cls0" style="">10th</div><!--date-slot-1-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="date-r1sch0" style="">MPS</div><!--date-slot-1-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="date-r1ph0" style="">94141 55678</div><!--date-slot-1-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="date-r1st0" style="">Demo Booked</div><!--date-slot-1-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="date-r1c10" style="">DNP</div><!--date-slot-1-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="date-r1c20" style="">Father busy, call 5 pm</div><!--date-slot-1-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="date-r1dt0" style=""></div><!--date-slot-1-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="date-r1tm0" style=""></div><!--date-slot-1-tm--></div>
+</div>
+<div class="rw" id="date-rw2" style="top:280px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="date-ov2" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="date-r2rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--date-slot-2-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="date-r2stu0" style="font-weight:600">Kavya Jain</div><!--date-slot-2-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="date-r2cls0" style="">8th</div><!--date-slot-2-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="date-r2sch0" style="">MAPS</div><!--date-slot-2-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="date-r2ph0" style="">76650 33412</div><!--date-slot-2-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="date-r2st0" style="">New</div><!--date-slot-2-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="date-r2c10" style=""></div><!--date-slot-2-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="date-r2c20" style=""></div><!--date-slot-2-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="date-r2dt0" style=""></div><!--date-slot-2-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="date-r2tm0" style=""></div><!--date-slot-2-tm--></div>
+</div>
+<div class="rw" id="date-rw3" style="top:344px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="date-ov3" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="date-r3rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--date-slot-3-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="date-r3stu0" style="font-weight:600">Ishaan Gupta</div><!--date-slot-3-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="date-r3cls0" style="">10th</div><!--date-slot-3-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="date-r3sch0" style="">St. Anselm&#x27;s</div><!--date-slot-3-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="date-r3ph0" style="">98281 77890</div><!--date-slot-3-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="date-r3st0" style="">Follow Up</div><!--date-slot-3-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="date-r3c10" style=""></div><!--date-slot-3-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="date-r3c20" style=""></div><!--date-slot-3-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="date-r3dt0" style=""></div><!--date-slot-3-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="date-r3tm0" style=""></div><!--date-slot-3-tm--></div>
+</div>
+<div class="rw" id="date-rw4" style="top:408px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="date-ov4" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="date-r4rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--date-slot-4-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="date-r4stu0" style="font-weight:600">Meera Rathore</div><!--date-slot-4-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="date-r4cls0" style="">9th</div><!--date-slot-4-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="date-r4sch0" style="">KV-1</div><!--date-slot-4-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="date-r4ph0" style="">80030 44521</div><!--date-slot-4-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="date-r4st0" style="">New</div><!--date-slot-4-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="date-r4c10" style=""></div><!--date-slot-4-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="date-r4c20" style=""></div><!--date-slot-4-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="date-r4dt0" style=""></div><!--date-slot-4-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="date-r4tm0" style=""></div><!--date-slot-4-tm--></div>
+</div>
+<div class="rw" id="date-rw5" style="top:472px;color:#1F2937">
+<div class="base"></div>
+<div class="gr" style="left:1240px;width:230px"></div>
+<div class="gr" style="left:770px;width:160px"></div>
+<div class="gr" style="left:1470px;width:130px"></div>
+<div class="gr" style="left:1600px;width:120px"></div>
+<div class="gr" style="left:930px;width:310px"></div>
+<div class="ov" id="date-ov5" style="background:#D9EAFF;opacity:1"></div>
+<div class="cl" style="left:0px;width:200px"><div class="ly" id="date-r5rem0" style="color:#1F2937;font-weight:700">New – call today</div><!--date-slot-5-rem--></div>
+<div class="cl" style="left:200px;width:190px"><div class="ly" id="date-r5stu0" style="font-weight:600">Dev Chouhan</div><!--date-slot-5-stu--></div>
+<div class="cl" style="left:390px;width:70px"><div class="ly" id="date-r5cls0" style="">8th</div><!--date-slot-5-cls--></div>
+<div class="cl" style="left:460px;width:140px"><div class="ly" id="date-r5sch0" style="">Aryaan</div><!--date-slot-5-sch--></div>
+<div class="cl" style="left:600px;width:170px"><div class="ly" id="date-r5ph0" style="">93520 66104</div><!--date-slot-5-ph--></div>
+<div class="cl" style="left:770px;width:160px"><div class="ly" id="date-r5st0" style="">New</div><!--date-slot-5-st--></div>
+<div class="cl" style="left:930px;width:310px"><div class="ly" id="date-r5c10" style=""></div><!--date-slot-5-c1--></div>
+<div class="cl" style="left:1240px;width:230px"><div class="ly" id="date-r5c20" style=""></div><!--date-slot-5-c2--></div>
+<div class="cl" style="left:1470px;width:130px"><div class="ly" id="date-r5dt0" style=""></div><!--date-slot-5-dt--></div>
+<div class="cl" style="left:1600px;width:120px"><div class="ly" id="date-r5tm0" style=""></div><!--date-slot-5-tm--></div>
+</div>
+<div class="tabs">
+<div class="tab" id="date-tab-Start"><div class="on" id="date-ton-Start" style="opacity:0"></div><span>Start Here</span></div>
+<div class="tab" id="date-tab-Shetal"><div class="on" id="date-ton-Shetal" style="opacity:1"></div><span>Shetal</span></div>
+<div class="tab" id="date-tab-Muskan"><div class="on" id="date-ton-Muskan" style="opacity:0"></div><span>Muskan</span></div>
+<div class="tab" id="date-tab-Krishna"><div class="on" id="date-ton-Krishna" style="opacity:0"></div><span>Krishna</span></div>
+<div class="tab" id="date-tab-Leads"><div class="on" id="date-ton-Leads" style="opacity:0"></div><span>Leads</span></div>
+<div class="tab" id="date-tab-Pipeline"><div class="on" id="date-ton-Pipeline" style="opacity:0"></div><span>Pipeline</span></div>
+</div></div>
+<div class="cur" id="date-cur"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M3 2 L3 20 L8 15.5 L11.5 22.5 L14.5 21 L11 14 L18 14 Z" fill="#111827" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="rip" id="date-rip"></div>
+<div class="pop" data-layout-allow-occlusion data-layout-allow-overlap id="date-cal" style="left:1490px;top:522px;width:310px;height:300px;padding:16px"><div style="font-size:20px;font-weight:700;margin-bottom:10px">December 2026</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:17px;text-align:center;color:#64748B"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:18px;text-align:center;margin-top:6px"><div></div><div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div id="date-d26" style="border-radius:50%;">26</div><div>27</div><div>28</div><div>29</div><div>30</div><div>31</div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.set("#date-cur",{x:1455.0,y:548.0,opacity:1},0);
+    tl.set("#date-rip",{opacity:0,scale:0.3},0);
+    tl.fromTo("#date-cap1",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.2);
+    tl.to("#date-cur",{x:1615.0,y:478.0,duration:0.9,ease:"power2.inOut"},0.9);
+    tl.fromTo("#date-rip",{x:1619.0,y:482.0,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.15,ease:"power2.out"},1.85);
+    tl.fromTo("#date-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},1.85);
+    tl.fromTo("#date-rip",{x:1619.0,y:482.0,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.3,ease:"power2.out"},2.03);
+    tl.fromTo("#date-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},2.03);
+    tl.fromTo("#date-cal",{opacity:0,scale:0.92},{opacity:1,scale:1,duration:0.25,transformOrigin:"100% 0%"},2.13);
+    tl.to("#date-cur",{x:1716.4285714285716,y:726,duration:0.8,ease:"power2.inOut"},2.53);
+    tl.to("#date-d26",{backgroundColor:"#16A34A",color:"#fff",duration:0.15},3.33);
+    tl.fromTo("#date-rip",{x:1720.4285714285716,y:730,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.45,ease:"power2.out"},3.38);
+    tl.fromTo("#date-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},3.38);
+    tl.to("#date-cal",{opacity:0,duration:0.2},3.63);
+    tl.to("#date-r0dt0",{opacity:0,duration:0.2},3.63);tl.to("#date-r0dt2",{opacity:1,duration:0.25},3.63);
+    tl.to("#date-cur",{x:1740.0,y:478.0,duration:0.6,ease:"power2.inOut"},4.33);
+    tl.fromTo("#date-rip",{x:1744.0,y:482.0,scale:0.3,opacity:0.9},{scale:1.2,opacity:0,duration:0.45,ease:"power2.out"},4.9799999999999995);
+    tl.fromTo("#date-cur",{scale:1},{scale:0.85,duration:0.08,yoyo:true,repeat:1},4.9799999999999995);
+    tl.set("#date-r0tm0",{opacity:0},5.279999999999999);tl.set("#date-r0tm3",{opacity:1},5.279999999999999);
+    tl.fromTo(".date-ch3",{opacity:0},{opacity:1,duration:0.01,stagger:0.1250},5.279999999999999);
+    tl.to("#date-r0rem0",{opacity:0,duration:0.2},6.454999999999999);tl.to("#date-r0rem4",{opacity:1,duration:0.25},6.454999999999999);
+    tl.to("#date-ov0",{opacity:0,duration:0.4},6.454999999999999);
+    tl.to("#date-rw0",{color:"#1F2937",duration:0.3},6.454999999999999);
+    tl.fromTo("#date-rw0",{x:0},{x:8,duration:0.2,yoyo:true,repeat:1},6.654999999999999);
+    tl.to("#date-cur",{x:1760.0,y:484.0,duration:0.1,ease:"power2.inOut"},7.055);
+    tl.to("#date-cur",{x:990.0,y:514.0,duration:2.2,ease:"power2.inOut"},7.3549999999999995);
+    tl.set({},{},9.99);
+    window.__timelines["date"] = tl;
+  </script>
+</template>
