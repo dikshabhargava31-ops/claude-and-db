@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#14151A}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Poppins,sans-serif;color:#fff}
+#root>*{position:absolute}#gl{left:0;top:0;width:1080px;height:1920px}
+#time{left:56px;top:186px;font-weight:800;font-size:92px;line-height:1;letter-spacing:-2px;transform-origin:0 50%;text-shadow:0 4px 22px rgba(0,0,0,.55)}
+#band{left:0;top:850px;width:1080px;height:190px}
+#hook,#with{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.12;font-weight:800}
+#hook b{font-size:62px;letter-spacing:-1px}#hook span{font-size:47px;font-weight:700}#hook i{font-style:normal;color:#FFD23F}
+#with{font-size:78px;letter-spacing:-1px}
+.msg{left:640px;width:400px;background:#fff;color:#14151A;border-radius:34px 34px 34px 8px;padding:22px 28px;transform-origin:10% 100%;box-shadow:0 14px 40px rgba(0,0,0,.35)}.msg small{display:block;font-size:28px;font-weight:600;color:#198361}.msg p{white-space:nowrap;font-size:40px;font-weight:700;line-height:1.15}
+#m1{top:190px}#m2{top:1075px}
+.z{font-weight:800;font-size:76px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.4)}
+.ui{left:510px;width:530px;background:#fff;color:#14151A;border-radius:40px;padding:30px 30px;box-shadow:0 24px 60px rgba(30,50,90,.28)}
+#u1{top:200px}#u2{top:1062px}#bar0{height:100%;background:#198361;border-radius:7px}
+.ui h3{font-size:35px;font-weight:800;letter-spacing:-.5px;line-height:1.1}.ui .sub{font-size:27px;color:#6b7280;font-weight:600;margin-top:6px}
+#ring1{width:250px;height:250px;border-radius:50%;margin:24px auto 22px;display:grid;place-items:center}#ring1 div{width:206px;height:206px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}#num1{font-size:78px;font-weight:800;line-height:1}#ring1 small{font-size:28px;color:#6b7280;font-weight:700}
+.pillbox{position:relative;height:84px}.pill{position:absolute;inset:0;border-radius:42px;display:flex;align-items:center;justify-content:center;font-size:33px;font-weight:800}#pend{background:#FFF4D6;color:#92500a}#ver{background:#198361;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:31px;font-weight:800}.row em{font-style:normal;color:#2F7CF6}.track{height:14px;border-radius:7px;background:#EEF0F4;margin-top:14px;overflow:hidden}#bar{height:100%;background:#F59B34;border-radius:7px}
+#why{margin-top:20px;border:3px solid #F1D48A;border-radius:24px;padding:20px 22px}#why small{display:block;font-size:27px;font-weight:700;color:#92500a}#why p{font-size:36px;font-weight:700;line-height:1.22;margin-top:6px}
+#flash{inset:0;background:#fff}
+#end{left:0;top:0;width:1080px;height:770px;background:#1f6bff;border-radius:0 0 70px 70px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:44px;text-align:center;box-shadow:0 20px 60px rgba(0,30,90,.35)}
+#e1,#e2{font-size:112px;font-weight:800;letter-spacing:-3px;line-height:1.08}#e2{color:#FFD23F}
+#e3{display:flex;align-items:center;gap:22px;background:#fff;color:#14151A;border-radius:34px;padding:18px 40px 18px 30px;font-size:66px;font-weight:800;letter-spacing:-1px;margin-top:34px}#e3 img{height:86px}#e3 b{color:#1f6bff}
+#e4{font-size:46px;font-weight:700;margin-top:26px}#line{display:none}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="31" data-width="1080" data-height="1920">
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div id="time">11 PM</div>
+<div id="band"><div id="hook"><b>POV: Exam season</b><span>Teacher aur student ka <i>same pain</i></span></div><div id="with">With PARTHU.AI</div></div>
+<div id="m1" class="msg"><small>Management</small><p>Result kab tak?</p></div><div id="m2" class="msg"><small>Papa</small><p>Syllabus ho gaya?</p></div>
+<div class="z" style="left:350px;top:400px">Z</div><div class="z" style="left:400px;top:360px">z</div><div class="z" style="left:450px;top:330px">z</div>
+<div class="z" style="left:350px;top:1330px">Z</div><div class="z" style="left:400px;top:1290px">z</div><div class="z" style="left:450px;top:1260px">z</div>
+<div id="u1" class="ui"><h3>Answer Evaluation</h3><div class="sub">Accounts test · Golu</div><div id="ring1"><div><span id="num1">0</span><small>/ 10 marks</small></div></div><div class="pillbox"><div id="pend" class="pill">Teacher review</div><div id="ver" class="pill">✓ Verified by Faculty</div></div></div>
+<div id="u2" class="ui"><h3>Examiner Breakdown</h3><div class="row"><span>Concept</span><em>4.5 / 5</em></div><div class="track"><div id="bar0"></div></div><div class="row"><span>Working notes</span><em>3 / 5</em></div><div class="track"><div id="bar"></div></div><div id="why"><small>Marks kyun kate?</small><p>Step 3 ki calculation nahi dikhayi.</p></div></div>
+<div id="flash"></div>
+<div id="end"><div id="e1">Same pain.</div><div id="e2">Ek solution.</div><div id="e3"><img src="assets/parthu-mark.png" alt=""/><span>PARTHU<b>.AI</b></span></div><div id="e4">DM for demo</div></div><div id="line"></div>
+<audio id="mix" class="clip" data-start="0" data-duration="31" data-track-index="5" src="assets/sfx-mix.wav"></audio>
+</div>
+<script>window.__timelines=window.__timelines||{};</script><script type="module" src="assets/film.js"></script>
+</body></html>
