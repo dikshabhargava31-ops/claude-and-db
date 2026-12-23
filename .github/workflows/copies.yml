@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check: read Drive once. watch: keep checking and send reminders. test: send a test reminder"
+        description: "check: read Drive once. watch: keep checking and send reminders. test: send a test reminder. probe: test the Parthu Connect key"
         type: choice
-        options: [check, watch, test]
+        options: [check, watch, test, probe]
         default: check
 
 permissions:
@@ -31,7 +31,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Test the Parthu Connect key
+        if: inputs.mode == 'probe'
+        env:
+          PARTHU_CONNECT_KEY: ${{ secrets.PARTHU_CONNECT_KEY }}
+        run: node copies/probe.js
       - name: Read Drive
+        if: inputs.mode != 'probe'
         env:
           MODE: ${{ inputs.mode || 'watch' }}
           GITHUB_TOKEN: ${{ github.token }}
