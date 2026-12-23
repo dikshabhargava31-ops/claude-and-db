@@ -1,12 +1,11 @@
 # Copy Tracker
 
-Watches the Google Drive folder where scanned test copies are uploaded. It tells you when copies arrive, reminds you until they are checked and sent, and writes the report for management. It is free and runs inside your own Google account with Google Apps Script, not on GitHub: GitHub's timed runs start hours late, and this repository is public. It can only read Drive, never change it.
+A dashboard for the scanned test copies in Google Drive, built like the Instagram Planner: https://dikshabhargava31-ops.github.io/claude-and-db/copies/
 
-## What you get
-
-- **Messages by email** (and an optional phone pop-up): copies uploaded, 6 hours left, deadline passed, all checked but not sent yet, and a 9 am summary while anything is pending. Nothing is sent between 10 pm and 7 am.
-- **Dashboard:** every pending test with its deadline, how many copies are checked, who is missing, and a **Mark as sent to students** button.
-- **Report for management:** today or the last 7 days. Edit the text, then email it, share it on WhatsApp or copy it.
+- **Pending:** every test that isn't sent yet, most urgent first and late ones in red, with the deadline, how many copies are checked, who is missing, and a **Mark as sent to students** button.
+- **Month:** each test on the day it must be sent. **Sent:** finished tests, on time or late.
+- **Report:** today or the last 7 days, for management. Edit it, then share it on WhatsApp, open it in Gmail or copy it.
+- **Reminders** (email and laptop pop-up, 9 am to 9 pm), in case you forget to open the page: when copies are uploaded and you haven't opened the page since, 6 hours before a deadline, and once a day while a test is late. Turn them off at the bottom of the page. They name test folders, never students.
 
 ## How the folders work
 
@@ -23,26 +22,21 @@ Test copies (the main folder)
 - The folder can also be called *Checked Copies*. A file with `checked` in its own name counts as checked even without that folder.
 - The deadline is 24 hours after 6 pm on the test date in the folder's name. If the name has several dates, such as `(7,11,12 Dec)`, the last one before the upload counts. Without a date (or with a date more than 14 days before the upload), it is 24 hours after the upload.
 - Drive can't show that a copy reached a student, so *sent* is the one thing you mark yourself, with one click per test.
-- When copies reach Drive after the deadline, reminders and the report say so.
-- Files named like *Question paper*, *Test paper*, *Answer key*, *Solution*, *Marks summary* or *Score sheet* are ignored, and so are the folders *Teachers Checked copies* and *Result Analysis* (`IGNORE_FOLDERS` in the settings).
-- Copies uploaded more than 2 days before setup are ignored.
+- When copies reach Drive after the deadline, the report says so.
+- Files named like *Question paper*, *Test paper*, *Answer key*, *Solution*, *Marks summary* or *Score sheet* are ignored, and so are the folders *Teachers Checked copies* and *Result Analysis* (`IGNORE_FOLDERS` in `core.js`).
+- Copies uploaded more than 2 days before you choose the folder are ignored.
 
-## Setup (once, about 10 minutes, on a laptop)
+## Setup (once)
 
-Use the Google account that can open the copies folder.
+1. Open the page. It uses the Instagram Planner's sign-in; in a new browser, paste a [GitHub token](https://github.com/settings/tokens/new?scopes=repo&description=Copy%20Tracker) with `repo` ticked.
+2. Paste the link of the main Drive folder and click **Start tracking**.
+3. For an icon on the laptop: in Chrome, menu (⋮) → **Cast, save and share → Create shortcut**.
 
-1. Open [script.google.com](https://script.google.com), choose **New project** and name it `Copy Tracker`.
-2. Click the gear (**Project Settings**) and tick **Show "appsscript.json" manifest file in editor**. Go back to the **Editor**.
-3. Replace everything in `appsscript.json` with [appsscript.json](appsscript.json), and everything in `Code.gs` with [Code.gs](Code.gs).
-4. Click **+** next to Files, choose **HTML**, name it `Dashboard`, and replace its contents with [Dashboard.html](Dashboard.html).
-5. At the top of `Code.gs`, paste the main folder's link into `FOLDER` and management's email into `MANAGEMENT_EMAILS`. Save all files.
-6. Choose **setup** next to *Run* and click **Run**. Google asks for permission. It warns that the app isn't verified, because you made it yourself: click **Advanced → Go to Copy Tracker**, then **Allow**. An email saying *Copy Tracker is on* arrives.
-7. Click **Deploy → New deployment → Web app**, keep *Execute as: Me* and *Who has access: Only myself*, and click **Deploy**. Open the web app link and bookmark it on your laptop and phone. After you open it once, every reminder carries the link.
+The robot Google account from the Instagram Drive inbox reads the folder (view only). A folder that anyone with the link can open needs nothing more. If the folder is restricted, share it with the robot's email address as a **Viewer**; the page shows the address when it can't get in.
 
-**Phone pop-ups (optional):** install the free **ntfy** app, subscribe to a topic name nobody could guess, and put that name in `NTFY_TOPIC`. Pop-ups carry folder names and counts, never students' names.
+## How it works
 
-## Changing it later
-
-Settings at the top of `Code.gs` apply to reminders as soon as you save. For the dashboard, also click **Deploy → Manage deployments → Edit → New version**. If the dashboard shows a Drive error on a phone signed in to several Google accounts, open it in a browser signed in to only this one.
-
-`node copies/test.js` tests the rules against a pretend Drive.
+- The *Copy Tracker* workflow (`.github/workflows/copies.yml`) runs `run.js`, which reads Drive every 15 minutes from about 5 am to 9 pm, India time. GitHub sometimes starts the first run of the day late. Opening the page checks Drive too, and so does **Check Drive now**.
+- Data stays in `copies/` in the private `instagram-schedule` repository, because it has students' names: `scan.json` (what Drive holds) and `marks.json` (what you marked, the folder). This repository is public, so run logs show counts only.
+- It uses the existing secrets: `GOOGLE_SERVICE_ACCOUNT` and `SCHEDULE_REPO_TOKEN` (Instagram scheduler), `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` and `NTFY_TOPIC` (daily assistant, `assistant/README.md`). To send a test reminder, run the workflow with mode *test*.
+- The rules and settings (deadline hours, reminder times, ignored files) are in `core.js`. `node copies/test.js` tests them against a pretend Drive.

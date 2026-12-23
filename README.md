@@ -48,7 +48,7 @@ The Creator Research Studio app (research, topics, scripts and content planning)
 
 ## Copy Tracker
 
-`copies/` watches the Google Drive folder of scanned test copies, sends reminders until they are checked and sent to students (24-hour deadline), and writes the report for management. It runs in Google Apps Script in the owner's account; setup is in `copies/README.md`.
+`copies/` is a dashboard of the scanned test copies in Google Drive, built like the Instagram Planner: what is unchecked, due (24-hour deadline) or sent to students, the report for management, and reminders by email and laptop pop-up. Page: https://dikshabhargava31-ops.github.io/claude-and-db/copies/ · details in `copies/README.md`.
 
 ## Everything CUET
 

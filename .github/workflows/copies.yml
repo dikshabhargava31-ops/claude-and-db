@@ -1,0 +1,43 @@
+name: Copy Tracker
+
+# Reads the Google Drive folder of scanned test copies for the Copy Tracker page (copies/README.md) and
+# sends a reminder by email and laptop pop-up. A timed run watches for 5 hours, checking every 15 minutes,
+# and then starts the next one (5 am to 9 pm, India time). This repository is public: logs show counts only.
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check: read Drive once. watch: keep checking and send reminders. test: send a test reminder"
+        type: choice
+        options: [check, watch, test]
+        default: check
+
+permissions:
+  contents: read
+  actions: write   # a finished watch starts the next one
+
+concurrency:
+  group: copies-${{ inputs.mode || 'watch' }}
+  cancel-in-progress: false
+
+jobs:
+  copies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read Drive
+        env:
+          MODE: ${{ inputs.mode || 'watch' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SCHEDULE_REPO_TOKEN: ${{ secrets.SCHEDULE_REPO_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node copies/run.js "$MODE"

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Copy Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Same palette and type as the Instagram Planner. */
+:root{
+  --bg:#ffffff; --panel:#f7f7f5; --sunk:#e9e9e5; --line:#e6e5e1; --hover:#f3f3f0;
+  --ink:#1f1f1d; --muted:#6b6a65; --accent:#c2700a; --btn:#a85f05; --accent-soft:#fbefdd; --on-accent:#ffffff;
+  --crit:#b83026; --crit-soft:#fbe4e1; --warn:#855b00; --warn-soft:#faf0d4; --ok:#2a7247; --ok-soft:#e1f2e7; --info:#2f63b8; --info-soft:#e3ebf8;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#191919; --panel:#202020; --sunk:#333333; --line:#323232; --hover:#262626;
+  --ink:#ebebe8; --muted:#a3a29c; --accent:#f0a33a; --btn:#f0a33a; --accent-soft:#3a2a12; --on-accent:#191919;
+  --crit:#f0786d; --crit-soft:#3d1f1d; --warn:#e8b94a; --warn-soft:#382d12; --ok:#6cc893; --ok-soft:#183126; --info:#8ea8f0; --info-soft:#1e2640; color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+p{margin:0}a{color:var(--info)}
+button,input,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 13px;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.btn:hover{background:var(--hover)}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--btn);border-color:var(--btn);color:var(--on-accent)}
+:is(button,a,input,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 64px}
+.top,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.top h1{font:700 26px/1.1 var(--f-display);margin:0;margin-right:auto}
+.bar{justify-content:space-between}
+.soft{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--panel)}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.alert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-radius:10px;padding:10px 14px;margin-bottom:14px;background:var(--crit-soft);color:var(--crit)}
+.alert.ok{background:var(--ok-soft);color:var(--ok)}.alert.info{background:var(--info-soft);color:var(--info)}
+.s-late{--sc:var(--crit);--ss:var(--crit-soft)}.s-soon{--sc:var(--warn);--ss:var(--warn-soft)}.s-open{--sc:var(--info);--ss:var(--info-soft)}
+.s-ready{--sc:var(--accent);--ss:var(--accent-soft)}.s-sent{--sc:var(--ok);--ss:var(--ok-soft)}
+.card{border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:12px;padding:14px 16px;margin-bottom:10px;scroll-margin-top:12px}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
+.card h3{font:600 17px/1.3 var(--f-display);margin:0;overflow-wrap:anywhere}.card h3 a{color:inherit}
+.tag{background:var(--ss);color:var(--sc);border-radius:99px;padding:2px 10px;font-weight:600;font-size:13px;white-space:nowrap}.card .tag.s-ready{color:var(--ink)}
+.prog{height:8px;border-radius:9px;background:var(--sunk);overflow:hidden;margin:10px 0 6px}.prog i{display:block;height:100%;background:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+details{margin-top:8px;font-size:14px}summary{cursor:pointer}details p{overflow-wrap:anywhere;color:var(--muted);margin-top:4px}
+.month{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.dow{background:var(--panel);font-weight:600;font-size:12px;color:var(--muted);padding:8px 10px}
+.day{background:var(--bg);min-height:104px;padding:6px;display:flex;flex-direction:column;gap:4px}.day.out{background:var(--panel)}
+.day>b{font:500 13px var(--f-mono);color:var(--muted);align-self:flex-start;padding:0 4px}.day.today>b{background:var(--btn);color:var(--on-accent);border-radius:99px;padding:0 8px}
+.pc{border:0;border-left:3px solid var(--sc);background:var(--ss);border-radius:6px;padding:3px 6px;font-weight:500;font-size:12px;line-height:1.3;text-align:left;display:block;width:100%;overflow-wrap:anywhere}
+.pc:hover{background:var(--ss);filter:brightness(.96)}
+.nav{display:flex;align-items:center;gap:6px;margin-bottom:12px}.nav h2{font:600 19px var(--f-display);margin:0 6px;min-width:170px}
+.box{max-width:560px;margin:40px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}.box h2{font:600 22px var(--f-display);margin:0 0 10px}.box button{margin-top:12px}
+textarea{min-height:320px;padding:14px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:calc(100% - 32px)}
+@media (max-width:640px){.day{min-height:64px;padding:3px}.pc{font-size:10px;padding:2px 3px}.dow{padding:6px 3px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="box" id="signin" hidden>
+    <h2>Copy Tracker</h2>
+    <p>Use the same sign-in as the Instagram Planner: a <a href="https://github.com/settings/tokens/new?scopes=repo&description=Copy%20Tracker" target="_blank" rel="noopener">GitHub token</a> with the <b>repo</b> box ticked. It is kept only in this browser.</p>
+    <input id="tokenIn" type="password" autocomplete="off" placeholder="ghp_…" aria-label="GitHub token" style="margin-top:12px">
+    <button class="primary" id="signInBtn">Sign in</button>
+    <p id="signinMsg" role="alert" style="color:var(--crit);margin-top:10px"></p>
+  </section>
+  <section class="box" id="setup" hidden>
+    <h2>Which folder holds the copies?</h2>
+    <p>Paste the Google Drive link of the main folder, the one with a folder for each class or test.</p>
+    <input id="folderIn" placeholder="https://drive.google.com/drive/folders/…" aria-label="Drive folder link" style="margin-top:12px">
+    <button class="primary" id="folderBtn">Start tracking</button>
+  </section>
+  <main id="app" hidden>
+    <div class="top"><h1>Copy Tracker</h1><button id="check">Check Drive now</button><a class="btn" id="folder" target="_blank" rel="noopener">Open Drive folder</a></div>
+    <div id="alert" role="status"></div>
+    <div class="bar">
+      <div class="seg" id="views" role="group" aria-label="View"><button data-v="pending">Pending</button><button data-v="month">Month</button><button data-v="sent">Sent</button><button data-v="report">Report</button></div>
+      <span class="soft" id="read"></span>
+    </div>
+    <div id="view"></div>
+    <div class="bar" style="margin-top:28px"><span class="soft" id="bell"></span><span class="soft"><button id="bellBtn" style="font-size:13px;padding:5px 10px"></button> <button id="signOut" style="font-size:13px;padding:5px 10px">Sign out</button></span></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="core.js"></script>
+<script>
+"use strict";
+const C = Copies, $ = id => document.getElementById(id);
+const API = "https://api.github.com/repos/dikshabhargava31-ops/", DATA = API + "instagram-schedule/contents/copies", KEY = "ig-planner-token";
+let token = "", marks = {}, scan = {}, tests = [], view = "pending", days = 1, month = 0, draft = null, busy = false, checking = false;
+
+/* ---------- GitHub: marks.json is written here, scan.json by the workflow ---------- */
+async function gh(url, opts = {}) {
+  let r;
+  try { r = await fetch(url, {cache: "no-store", ...opts, headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + token, ...(opts.headers || {})}}); }
+  catch (_) { throw new Error("No internet connection. Try again."); }
+  if (!r.ok) throw Object.assign(new Error("GitHub said " + r.status), {status: r.status});
+  return r;
+}
+async function read(list, name) {
+  if (!list.some(f => f.name === name)) return {};
+  return (await gh(`${DATA}/${name}`, {headers: {Accept: "application/vnd.github.raw+json"}})).json();
+}
+const listing = () => gh(DATA).then(r => r.json(), e => { if (e.status === 404) return []; throw e; });
+async function load() {
+  const list = await listing();
+  [marks, scan] = await Promise.all([read(list, "marks.json"), read(list, "scan.json")]);
+}
+// Re-reads marks.json, applies the change and saves it; again if another window saved in between.
+async function saveMarks(change, message) {
+  for (let i = 0; i < 4; i++) {
+    const list = await listing(), now = await read(list, "marks.json"), f = list.find(x => x.name === "marks.json");
+    change(now);
+    const bytes = new TextEncoder().encode(JSON.stringify(now));
+    let bin = ""; for (let k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
+    try {
+      await gh(`${DATA}/marks.json`, {method: "PUT", body: JSON.stringify({message: "Copy Tracker: " + message, content: btoa(bin), ...(f ? {sha: f.sha} : {})})});
+      marks = now; return;
+    } catch (e) { if (e.status !== 409 && e.status !== 422) throw e; }
+  }
+  throw new Error("Another window was saving at the same time. Try again.");
+}
+async function checkDrive() {
+  if (checking) return;
+  checking = true; const before = scan.readAt || 0, error = scan.error, started = Date.now(); render();
+  try {
+    await gh(API + "claude-and-db/actions/workflows/copies.yml/dispatches", {method: "POST", body: JSON.stringify({ref: "main", inputs: {mode: "check"}})});
+    while (Date.now() - started < 240e3) {
+      await new Promise(r => setTimeout(r, 8000));
+      if (busy) continue;
+      await load();
+      if ((scan.readAt || 0) > before || (scan.error && scan.error !== error)) break;
+    }
+  } catch (e) { toast("Couldn’t check Drive: " + e.message); }
+  checking = false; render();
+}
+
+/* ---------- page ---------- */
+function el(tag, props, ...kids) { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids.filter(k => k != null)); return n; }
+let toastTimer; function toast(t) { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 5000); }
+const btn = (label, fn, primary) => el("button", {textContent: label, className: primary ? "primary" : "", onclick: fn, disabled: busy});
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+function gap(ms) { const h = Math.floor(Math.abs(ms) / C.HOUR); return h < 1 ? "under 1 h" : h < 48 ? h + " h" : Math.round(h / 24) + " days"; }
+async function change(fn, message, done) {
+  busy = true; render();
+  try { await saveMarks(fn, message); toast(done); } catch (e) { toast("Not saved: " + e.message); }
+  busy = false; render();
+}
+const act = (t, what, done) => change(m => C.act(scan, m, t.id, what, Date.now()), "mark a test", done);
+const look = t => t.status === "sent" ? ["s-sent", t.late ? "Sent late" : "Sent on time"]
+  : t.late ? ["s-late", "Late by " + gap(t.deadline - Date.now())]
+  : [t.deadline - Date.now() < C.SETTINGS.REMIND_HOURS_BEFORE * C.HOUR ? "s-soon" : t.status === "ready" ? "s-ready" : "s-open", gap(t.deadline - Date.now()) + " left"];
+
+function card(t, opened) {
+  const [cls, label] = look(t), notSent = t.checked - t.sent, waiting = t.copies.filter(c => !c.checked).map(c => c.name.replace(/\.\w+$/, ""));
+  const c = el("article", {className: "card " + cls, id: "t" + t.id},
+    el("div", {className: "head"}, el("h3", {}, el("a", {href: "https://drive.google.com/drive/folders/" + t.id, target: "_blank", rel: "noopener", textContent: t.name})), el("span", {className: "tag " + cls, textContent: label})));
+  if (t.status === "sent") {
+    c.append(el("p", {className: "soft", textContent: `${plural(t.total, "file")} sent ${C.when(t.sentAt)} · was due ${C.when(t.deadline)}`}),
+      el("div", {className: "acts"}, btn("Undo sent", () => act(t, "unsent", "Back to pending"))));
+    return c;
+  }
+  c.append(el("p", {className: "soft", textContent: `Uploaded ${C.when(t.uploaded)} · Send by ${C.when(t.deadline)}` + (t.dated ? "" : " (no test date in the folder name, so counted from the upload)")}),
+    el("div", {className: "prog"}, el("i", {style: `width:${Math.round(100 * t.checked / t.total)}%`})),
+    el("p", {textContent: `${t.checked} of ${t.total} checked · ${t.sent} sent` + (t.status === "ready" ? ". All checked, ready to send." : "")}));
+  if (t.extra) c.append(el("p", {className: "soft", textContent: `${plural(t.extra, "checked file")} didn’t match an uploaded copy’s name. If they are the missing ones, press “All are checked”.`}));
+  if (waiting.length) c.append(el("details", {id: "w" + t.id, open: opened.has("w" + t.id)}, el("summary", {textContent: `Not checked yet (${waiting.length})`}), el("p", {textContent: waiting.join(", ")})));
+  const acts = el("div", {className: "acts"});
+  if (notSent > 0) acts.append(btn(t.status === "ready" ? "Mark as sent to students" : `Mark ${notSent} checked as sent`, () => act(t, "sent", "Marked as sent"), true));
+  if (t.status === "checking") acts.append(btn("All are checked", () => act(t, "checked", "Marked as checked")));
+  else if (t.manual) acts.append(btn("Undo “All are checked”", () => act(t, "unchecked", "Undone")));
+  acts.append(btn("Not a test", () => act(t, "hide", "Hidden. It’s at the bottom of Pending if you need it back.")));
+  c.append(acts);
+  return c;
+}
+function monthView(shown) {
+  const now = new Date(Date.now() + C.IST), first = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + month, 1)), dayNo = ms => Math.floor((ms + C.IST) / C.DAY);
+  const start = first.getTime() / C.DAY - (first.getUTCDay() + 6) % 7, grid = el("div", {className: "month"}, ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => el("div", {className: "dow", textContent: d})));
+  for (let i = 0; i < 42; i++) {
+    const n = start + i, d = new Date(n * C.DAY);
+    grid.append(el("div", {className: "day" + (d.getUTCMonth() !== first.getUTCMonth() ? " out" : "") + (n === dayNo(Date.now()) ? " today" : "")}, el("b", {textContent: d.getUTCDate()}),
+      ...shown.filter(t => dayNo(t.deadline) === n).map(t => el("button", {className: "pc " + look(t)[0], textContent: t.name, title: t.name + " · " + look(t)[1], onclick: () => { view = t.status === "sent" ? "sent" : "pending"; render(); $("t" + t.id).scrollIntoView({behavior: "smooth"}); }}))));
+  }
+  return [el("div", {className: "nav"}, el("button", {textContent: "‹", ariaLabel: "Previous month", onclick: () => { month--; render(); }}), el("button", {textContent: "›", ariaLabel: "Next month", onclick: () => { month++; render(); }}),
+    el("h2", {textContent: first.toLocaleString("en-IN", {month: "long", year: "numeric", timeZone: "UTC"})}), el("span", {className: "soft", textContent: "Each test is on the day it must be sent."})), grid];
+}
+function reportView() {
+  const text = el("textarea", {id: "text", ariaLabel: "Report, editable", value: draft ?? C.report(tests, Date.now(), days), oninput: e => { draft = e.target.value; }});
+  const pick = (label, n) => { const b = el("button", {textContent: label, onclick: () => { days = n; draft = null; render(); }}); b.setAttribute("aria-pressed", days === n); return b; };
+  return [el("div", {className: "seg", style: "margin-bottom:12px"}, pick("Today", 1), pick("Last 7 days", 7)), text,
+    el("div", {className: "acts"}, btn("Share on WhatsApp", () => open("https://wa.me/?text=" + encodeURIComponent(text.value)), true),
+      btn("Open in Gmail", () => open("https://mail.google.com/mail/?view=cm&su=" + encodeURIComponent("Copy checking report") + "&body=" + encodeURIComponent(text.value.replace(/\*/g, "")))),
+      btn("Copy text", () => navigator.clipboard.writeText(text.value).then(() => toast("Report copied"), () => { text.select(); toast("Press Ctrl + C to copy"); }))),
+    el("p", {className: "soft", style: "margin-top:8px", textContent: "You can edit the text first. Nothing goes to management until you send it."})];
+}
+function render() {
+  $("signin").hidden = true; $("setup").hidden = !!marks.folder; $("app").hidden = !marks.folder;
+  if (!marks.folder) return;
+  tests = C.readTests(scan, marks, Date.now());
+  const shown = tests.filter(t => !t.hidden), pending = shown.filter(t => t.status !== "sent"), late = pending.filter(t => t.late).length, left = pending.reduce((n, t) => n + t.total - t.checked, 0);
+  document.title = (pending.length ? `(${pending.length}) ` : "") + "Copy Tracker";
+  $("folder").href = "https://drive.google.com/drive/folders/" + marks.folder;
+  $("check").disabled = checking; $("check").textContent = checking ? "Checking Drive…" : "Check Drive now";
+  $("read").textContent = scan.readAt ? "Drive read " + C.when(scan.readAt) : "";
+  $("alert").replaceChildren(
+    scan.error ? el("div", {className: "alert"}, el("span", {textContent: scan.error + (scan.robot && /share/.test(scan.error) ? " Its email: " + scan.robot : "")}))
+    : !scan.readAt ? el("div", {className: "alert info"}, el("span", {textContent: "Reading Drive for the first time. This takes a minute or two."}))
+    : el("div", {className: "alert " + (late ? "" : pending.length ? "info" : "ok")}, el("strong", {textContent: pending.length
+      ? `${plural(pending.length, "test")} pending${late ? `, ${late} late` : ""}. ${left ? (left === 1 ? "1 copy" : left + " copies") + " to check." : "All checked, waiting to be sent."}` : "Nothing pending. Every uploaded copy is checked and sent."})));
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
+  const typing = document.activeElement && document.activeElement.id === "text";
+  if (!(typing && view === "report")) {
+    const opened = new Set([...document.querySelectorAll("details[open]")].map(d => d.id)), hid = tests.filter(t => t.hidden), sent = shown.filter(t => t.status === "sent").sort((a, b) => b.sentAt - a.sentAt);
+    $("view").replaceChildren(...(view === "month" ? monthView(shown) : view === "report" ? reportView()
+      : view === "sent" ? (sent.length ? sent.map(t => card(t, opened)) : [el("p", {className: "soft", textContent: "Tests you mark as sent show here."})])
+      : [...pending.map(t => card(t, opened)), hid.length ? el("details", {id: "hid", open: opened.has("hid")}, el("summary", {textContent: `Hidden folders (${hid.length})`}), ...hid.map(t => el("div", {className: "acts", style: "align-items:center"}, el("span", {textContent: t.name}), btn("Track again", () => act(t, "show", "Tracking again"))))) : ""]));
+  }
+  const on = marks.notify !== false;
+  $("bell").textContent = on ? "Reminders are on: email and laptop pop-up when copies arrive and you haven’t opened this page, 6 hours before a deadline, and once a day while a test is late." : "Reminders are off.";
+  $("bellBtn").textContent = on ? "Turn off" : "Turn on"; $("bellBtn").disabled = busy;
+}
+
+/* ---------- start ---------- */
+async function start() {
+  try { token = localStorage.getItem(KEY) || (JSON.parse(localStorage.getItem("ipa-priority-board-user") || "null") || {}).token || ""; } catch (_) {}
+  if (!token) { $("signin").hidden = false; return; }
+  try {
+    // A private repository answers 404 to a token that can't open it.
+    await gh(API + "instagram-schedule");
+    await load();
+  } catch (e) {
+    $("signin").hidden = false;
+    $("signinMsg").textContent = e.status === 401 || e.status === 404 ? "That token can’t open your private schedule. Create a new one with the repo box ticked." : e.message;
+    return;
+  }
+  render();
+  if (!marks.folder) return;
+  // Opening the page counts as seeing the new copies, so no reminder about them is needed.
+  if (Date.now() - (marks.opened || 0) > C.HOUR / 2) opened();
+  if (Date.now() - (scan.readAt || 0) > 15 * 60e3) checkDrive();
+}
+async function opened() { busy = true; try { await saveMarks(m => { m.opened = Date.now(); }, "page opened"); } catch (_) {} busy = false; render(); }
+$("signInBtn").onclick = () => { try { localStorage.setItem(KEY, $("tokenIn").value.trim()); } catch (_) {} $("signinMsg").textContent = ""; start(); };
+$("signOut").onclick = () => { if (confirm("Sign out here? This also signs you out of the Instagram Planner in this browser.")) { localStorage.removeItem(KEY); location.reload(); } };
+$("folderBtn").onclick = async () => {
+  const id = C.folderId($("folderIn").value);
+  if (!id) { toast("That isn’t a Drive folder link."); return; }
+  // Copies uploaded more than 2 days before today are old work and are left out.
+  await change(m => { m.folder = id; m.start = Date.now() - 2 * C.DAY; m.opened = Date.now(); }, "choose the Drive folder", "Folder saved");
+  if (marks.folder) checkDrive();
+};
+$("check").onclick = checkDrive;
+$("bellBtn").onclick = () => { const on = marks.notify === false; change(m => { m.notify = on; }, "reminders " + (on ? "on" : "off"), on ? "Reminders are on" : "Reminders are off"); };
+$("views").onclick = e => { if (e.target.dataset.v) { view = e.target.dataset.v; render(); } };
+setInterval(async () => {
+  if (busy || checking || document.hidden || !marks.folder) return;
+  try { await load(); render(); } catch (_) { $("read").textContent = "Couldn’t refresh just now"; }
+}, 5 * 60e3);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && marks.folder && !busy && Date.now() - (marks.opened || 0) > C.HOUR / 2) load().then(opened, () => {}); });
+start();
+</script>
+</body>
+</html>
