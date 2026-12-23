@@ -41,19 +41,22 @@ input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);bord
 .alert.ok{background:var(--ok-soft);color:var(--ok)}.alert.info{background:var(--info-soft);color:var(--info)}
 .s-late{--sc:var(--crit);--ss:var(--crit-soft)}.s-soon{--sc:var(--warn);--ss:var(--warn-soft)}.s-open{--sc:var(--info);--ss:var(--info-soft)}
 .s-ready{--sc:var(--accent);--ss:var(--accent-soft)}.s-sent{--sc:var(--ok);--ss:var(--ok-soft)}
-.card{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:12px;padding:14px 16px;margin-bottom:10px;scroll-margin-top:12px}
-.head{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
-.card h3{font:600 17px/1.3 var(--f-display);margin:0;overflow-wrap:anywhere}.card h3 a{color:inherit}
+.card{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:12px;padding:12px 16px;margin-bottom:8px;scroll-margin-top:12px}
+/* one wide box per test: name | progress | deadline | buttons */
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 150px 290px;gap:8px 20px;align-items:center}
+.row .acts{margin:0;justify-content:flex-end;flex-wrap:nowrap}.row .acts>*{white-space:nowrap}
+.names{margin-top:2px;font-size:13px}
+.card h3{font:600 16px/1.3 var(--f-display);margin:0;overflow-wrap:anywhere}.card h3 a{color:inherit}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.tile{display:block;text-align:left;padding:12px 16px;border-radius:12px;font-weight:500;color:var(--muted);background:var(--panel)}
-.tile b{display:block;font:700 30px/1.15 var(--f-display);color:var(--sc,var(--ink))}.tile.s-ready b{color:var(--btn)}
+.tile{display:flex;gap:10px;text-align:left;padding:8px 16px;border-radius:12px;font-weight:500;color:var(--muted);background:var(--panel)}
+.tile b{font:700 26px/1.2 var(--f-display);color:var(--sc,var(--ink))}.tile.s-ready b{color:var(--btn)}
 .tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--bg);color:var(--ink)}
-.todo{font-size:17px;font-weight:600;margin-top:10px}
+.todo{font-weight:600}
 .menu{position:relative;margin:0}.menu summary{list-style:none;border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-weight:600}.menu summary::-webkit-details-marker{display:none}.menu summary:hover{background:var(--hover)}
-.menu div{position:absolute;z-index:5;top:calc(100% + 6px);left:0;width:290px;max-width:78vw;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px}
-.menu div button{display:block;width:100%;text-align:left;border:0}.menu small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.menu div{position:absolute;z-index:5;top:calc(100% + 6px);right:0;white-space:normal;width:290px;max-width:78vw;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px}
+.menu div button{white-space:normal;display:block;width:100%;text-align:left;border:0}.menu small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .tag{background:var(--ss);color:var(--sc);border-radius:99px;padding:2px 10px;font-weight:600;font-size:13px;white-space:nowrap}.card .tag.s-ready{color:var(--ink)}
-.prog{height:8px;border-radius:9px;background:var(--sunk);overflow:hidden;margin:10px 0 6px}.prog i{display:block;height:100%;background:var(--ok)}
+.prog{height:8px;border-radius:9px;background:var(--sunk);overflow:hidden;margin:6px 0 0}.prog i{display:block;height:100%;background:var(--ok)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 details{margin-top:8px;font-size:14px}summary{cursor:pointer}details p{overflow-wrap:anywhere;color:var(--muted);margin-top:4px}
 .month{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
@@ -66,7 +69,8 @@ details{margin-top:8px;font-size:14px}summary{cursor:pointer}details p{overflow-
 .box{max-width:560px;margin:40px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}.box h2{font:600 22px var(--f-display);margin:0 0 10px}.box button{margin-top:12px}
 textarea{min-height:320px;padding:14px;resize:vertical}
 .toast button{background:none;border:1px solid currentColor;color:inherit;padding:3px 10px;margin-left:10px}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:calc(100% - 32px)}
-@media (max-width:640px){.acts{position:relative}.menu{position:static}.menu div{left:0;right:0;width:auto;max-width:none}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:64px;padding:3px}.pc{font-size:10px;padding:2px 3px}.dow{padding:6px 3px;font-size:11px}}
+@media (max-width:980px){.row{grid-template-columns:minmax(0,1fr) auto}.row .due{text-align:right}.row .mid{grid-column:1/-1;order:3}.row .acts{grid-column:1/-1;order:4;justify-content:flex-start;flex-wrap:wrap}.menu div{right:auto;left:0}}
+@media (max-width:640px){.tile{padding:8px 10px;gap:8px;font-size:13px}.acts{position:relative}.menu{position:static}.menu div{left:0;right:0;width:auto;max-width:none}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:64px;padding:3px}.pc{font-size:10px;padding:2px 3px}.dow{padding:6px 3px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -174,28 +178,29 @@ const look = t => t.status === "sent" ? ["s-sent", t.late ? "Sent late" : "Sent 
 function card(t, opened) {
   const [cls, label] = look(t), notSent = t.checked - t.sent, waiting = t.copies.filter(c => !c.checked).map(c => c.name.replace(/\.\w+$/, "")), now = Date.now();
   const folder = "https://drive.google.com/drive/folders/" + t.id;
-  const c = el("article", {className: "card " + cls, id: "t" + t.id},
-    el("div", {className: "head"}, el("h3", {textContent: t.title}), el("span", {className: "tag " + cls, textContent: label})),
-    t.within ? el("p", {className: "soft", textContent: t.within}) : null);
+  const box = (mid, when, acts) => el("div", {className: "row"},
+    el("div", {}, el("h3", {textContent: t.title}), t.within ? el("p", {className: "soft", textContent: t.within}) : null),
+    mid, el("div", {className: "due"}, el("span", {className: "tag " + cls, textContent: label}), el("p", {className: "soft", textContent: when, title: `Uploaded ${C.soon(t.uploaded, now)}`})), acts);
+  const c = el("article", {className: "card " + cls, id: "t" + t.id});
   if (t.status === "sent") {
-    c.append(el("p", {className: "soft", textContent: `${plural(t.total, "file")} · sent ${C.soon(t.sentAt, now)} · was due ${C.soon(t.deadline, now)}`}),
-      el("div", {className: "acts"}, btn("Undo", () => act(t, "unsent", "Back in To do"))));
+    c.append(box(el("p", {className: "mid", textContent: `${plural(t.total, "file")} sent ${C.soon(t.sentAt, now)}`}), "Due " + C.soon(t.deadline, now),
+      el("div", {className: "acts"}, btn("Undo", () => act(t, "unsent", "Back in To do")))));
     return c;
   }
-  c.append(el("p", {className: "todo", textContent: C.todo(t) + (t.sent ? ` · ${t.sent} already sent` : "")}),
-    el("div", {className: "prog", title: `${t.checked} of ${t.total} checked`}, el("i", {style: `width:${Math.round(100 * t.checked / t.total)}%`})),
-    el("p", {className: "soft", textContent: `${t.late ? "Was due" : "Send by"} ${C.soon(t.deadline, now)} · Uploaded ${C.soon(t.uploaded, now)}` + (t.arrivedLate ? " (after the deadline)" : "")}));
-  if (waiting.length) c.append(el("details", {id: "w" + t.id, open: opened.has("w" + t.id)}, el("summary", {textContent: `See whose copies are left (${waiting.length})`}), el("p", {textContent: waiting.join(", ")})));
-  if (t.extra) c.append(el("p", {className: "soft", style: "margin-top:8px", textContent: `${plural(t.extra, "checked file")} didn’t match any student’s name. If nothing is really left, choose More → All are checked.`}));
   const ready = t.status === "ready", more = [], item = (name, hint, fn) => more.push(el("button", {disabled: busy, onclick: fn}, name, el("small", {textContent: hint})));
   if (!ready && notSent > 0) item(`Mark ${notSent} checked as sent`, "The rest stay in To do", () => send([t], "sent", "Marked as sent"));
   if (!ready) item("All are checked", "The names in Drive don’t match, but it’s done", () => act(t, "checked", "Marked as checked", () => act(t, "unchecked", "Undone")));
   if (!ready) item("Already sent to students", "Everything is finished, remove it from To do", () => send([t], "done", "Marked as sent"));
   if (ready && t.manual) item("Undo “All are checked”", "Go by the Checked folder again", () => act(t, "unchecked", "Undone"));
   item("Not a test", "Hide this folder", () => act(t, "hide", "Hidden", () => act(t, "show", "Back in To do")));
-  c.append(el("div", {className: "acts"}, ready ? btn("Mark as sent to students", () => send([t], "sent", "Marked as sent"), true) : null,
-    el("a", {className: "btn", href: folder, target: "_blank", rel: "noopener", textContent: ready ? "Open folder" : "Open copies"}),
-    el("details", {className: "menu", id: "m" + t.id, open: opened.has("m" + t.id)}, el("summary", {textContent: "More"}), el("div", {}, ...more))));
+  const mid = el("div", {className: "mid"}, el("p", {className: "todo", textContent: C.todo(t) + (t.sent ? ` · ${t.sent} already sent` : "")}),
+    el("div", {className: "prog", title: `${t.checked} of ${t.total} checked`}, el("i", {style: `width:${Math.round(100 * t.checked / t.total)}%`})));
+  c.append(box(mid, "Due " + C.soon(t.deadline, now), el("div", {className: "acts"}, ready ? btn("Mark as sent", () => send([t], "sent", "Marked as sent"), true) : null,
+    el("a", {className: "btn", href: folder, target: "_blank", rel: "noopener", textContent: ready ? "Open" : "Open copies"}),
+    el("details", {className: "menu", id: "m" + t.id, open: opened.has("m" + t.id)}, el("summary", {textContent: "More"}), el("div", {}, ...more)))));
+  if (waiting.length) c.append(el("details", {className: "names", id: "w" + t.id, open: opened.has("w" + t.id)}, el("summary", {textContent: `See whose copies are left (${waiting.length})`}), el("p", {textContent: waiting.join(", ")})));
+  if (t.arrivedLate) c.append(el("p", {className: "soft", textContent: `Uploaded ${C.soon(t.uploaded, now)}, after the deadline.`}));
+  if (t.extra) c.append(el("p", {className: "soft", textContent: `${plural(t.extra, "checked file")} didn’t match any student’s name. If nothing is really left, choose More → All are checked.`}));
   return c;
 }
 function todoView(pending, hid, opened) {

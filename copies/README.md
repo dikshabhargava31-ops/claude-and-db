@@ -2,7 +2,7 @@
 
 A dashboard for the scanned test copies in Google Drive, built like the Instagram Planner: https://dikshabhargava31-ops.github.io/claude-and-db/copies/
 
-- **To do:** four numbers at the top (tests to finish, late, copies to check, ready to send); click one to see only those. Each test shows what is left, when it is due and whose copies are missing. **Mark as sent to students** appears once every copy is checked; the rest is under **More**, including *Already sent to students* for work finished before you started tracking.
+- **To do:** four numbers at the top (tests to finish, late, copies to check, ready to send); click one to see only those. Each test shows what is left, when it is due and whose copies are missing. **Mark as sent** appears once every copy is checked; the rest is under **More**, including *Already sent to students* for work finished before you started tracking.
 - **Calendar:** each test on the day it is due. **Sent:** finished tests, on time or late.
 - **Report:** today or the last 7 days, for management. Edit it, then share it on WhatsApp, open it in Gmail or copy it.
 - **Reminders** (email and laptop pop-up, 9 am to 9 pm), in case you forget to open the page: when copies are uploaded and you haven't opened the page since, 6 hours before a deadline, and once a day while a test is late. Turn them off at the bottom of the page. They name test folders, never students.
