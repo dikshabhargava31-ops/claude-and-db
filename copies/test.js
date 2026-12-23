@@ -154,5 +154,8 @@ w.broken = true; assert.equal((await w.get())[0].total, 3); assert.equal(w.scan.
 w.broken = false; await w.get(); assert.equal(w.scan.error, '');
 w.marks = {}; assert.equal(await run.check({ io: w.io }), false, 'no folder chosen yet');
 assert.equal(C.folderId('https://drive.google.com/drive/folders/ROOTROOTROOT?usp=sharing'), ROOT); assert.equal(C.folderId('hello'), '');
+// The page asks for core.js by its contents, so a browser never pairs the page with an older core.js it has stored.
+const hash = require('crypto').createHash('sha256').update(require('fs').readFileSync(__dirname + '/core.js')).digest('hex').slice(0, 8);
+assert(require('fs').readFileSync(__dirname + '/index.html', 'utf8').includes('core.js?v=' + hash), 'core.js changed: put ?v=' + hash + ' in index.html');
 console.log('all passed');
 })().catch(e => { console.error(e); process.exit(1); });
