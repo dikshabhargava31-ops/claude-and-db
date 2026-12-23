@@ -2,7 +2,7 @@
 # Installs the command-line video tools this repo's video playbook (CLAUDE.md) uses.
 # Safe to run again. Works on macOS and Linux; needs python3 and ffmpeg already installed.
 #
-#   scripts/setup-video-tools.sh          auto-editor, PySceneDetect, yt-dlp, HyperFrames CLI
+#   scripts/setup-video-tools.sh          auto-editor, PySceneDetect, yt-dlp, faster-whisper, HyperFrames CLI
 #   scripts/setup-video-tools.sh --full   also Demucs (stem separation, downloads ~2 GB of PyTorch)
 set -euo pipefail
 
@@ -35,7 +35,7 @@ if [ -x "$VENV/bin/python" ] && ! "$VENV/bin/python" -c 'import sys; sys.exit(sy
 fi
 [ -x "$VENV/bin/python" ] || "$PYTHON" -m venv "$VENV"
 "$VENV/bin/pip" install -q --upgrade pip
-"$VENV/bin/pip" install -q auto-editor scenedetect opencv-python-headless yt-dlp
+"$VENV/bin/pip" install -q auto-editor scenedetect opencv-python-headless yt-dlp faster-whisper
 
 if [ "${1:-}" = "--full" ]; then
   "$VENV/bin/pip" install -q demucs soundfile

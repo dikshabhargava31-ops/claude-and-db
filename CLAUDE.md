@@ -9,9 +9,14 @@ Besides the websites in the README, this repo is where videos get made. Each vid
   - `auto-editor`: cut silences and dead air from talking-head footage; `--export resolve` or `--export premiere` hands a timeline to an editor.
   - `scenedetect`: find the cuts in existing footage (`detect-adaptive list-scenes`, `split-video`).
   - `yt-dlp`: download the person's own uploads, or footage they have rights to. Never use downloaded videos from others in a render; use them only to study pacing and style.
+  - `reel_study.py` (in `scripts/`, run with `.venv-video/bin/python`): accurate Hinglish transcript and frame sheet of a clip, using `faster-whisper`. Prefer it to `npx hyperframes transcribe` for Hindi, whose small model garbles it.
   - `demucs` (only after `--full`): split voice, music and noise.
   - `ffmpeg` / `ffprobe`: everything else.
 - **DaVinci Resolve MCP**: only on the person's own computer (`docs/local-video-setup.md`). Use it for long-form timeline edits, multicam and colour work in Resolve.
+
+## Planning reels
+
+For reel ideas, hooks, stories, scripts, B-roll lists or "how did it do", use `/reel` (`.claude/skills/reel/`). It ends in a reel guide to film from; HyperFrames makes the video afterwards. What it knows about each account is in `reels/<account>/` in the private repository `creator-research-studio`, never here. `scripts/reel_study.py` gives any clip a timed Hindi/Hinglish transcript and a frame sheet.
 
 ## Trending styles and where each comes from
 
@@ -48,7 +53,7 @@ Never publish without the person's go-ahead on the account, time and caption. To
 
 ## Cloud session limits
 
-The cloud environment's network policy blocks `huggingface.co` (Whisper/Parakeet transcription models) and `dl.fbaipublicfiles.com` (Demucs models). Until the person allows those hosts in the environment's Network access settings, run transcription and stem separation on their own computer, and say so rather than inventing transcripts.
+Transcription models come from `huggingface.co` and Demucs models from `dl.fbaipublicfiles.com`. If the environment's network policy blocks them, run transcription and stem separation on the person's own computer, or ask them to allow those hosts in the environment's Network access settings, and say so rather than inventing transcripts.
 
 ## Creator Research Studio
 
