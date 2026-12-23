@@ -127,6 +127,8 @@ function act(scan, marks, testId, action, now) {
   if (!test) throw new Error('That folder is no longer in Drive.');
   marks.tests = marks.tests || {};
   const rec = marks.tests[testId] = Object.assign({ sent: {} }, marks.tests[testId]);
+  test.copies.filter(c => c.sent).forEach(c => { rec.sent[c.key] = c.sent; });
+  rec.whole = true;
   if (action === 'sent') {
     test.copies.filter(c => c.checked && !c.sent).forEach(c => { rec.sent[c.key] = now; });
     test.checkedKeys.forEach(k => { if (!rec.sent[k]) rec.sent[k] = now; });
@@ -149,12 +151,13 @@ function remember(scan, marks, now) {
 }
 
 function testFrom_(node, rec, start, now) {
-  const since = start;
   const checkedFiles = node.checkedFiles || [];
   const m = match_(node.raw, checkedFiles);
-  const raw = node.raw.filter(f => f.created >= since);
+  // Old work is left out by the whole test, never copy by copy: one recent upload brings in the full folder.
+  const recent = f => f.created >= start || f.key in rec.sent;
+  const raw = node.raw.some(recent) ? node.raw : [];
   let copies = raw.map(f => ({ key: f.key, name: f.name, created: f.created, checked: !!m.done[f.key] }));
-  let spare = m.spare.filter(f => f.created >= since);
+  let spare = m.spare.some(recent) || raw.length ? m.spare : [];
   if (node.raw.length) {
     // Uploaded copies that were moved, not copied, into Checked.
     copies = copies.concat(spare.filter(f => f.key in rec.seen).map(f => ({ key: f.key, name: f.name, created: f.created, checked: true })));
@@ -170,6 +173,11 @@ function testFrom_(node, rec, start, now) {
     c.sent = rec.sent[c.key] || 0;
     if (c.sent) c.checked = true;
   });
+  // Marked as sent while the older copies were still hidden (before 24 Dec 2026): that mark was for the whole test.
+  const last = Math.max.apply(null, [0].concat(copies.map(c => c.sent)));
+  if (last && !rec.whole && copies.every(c => c.sent || c.created < start || c.created > last)) {
+    copies.filter(c => c.created < start && !c.sent).forEach(c => { c.checked = true; c.sent = last; });
+  }
   copies.sort((a, b) => a.name.localeCompare(b.name));
   const unsent = copies.filter(c => !c.sent);
   const first = Math.min.apply(null, (unsent.length ? unsent : copies).map(c => c.created));

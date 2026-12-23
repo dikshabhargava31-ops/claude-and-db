@@ -24,7 +24,7 @@ Test copies (the main folder)
 - Drive can't show that a copy reached a student, so *sent* is the one thing you mark yourself, with one click per test.
 - When copies reach Drive after the deadline, the report says so.
 - Files named like *Question paper*, *Test paper*, *Answer key*, *Solution*, *Marks summary* or *Score sheet* are ignored, and so are the folders *Teachers Checked copies* and *Result Analysis* (`IGNORE_FOLDERS` in `core.js`).
-- Copies uploaded more than 2 days before you choose the folder are ignored.
+- Tests whose copies were all uploaded more than 2 days before you chose the folder are left out. One newer copy brings in the whole test.
 
 ## Setup (once)
 

@@ -136,6 +136,16 @@ m = await w.go('2026-12-23T12:00'); assert.match(m[0], /^Test copies: 7 late/); 
 const one = w.list().find(x => x.title === 'Test 1'); assert.deepEqual([one.name, one.within], ['Class 10 · Test 1', 'Class 10']);
 w.act(one.id, 'done'); assert.deepEqual(w.list().filter(x => x.status === 'sent').map(x => x.title), ['Test 1']);
 
+// One new copy in an older folder: every copy in it counts, not just the new one.
+w = world('2026-12-24T00:04'); clock = at('2026-12-21T18:04'); const mt = w.dir('Class XII Maths 18-12-2026');
+for (let i = 0; i < 7; i++) w.add('s' + i + '.pdf', mt);
+assert.equal((await w.get('2026-12-22T10:00')).length, 0, 'all old: left out');
+clock = at('2026-12-22T12:48'); const nw = w.add('s7.pdf', mt); assert.equal((await w.get('2026-12-24T00:10'))[0].total, 8);
+w.marks.tests[mt] = { sent: { [nw.slice(-12)]: clock } };   // marked as sent when only one copy was showing
+assert.deepEqual(w.list().map(x => [x.status, x.sent]), [['sent', 8]]);
+clock += C.HOUR; w.add('s8.pdf', mt); await w.get(); assert.deepEqual(w.list().map(x => [x.status, x.sent, x.total]), [['checking', 8, 9]]);
+w.act(mt, 'checked'); assert.equal(w.list()[0].sent, 8); w.act(mt, 'unsent'); assert.equal(w.list()[0].sent, 0);
+
 // The checker: saves only when needed, retries when someone else saved, and keeps the old list if Drive fails.
 w = world('2026-12-26T09:00'); const r2 = w.dir('26 Dec Class 10'); w.add('Asha.pdf', r2); w.add('Bina.pdf', r2); await w.get();
 w.saves = 0; await w.get('2026-12-26T09:20'); assert.equal(w.saves, 0); await w.get('2026-12-26T10:30'); assert.equal(w.saves, 1);
