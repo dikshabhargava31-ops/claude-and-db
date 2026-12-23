@@ -30,7 +30,9 @@ const SETTINGS = {
   QUIET_TO_HOUR: 7,
 
   // Files that aren't students' copies.
-  IGNORE_FILES: /question\s*paper|answer\s*key|marking\s*scheme|model\s*answer|solution|^qp\b/i,
+  IGNORE_FILES: /(question|test|sample)[\s_-]*paper|answer[\s_-]*key|marking[\s_-]*scheme|model[\s_-]*answer|solution|(marks|score|result)[\s_-]*(summary|sheet)|result[\s_-]*analysis|^qp\b|^\d+bos\d+/i,
+  // Folders to leave out completely, with everything inside them.
+  IGNORE_FOLDERS: /^teachers?\b.*\bchecked\b|result[\s_-]*analysis/i,
 };
 
 // ------------------------------------------------------------------ run these
@@ -156,7 +158,8 @@ function children_(ids) {
   return out;
 }
 
-function isCheckedFolder_(name) {
+/** For folders ("Checked Copies") and for files ("Asha_Rao_UT2_checked.pdf"). */
+function isChecked_(name) {
   return /\bchecked\b/i.test(name.replace(/_/g, ' ')) && !/\b(un|not|to be)[\s-]*checked\b/i.test(name.replace(/_/g, ' '));
 }
 
@@ -169,19 +172,23 @@ function readTests_(state, now) {
   while (level.length) {
     const next = [];
     const items = children_(level);
-    items.filter(f => f.mimeType === FOLDER_TYPE).forEach(f => {
+    items.filter(f => f.mimeType === FOLDER_TYPE && !SETTINGS.IGNORE_FOLDERS.test(f.name.trim())).forEach(f => {
       const parent = folders[f.parents.find(p => folders[p])];
       if (!parent || folders[f.id]) return;
       const node = { id: f.id, name: f.name.trim(), path: parent.path.concat(f.name.trim()), raw: [], checked: [],
                      parent: parent, kids: [] };
-      if (parent.isChecked || isCheckedFolder_(f.name)) { node.isChecked = true; node.path = parent.path; }
+      if (parent.isChecked || isChecked_(f.name)) { node.isChecked = true; node.path = parent.path; }
       (parent.kids = parent.kids || []).push(node);
       folders[f.id] = node;
       next.push(f.id);
     });
     items.filter(f => f.mimeType !== FOLDER_TYPE && !SETTINGS.IGNORE_FILES.test(f.name)).forEach(f => {
       const node = folders[f.parents.find(p => folders[p])];
-      if (node) node[node.isChecked ? 'checked' : 'raw'].push({ key: f.id.slice(-12), name: f.name, created: Date.parse(f.createdTime) });
+      if (!node) return;
+      const file = { key: f.id.slice(-12), name: f.name, created: Date.parse(f.createdTime) };
+      if (node.isChecked) node.checked.push(file);
+      else if (isChecked_(f.name)) (node.checkedFiles = node.checkedFiles || []).push(file);   // saved beside the scans
+      else node.raw.push(file);
     });
     level = next;
   }
@@ -208,18 +215,49 @@ function plain_(name) {
     .replace(/\s+/g, ' ').trim();
 }
 
-/** Which uploaded copy each checked file is for: same full name first, then the same name without "(1)" or "checked". */
+/** Which uploaded copy each checked file is for. Surest matches first: the same file name, the same name
+ *  without "(1)" or "checked", the student's name inside a longer one ("Asha Rao" in "XA_Asha_Rao_UT2_checked"),
+ *  and last a small spelling difference, only when it can't be anyone else. */
 function match_(raw, checked) {
   const done = {}, used = {};
+  const pair = (f, c) => { done[f.key] = c; used[c.key] = true; };
   [f => f.name.trim().toLowerCase(), f => plain_(f.name)].forEach(key => {
     const byName = {};
     raw.forEach(f => { if (!done[f.key] && key(f)) (byName[key(f)] = byName[key(f)] || []).push(f); });
     checked.forEach(c => {
       const list = byName[key(c)];
-      if (!used[c.key] && list && list.length) { done[list.shift().key] = c; used[c.key] = true; }
+      if (!used[c.key] && list && list.length) pair(list.shift(), c);
     });
   });
-  return { done: done, spare: checked.filter(c => !used[c.key]) };
+  const words = {};
+  raw.concat(checked).forEach(f => { words[f.key] = plain_(f.name).split(' ').filter(Boolean); });
+  const left = () => raw.filter(f => !done[f.key] && words[f.key].length);
+  const free = () => checked.filter(c => !used[c.key]);
+  // Longest names first, so "Asha Rao" gets her copy before a plain "Asha" can take it.
+  left().sort((a, b) => words[b.key].length - words[a.key].length).forEach(f => {
+    const c = free().find(x => (' ' + words[x.key].join(' ') + ' ').includes(' ' + words[f.key].join(' ') + ' '));
+    if (c) pair(f, c);
+  });
+  const near = (f, c) => {
+    const a = words[f.key], b = words[c.key];
+    if (a.length < 2) return false;
+    return b.some((_, i) => i + a.length <= b.length && a.some((w, j) => w === b[i + j]) && a.every((w, j) => close_(w, b[i + j])));
+  };
+  const rest = left(), spare = free();
+  rest.forEach(f => {
+    const mine = spare.filter(c => near(f, c));
+    if (mine.length === 1 && rest.filter(o => near(o, mine[0])).length === 1) pair(f, mine[0]);
+  });
+  return { done: done, spare: free() };
+}
+
+/** Same word, give or take one letter (words of five letters or more). */
+function close_(a, b) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 }
 
 function testFrom_(node, rec, start, now) {
@@ -258,24 +296,30 @@ function testFrom_(node, rec, start, now) {
   t.sentAt = unsent.length ? 0 : Math.max.apply(null, copies.map(c => c.sent));
   t.status = !unsent.length ? 'sent' : t.checked === t.total ? 'ready' : 'checking';
   t.late = (t.sentAt || now) > t.deadline;
+  t.arrivedLate = first > t.deadline;
   return t;
 }
 
-/** The test's date (midnight, India time) from "5 Nov Class 10", "Nov 5" or "05-11-2026" in the folder's
- *  name or a folder above it. Null if there's none, or it's more than 14 days from the upload (a typo). */
+/** The test's date (midnight, India time) from "5 Nov Class 10", "Nov 5", "05-11-2026" or "(7,11,12 Dec)" in the
+ *  folder's name or a folder above it. With several dates, the last one before the upload. Null if there's none,
+ *  or it's more than 14 days from the upload (a typo). */
 function testDate_(path, uploaded) {
-  const mon = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+  const mon = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*', th = '(?:st|nd|rd|th)?';
+  const thisYear = new Date(uploaded + IST).getUTCFullYear();
   for (let i = path.length - 1; i >= 0; i--) {
-    const s = path[i].toLowerCase();
-    let m, d, mo, y;
-    if ((m = s.match(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-_./]*' + mon + '\\b[\\s\\-_./,]*(20\\d\\d)?')))) { d = +m[1]; mo = MONTHS.indexOf(m[2]); y = m[3]; }
-    else if ((m = s.match(new RegExp('\\b' + mon + '[\\s\\-_./]*(\\d{1,2})(?:st|nd|rd|th)?\\b[\\s\\-_./,]*(20\\d\\d)?')))) { d = +m[2]; mo = MONTHS.indexOf(m[1]); y = m[3]; }
-    else if ((m = s.match(/(?:^|[^\d])(\d{1,2})[-./](\d{1,2})(?:[-./](\d{4}|\d{2}))?(?!\d)/)) && !/\b(ch|chap|chapters?|units?|class|ex|sets?)[\s.]*\d{1,2}[-./]\d/.test(s)) { d = +m[1]; mo = m[2] - 1; y = m[3] && (m[3].length === 2 ? '20' + m[3] : m[3]); }
-    if (!m || d < 1 || d > 31 || mo > 11 || mo < 0) continue;
-    const thisYear = new Date(uploaded + IST).getUTCFullYear();
-    const near = (y ? [+y] : [thisYear - 1, thisYear, thisYear + 1]).map(yr => Date.UTC(yr, mo, d) - IST)
-      .filter(t => uploaded - t < 14 * DAY && t - uploaded < DAY);
-    if (near.length) return near[0];
+    const s = path[i].toLowerCase(), found = [];
+    const add = (days, mo, y) => days.match(/\d+/g).forEach(d => found.push({ d: +d, mo: mo, y: y }));
+    for (const m of s.matchAll(new RegExp('\\b((?:\\d{1,2}' + th + '\\s*(?:,|&|and)\\s*)*\\d{1,2})' + th + '[\\s\\-_./]*' + mon + '\\b[\\s\\-_./,]*(20\\d\\d)?', 'g'))) add(m[1], MONTHS.indexOf(m[2]), m[3]);
+    if (!found.length) for (const m of s.matchAll(new RegExp('\\b' + mon + '[\\s\\-_./]*(\\d{1,2})' + th + '\\b[\\s\\-_./,]*(20\\d\\d)?', 'g'))) add(m[2], MONTHS.indexOf(m[1]), m[3]);
+    if (!found.length && !/\b(ch|chap|chapters?|units?|class|ex|sets?)[\s.]*\d{1,2}[-./]\d/.test(s)) {
+      for (const m of s.matchAll(/(?:^|[^\d])(\d{1,2})[-./](\d{1,2})(?:[-./](\d{4}|\d{2}))?(?!\d)/g)) add(m[1], m[2] - 1, m[3] && (m[3].length === 2 ? '20' + m[3] : m[3]));
+    }
+    const near = [];
+    found.filter(f => f.d >= 1 && f.d <= 31 && f.mo >= 0 && f.mo <= 11).forEach(f =>
+      (f.y ? [+f.y] : [thisYear - 1, thisYear, thisYear + 1]).map(yr => Date.UTC(yr, f.mo, f.d) - IST)
+        .filter(t => uploaded - t < 14 * DAY && t - uploaded < DAY).forEach(t => near.push(t)));
+    const before = near.filter(t => t <= uploaded);
+    if (near.length) return before.length ? Math.max.apply(null, before) : Math.min.apply(null, near);
   }
   return null;
 }
@@ -296,7 +340,7 @@ function dueMessages_(tests, state, now) {
     const rec = record_(state, t.id, true);
     const fresh = t.copies.filter(c => !(c.key in rec.seen));
     let line = '', urgent = false;
-    if (fresh.length) line = 'NEW: ' + t.name + ': ' + copies_(fresh.length) + ' uploaded.';
+    if (fresh.some(c => !c.checked)) line = 'NEW: ' + t.name + ': ' + copies_(fresh.length) + ' uploaded.';
     const soon = now >= t.deadline - SETTINGS.WARN_HOURS_BEFORE * HOUR;
     if (t.late && rec.lateFor !== t.deadline) { urgent = true; line = line || 'LATE: ' + t.name + '.'; }
     else if (!t.late && soon && rec.warnedFor !== t.deadline) { urgent = true; line = line || 'DUE SOON: ' + t.name + '.'; }
@@ -335,7 +379,7 @@ function progress_(t, now) {
   const left = Math.floor(Math.abs(t.deadline - now) / HOUR);
   const gap = left < 1 ? 'under an hour' : left < 48 ? left + ' h' : Math.round(left / 24) + ' days';
   return t.checked + ' of ' + t.total + ' checked, ' + t.sent + ' sent. ' +
-    (t.late ? 'Was due ' + when_(t.deadline) + ' (' + gap + ' late).' : 'Send by ' + when_(t.deadline) + ' (' + gap + ' left).');
+    (t.late ? 'Was due ' + when_(t.deadline) + ' (' + gap + ' late).' + (t.arrivedLate ? ' The copies were uploaded after that.' : '') : 'Send by ' + when_(t.deadline) + ' (' + gap + ' left).');
 }
 
 function send_(subject, lines, urgent, push) {
@@ -364,7 +408,7 @@ function report_(all, now, days) {
     'Tests completed: ' + sent.length + (sent.length ? ' (' + sent.filter(t => !t.late).length + ' on time)' : ''),
     'Tests pending: ' + open.length + (open.length ? ' (' + open.filter(t => t.late).length + ' late)' : '')];
   if (sent.length) lines.push('', '*Sent*');
-  sent.forEach(t => lines.push('- ' + t.name + ': ' + copies_(t.total) + ', sent ' + when_(t.sentAt) + (t.late ? ' (late, was due ' + when_(t.deadline) + ')' : ' (on time)')));
+  sent.forEach(t => lines.push('- ' + t.name + ': ' + copies_(t.total) + ', sent ' + when_(t.sentAt) + (t.late ? ' (late, was due ' + when_(t.deadline) + (t.arrivedLate ? '; copies uploaded only on ' + when_(t.uploaded) : '') + ')' : ' (on time)')));
   if (open.length) lines.push('', '*Pending*');
   open.forEach(t => lines.push('- ' + t.name + ': uploaded ' + when_(t.uploaded) + '. ' + progress_(t, now)));
   return lines.join('\n');

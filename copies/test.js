@@ -91,5 +91,36 @@ assert.equal(date('Class 12 23-12-26', '2026-12-23T19:00'), '2026-12-23');
 assert.equal(date('Class 10 Ch 11-12', '2026-12-20T10:00'), null);
 assert.equal(date(['22 Dec', 'Class 10'], '2026-12-22T20:00'), '2026-12-22');
 assert.equal(date('Foundation batch', '2026-11-11T18:49'), null);
-assert(w.api.isCheckedFolder_('Checked') && w.api.isCheckedFolder_('class10_checked') && !w.api.isCheckedFolder_('Unchecked') && !w.api.isCheckedFolder_('Not checked'));
+assert(w.api.isChecked_('Checked') && w.api.isChecked_('class10_checked') && !w.api.isChecked_('Unchecked') && !w.api.isChecked_('Not checked'));
+assert.equal(date('Class 10 Science 25NOV', '2026-11-26T12:00'), '2026-11-25');
+assert.equal(date('Class 10th Maths 17-12-2026 (Basic)', '2026-12-18T15:00'), '2026-12-17');
+assert.equal(date('Class X-A - Test 06 - 17 Dec 2026', '2026-12-17T19:00'), '2026-12-17');
+assert.equal(date('Iron Test - Day12 (22 Dec)', '2026-12-22T16:00'), '2026-12-22');
+assert.equal(date('Law (6 Dec And 7 Dec)', '2026-12-07T19:00'), '2026-12-07');
+assert.equal(date('Math,Law (7,11,12 Dec)', '2026-12-07T19:00'), '2026-12-07');
+assert.equal(date('Math,Law (7,11,12 Dec)', '2026-12-13T14:00'), '2026-12-12');
+
+// Checked files named the way the checking app names them.
+const pairs = (raw, checked) => { const f = n => ({ key: n, name: n }), r = w.api.match_(raw.map(f), checked.map(f)); return raw.map(n => r.done[n] ? r.done[n].name : '-').join() + '|' + r.spare.length; };
+assert.equal(pairs(['Asha Rao.pdf', 'Asha.pdf', 'dev (1).pdf'], ['Dev_Nair_ClassX_UT2_17Dec_checked.pdf', 'Asha_Rao_ClassX_UT2_checked.pdf', 'XA_Asha_UT2_checked.pdf']),
+  'Asha_Rao_ClassX_UT2_checked.pdf,XA_Asha_UT2_checked.pdf,Dev_Nair_ClassX_UT2_17Dec_checked.pdf|0');
+assert.equal(pairs(['Asha.pdf', 'Asha Rao.pdf'], ['Asha_Rao_UT2_checked.pdf']), '-,Asha_Rao_UT2_checked.pdf|0', 'the fuller name wins');
+assert.equal(pairs(['Kabeer varma.pdf'], ['Kabeer_Verma_UT2_checked.pdf']), 'Kabeer_Verma_UT2_checked.pdf|0', 'one letter off');
+assert.equal(pairs(['Kabeer varma.pdf', 'Kabeer vorma.pdf'], ['Kabeer_Verma_UT2_checked.pdf']), '-,-|1', 'could be either: ask');
+assert.equal(pairs(['Aman Jain.pdf'], ['Naman_Jain_UT2_checked.pdf']), '-|1', 'a different student');
+assert.equal(pairs(['Rita.pdf'], ['Amrita_UT2_checked.pdf']), '-|1', 'only whole words');
+
+// Folders of finished copies only, things that aren't copies, and folders left out.
+w = world('2026-12-22T10:00'); w.api.setup();
+const xa = w.dir('Class X-A', w.dir('21 Dec 2026 - Test 09', w.dir('School')));
+w.add('XA_Asha_T09_21Dec_checked.pdf', xa);
+w.add('IPA_Test09_Class_Score_Sheet.pdf', xa); w.add('Test 09 - Simplified Marks Summary.pdf', w.dir('Result Analysis (Simplified)'));
+w.add('Asha_checked.pdf', w.dir('Class 12', w.dir('Teachers Checked copies ')));
+const q = w.dir('Accounts (15 Dec)'); ['test paper.pdf', '82221bos66272-p1.pdf', 'Mock 03 – Question Paper.pdf'].forEach(n => w.add(n, q));
+assert.deepEqual(w.get().tests.map(x => [x.name, x.status]), [['School / 21 Dec 2026 - Test 09 / Class X-A', 'ready']].map(x => [...x]));
+assert.match(w.go('2026-12-22T10:30')[0].subject, /^CHECKED: School/);
+// Copies that reached Drive after the deadline: the report says so.
+w.add('Asha.pdf', q); w.api.act(xa, 'sent');
+assert.match(w.get().reports.today, /Accounts \(15 Dec\).*The copies were uploaded after that/);
+w.api.act(q, 'checked'); w.api.act(q, 'sent'); assert.match(w.get().reports.today, /copies uploaded only on 22 Dec/);
 console.log('all passed');

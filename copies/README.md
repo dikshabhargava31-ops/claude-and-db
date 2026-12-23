@@ -15,14 +15,16 @@ Test copies (the main folder)
 └── 22 Dec Class 10 Science      one folder per test, test date in the name
     ├── asha.pdf                 scanned copies
     ├── bina.pdf
-    └── Checked                  checked copies, same file names
-        └── asha.pdf
+    └── Checked                  checked copies, with the student's name in the file name
+        └── asha_checked.pdf
 ```
 
-- A copy counts as checked when a file with the same name is in **Checked**. Capitals, `(1)` and an added `checked` don't matter. Moving the file there works too. If the names are completely different, press **All are checked**.
-- The deadline is 24 hours after 6 pm on the test date in the folder's name. Without a date (or with a date more than 14 days before the upload), it is 24 hours after the upload.
+- A copy counts as checked when a file with the same name is in **Checked**. The student's name inside a longer one is enough: `Asha_Rao_ClassX_UT2_checked.pdf` matches `Asha Rao.pdf`, and one wrong letter is fine when it can't be another student. Moving the file there works too. If the names are too different, press **All are checked**.
+- The folder can also be called *Checked Copies*. A file with `checked` in its own name counts as checked even without that folder.
+- The deadline is 24 hours after 6 pm on the test date in the folder's name. If the name has several dates, such as `(7,11,12 Dec)`, the last one before the upload counts. Without a date (or with a date more than 14 days before the upload), it is 24 hours after the upload.
 - Drive can't show that a copy reached a student, so *sent* is the one thing you mark yourself, with one click per test.
-- Files named like *Question paper*, *Answer key* or *Solution* are ignored.
+- When copies reach Drive after the deadline, reminders and the report say so.
+- Files named like *Question paper*, *Test paper*, *Answer key*, *Solution*, *Marks summary* or *Score sheet* are ignored, and so are the folders *Teachers Checked copies* and *Result Analysis* (`IGNORE_FOLDERS` in the settings).
 - Copies uploaded more than 2 days before setup are ignored.
 
 ## Setup (once, about 10 minutes, on a laptop)
