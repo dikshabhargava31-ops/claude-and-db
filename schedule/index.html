@@ -509,8 +509,20 @@ function loadToken() {
   return "";
 }
 let token = loadToken();
+// A request that never reaches the server (the browser says "Failed to fetch": a dropped connection,
+// a network change, a moment's outage) is tried twice more before giving up with a plain message.
+const OFFLINE_MSG = "Couldn't connect to save or load the schedule. Check your internet connection and try again; nothing was posted.";
+async function fetchRetry(url, init) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await fetch(url, init); }
+    catch (_) {
+      if (attempt >= 3) throw Object.assign(new Error(OFFLINE_MSG), {status: 0, offline: true});
+      await new Promise(res => setTimeout(res, attempt * 2000));
+    }
+  }
+}
 async function gh(path, opts = {}) {
-  const r = await fetch(API + path, {cache: "no-store", ...opts,
+  const r = await fetchRetry(API + path, {cache: "no-store", ...opts,
     headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + token, ...(opts.headers || {})}});
   if (!r.ok) {
     let detail = "";
@@ -1241,7 +1253,8 @@ async function saveComposer() {
     await savePosts((body, h) => {
       const toRow = v => h.map(k => v[k] ?? "");
       if (C.editId) return body.map(r => (r[0] || "").trim() === C.editId ? toRow(newRows[0]) : r);
-      return [...body, ...newRows.map(toRow)];
+      const ids = new Set(newRows.map(r => r.id));
+      return [...body.filter(r => !ids.has((r[0] || "").trim())), ...newRows.map(toRow)];
     }, `Instagram: ${C.editId ? "update" : "schedule"} ${newRows.map(r => r.id).join(", ")}`);
     let note = C.editId ? "Changes saved." : `Scheduled for ${fmtWhen(when)}${accts.length > 1 ? ` on ${accts.length} accounts` : ""}.`;
     // Start a run either way: it posts what's due and, for a post within the next few hours,
