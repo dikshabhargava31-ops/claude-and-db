@@ -46,6 +46,10 @@ The Creator Research Studio app (research, topics, scripts and content planning)
 
 `instagram/` posts to several Instagram accounts on a schedule for free. A GitHub Actions workflow publishes each post in `instagram/posts.csv` through Instagram's official API when it is due; the schedule itself (posts, captions, what was published) is kept in the private repository `dikshabhargava31-ops/instagram-schedule`. `schedule/index.html` is the **Instagram Planner** (no build step): a month, week and list calendar of every post, plus a composer with file upload and a live preview. Uploaded files go to the public repository `dikshabhargava31-ops/instagram-media`, so large media stays out of this one. Setup, the planner and the CSV format are in `instagram/README.md`.
 
+## Copy Tracker
+
+`copies/` watches the Google Drive folder of scanned test copies, sends reminders until they are checked and sent to students (24-hour deadline), and writes the report for management. It runs in Google Apps Script in the owner's account; setup is in `copies/README.md`.
+
 ## Everything CUET
 
 `cuet/` is the Everything CUET website (`index.html`, `style.css`, `app.js`, `config.js`, no build step), built from the competitor research: every feature competitors offer, plus the dream list, reminders and preference builder none of them combine.
