@@ -121,7 +121,7 @@ function readTests(scan, marks, now) {
 /** Finished tests leave the list after 45 days. */
 function old_(t, now) { return t.status === 'sent' && now - t.sentAt > 45 * DAY; }
 
-/** Changes marks. action: sent, unsent, checked, unchecked, hide, show */
+/** Changes marks. action: sent, unsent, checked, unchecked, done, hide, show */
 function act(scan, marks, testId, action, now) {
   const test = readTests(scan, marks, now).find(t => t.id === testId);
   if (!test) throw new Error('That folder is no longer in Drive.');
@@ -133,7 +133,10 @@ function act(scan, marks, testId, action, now) {
   } else if (action === 'unsent') rec.sent = {};
   else if (action === 'checked') rec.allChecked = now;
   else if (action === 'unchecked') delete rec.allChecked;
-  else if (action === 'hide') rec.hidden = true;
+  else if (action === 'done') {   // finished outside the tracker: every copy is checked and sent
+    rec.allChecked = now;
+    test.copies.map(c => c.key).concat(test.checkedKeys).forEach(k => { if (!rec.sent[k]) rec.sent[k] = now; });
+  } else if (action === 'hide') rec.hidden = true;
   else if (action === 'show') delete rec.hidden;
   else throw new Error('Unknown action');
   return marks;
@@ -172,7 +175,7 @@ function testFrom_(node, rec, start, now) {
   const first = Math.min.apply(null, (unsent.length ? unsent : copies).map(c => c.created));
   const date = testDate_(node.path, first);
   const t = {
-    id: node.id, name: node.path.join(' / ') || node.name, copies: copies, checkedKeys: checkedFiles.map(f => f.key),
+    id: node.id, name: name_(node.path) || node.name, title: node.path[node.path.length - 1] || node.name, within: name_(node.path.slice(0, -1)), copies: copies, checkedKeys: checkedFiles.map(f => f.key),
     total: copies.length, checked: copies.filter(c => c.checked).length, sent: copies.length - unsent.length,
     extra: rec.allChecked ? 0 : spare.length, uploaded: first, latest: Math.max.apply(null, copies.map(c => c.created)),
     dated: date !== null, hidden: !!rec.hidden, manual: !!rec.allChecked,
@@ -212,12 +215,25 @@ function testDate_(path, uploaded) {
 // ------------------------------------------------------------------ report
 
 function copies_(n) { return n + (n === 1 ? ' copy' : ' copies'); }
+function tests_(n) { return n + (n === 1 ? ' test' : ' tests'); }
 
-function progress_(t, now) {
-  const left = Math.floor(Math.abs(t.deadline - now) / HOUR);
-  const gap = left < 1 ? 'under an hour' : left < 48 ? left + ' h' : Math.round(left / 24) + ' days';
-  return t.checked + ' of ' + t.total + ' checked, ' + t.sent + ' sent. ' +
-    (t.late ? 'Was due ' + when_(t.deadline) + ' (' + gap + ' late).' + (t.arrivedLate ? ' The copies were uploaded after that.' : '') : 'Send by ' + when_(t.deadline) + ' (' + gap + ' left).');
+/** "Class 10 · 21 Dec Science", leaving out a folder whose name is repeated in one inside it. */
+function name_(path) {
+  return path.filter((p, i) => !path.slice(i + 1).some(q => (' ' + plain_(q) + ' ').includes(' ' + plain_(p) + ' '))).join(' · ');
+}
+
+/** What is left to do for a test, in a few words. */
+function todo_(t) {
+  const left = t.total - t.checked;
+  if (!left) return 'All checked, ready to send';
+  return left === t.total ? copies_(left) + ' to check' : left + ' of ' + copies_(t.total) + ' left to check';
+}
+
+/** "today, 6 pm", "tomorrow, 9:30 am", "24 Dec, 6 pm" */
+function soon_(ms, now) {
+  const days = Math.floor((ms + IST) / DAY) - Math.floor((now + IST) / DAY);
+  const day = { '-1': 'yesterday', 0: 'today', 1: 'tomorrow' }[days] || day_(ms);
+  return day + ',' + when_(ms).split(',')[1].replace(':00', '');
 }
 
 /** The report for management: today (days = 1) or the last 7 days, plus everything still pending. */
@@ -225,17 +241,21 @@ function report(all, now, days) {
   const from = (Math.floor((now + IST) / DAY) - days + 1) * DAY - IST;
   const tests = all.filter(t => !t.hidden);
   const sent = tests.filter(t => t.status === 'sent' && t.sentAt >= from);
-  const open = tests.filter(t => t.status !== 'sent');
-  const arrived = tests.reduce((n, t) => n + t.copies.filter(c => c.created >= from).length, 0);
-  const out = tests.reduce((n, t) => n + t.copies.filter(c => c.sent >= from).length, 0);
-  const lines = ['*Copy checking report: ' + (days === 1 ? day_(now) : day_(from) + ' to ' + day_(now)) + '*', '',
-    'Copies received: ' + arrived, 'Copies sent to students: ' + out,
-    'Tests completed: ' + sent.length + (sent.length ? ' (' + sent.filter(t => !t.late).length + ' on time)' : ''),
-    'Tests pending: ' + open.length + (open.length ? ' (' + open.filter(t => t.late).length + ' late)' : '')];
-  if (sent.length) lines.push('', '*Sent*');
-  sent.forEach(t => lines.push('- ' + t.name + ': ' + copies_(t.total) + ', sent ' + when_(t.sentAt) + (t.late ? ' (late, was due ' + when_(t.deadline) + (t.arrivedLate ? '; copies uploaded only on ' + when_(t.uploaded) : '') + ')' : ' (on time)')));
-  if (open.length) lines.push('', '*Pending*');
-  open.forEach(t => lines.push('- ' + t.name + ': uploaded ' + when_(t.uploaded) + '. ' + progress_(t, now)));
+  const open = tests.filter(t => t.status !== 'sent'), late = open.filter(t => t.late);
+  const lines = ['*Copy checking: ' + (days === 1 ? day_(now) : day_(from) + ' to ' + day_(now)) + '*', ''];
+  if (!sent.length && !open.length) lines.push('No copies to check.');
+  if (sent.length) {
+    lines.push('✅ *Sent to students: ' + tests_(sent.length) + '*');
+    sent.forEach(t => lines.push('• ' + t.name + ': ' + copies_(t.total) + ', ' + (!t.late ? 'on time' : t.arrivedLate ? 'late (uploaded late, on ' + day_(t.uploaded) + ')' : 'late (sent ' + day_(t.sentAt) + ')')));
+  }
+  const pending = (title, list, end) => {
+    if (!list.length) return;
+    if (lines[lines.length - 1]) lines.push('');
+    lines.push(title);
+    list.forEach(t => lines.push('• ' + t.name + ': ' + todo_(t).toLowerCase() + end(t)));
+  };
+  pending('🔴 *Late: ' + tests_(late.length) + '*', late, t => ' (due ' + day_(t.deadline) + (t.arrivedLate ? ', but uploaded only on ' + day_(t.uploaded) : '') + ')');
+  pending('⏳ *In progress: ' + tests_(open.length - late.length) + '*', open.filter(t => !t.late), t => ' (due ' + when_(t.deadline).replace(':00', '') + ')');
   return lines.join('\n');
 }
 
@@ -257,22 +277,23 @@ function reminder(tests, marks, told, now) {
   const hour = new Date(now + IST).getUTCHours();
   if (marks.notify === false || hour < SETTINGS.REMIND_FROM || hour >= SETTINGS.REMIND_TO) return null;
   const keys = [], late = [], soon = [], fresh = [];
-  const add = (list, key, t) => { if (!told[key]) { keys.push(key); list.push('- ' + t.name + ': ' + progress_(t, now)); } };
+  const add = (list, key, t, line) => { if (!told[key]) { keys.push(key); list.push(t.name + '\n' + line); } };
   tests.filter(t => !t.hidden && t.status !== 'sent').forEach(t => {
-    if (t.late) add(late, 'late:' + t.id + ':' + day_(now), t);
-    else if (t.deadline - now <= SETTINGS.REMIND_HOURS_BEFORE * HOUR) add(soon, 'soon:' + t.id + ':' + t.deadline, t);
-    else if (t.latest > (marks.opened || 0) && now - t.latest >= HOUR / 2) add(fresh, 'new:' + t.id + ':' + t.latest, t);
+    if (t.late) add(late, 'late:' + t.id + ':' + day_(now), t, todo_(t));
+    else if (t.deadline - now <= SETTINGS.REMIND_HOURS_BEFORE * HOUR) add(soon, 'soon:' + t.id + ':' + t.deadline, t, todo_(t) + '. Send by ' + soon_(t.deadline, now));
+    else if (t.latest > (marks.opened || 0) && now - t.latest >= HOUR / 2) add(fresh, 'new:' + t.id + ':' + t.latest, t, todo_(t) + '. Send by ' + soon_(t.deadline, now));
   });
   if (!keys.length) return null;
-  const n = (list, what) => list.length ? list.length + ' ' + what : '';
-  const part = (title, list) => list.length ? ['*' + title + '*'].concat(list, '') : [];
+  // Plain text: a laptop pop-up shows *bold* marks as they are. At most 5 tests a group, so it stays short.
+  const part = (title, list) => list.length ? [title].concat(list.slice(0, 5), list.length > 5 ? 'and ' + (list.length - 5) + ' more' : []).join('\n\n') : '';
+  const count = [late.length && late.length + ' late', soon.length && soon.length + ' due soon', fresh.length && fresh.length + ' new'].filter(Boolean);
   return {
     keys: keys,
-    title: 'Copies: ' + [n(late, 'late'), n(soon, 'due soon'), n(fresh, 'new')].filter(Boolean).join(', '),
-    text: part('Late', late).concat(part('Due soon', soon), part('New copies uploaded', fresh)).join('\n').trim(),
+    title: 'Test copies: ' + count.join(', '),
+    text: [part('🔴 LATE', late), part('⏰ DUE SOON', soon), part('📄 NEW COPIES', fresh)].filter(Boolean).join('\n\n\n'),
   };
 }
 
-const api = { SETTINGS, HOUR, DAY, IST, folderId: folderId_, isChecked: isChecked_, match: match_, testDate: testDate_, readTests, act, remember, report, reminder, when: when_, day: day_ };
+const api = { SETTINGS, HOUR, DAY, IST, folderId: folderId_, isChecked: isChecked_, match: match_, testDate: testDate_, readTests, act, remember, report, reminder, todo: todo_, soon: soon_, when: when_, day: day_ };
 if (typeof module !== 'undefined') module.exports = api; else root.Copies = api;
 })(this);

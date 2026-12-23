@@ -161,7 +161,7 @@ async function check({ remind = false, always = false, io = { load, save, readDr
 
 async function main() {
   const mode = process.argv[2] || 'check';
-  if (mode === 'test') process.exit(send('Copy Tracker test', 'This is how a reminder from Copy Tracker looks.') ? 0 : 1);
+  if (mode === 'test') process.exit(send('Test copies: 1 due soon (sample)', '⏰ DUE SOON\n\nSample test\n3 of 8 copies left to check. Send by today, 6 pm') ? 0 : 1);
   if (mode === 'check') { await check({ always: true }); return; }
   const awake = () => { const h = new Date(Date.now() + C.IST).getUTCHours(); return h >= AWAKE_FROM && h < AWAKE_TO; };
   const end = Date.now() + WATCH_HOURS * C.HOUR;

@@ -2,8 +2,8 @@
 
 A dashboard for the scanned test copies in Google Drive, built like the Instagram Planner: https://dikshabhargava31-ops.github.io/claude-and-db/copies/
 
-- **Pending:** every test that isn't sent yet, most urgent first and late ones in red, with the deadline, how many copies are checked, who is missing, and a **Mark as sent to students** button.
-- **Month:** each test on the day it must be sent. **Sent:** finished tests, on time or late.
+- **To do:** four numbers at the top (tests to finish, late, copies to check, ready to send); click one to see only those. Each test shows what is left, when it is due and whose copies are missing. **Mark as sent to students** appears once every copy is checked; the rest is under **More**, including *Already sent to students* for work finished before you started tracking.
+- **Calendar:** each test on the day it is due. **Sent:** finished tests, on time or late.
 - **Report:** today or the last 7 days, for management. Edit it, then share it on WhatsApp, open it in Gmail or copy it.
 - **Reminders** (email and laptop pop-up, 9 am to 9 pm), in case you forget to open the page: when copies are uploaded and you haven't opened the page since, 6 hours before a deadline, and once a day while a test is late. Turn them off at the bottom of the page. They name test folders, never students.
 
@@ -18,7 +18,7 @@ Test copies (the main folder)
         └── asha_checked.pdf
 ```
 
-- A copy counts as checked when a file with the same name is in **Checked**. The student's name inside a longer one is enough: `Asha_Rao_ClassX_UT2_checked.pdf` matches `Asha Rao.pdf`, and one wrong letter is fine when it can't be another student. Moving the file there works too. If the names are too different, press **All are checked**.
+- A copy counts as checked when a file with the same name is in **Checked**. The student's name inside a longer one is enough: `Asha_Rao_ClassX_UT2_checked.pdf` matches `Asha Rao.pdf`, and one wrong letter is fine when it can't be another student. Moving the file there works too. If the names are too different, choose **More → All are checked**.
 - The folder can also be called *Checked Copies*. A file with `checked` in its own name counts as checked even without that folder.
 - The deadline is 24 hours after 6 pm on the test date in the folder's name. If the name has several dates, such as `(7,11,12 Dec)`, the last one before the upload counts. Without a date (or with a date more than 14 days before the upload), it is 24 hours after the upload.
 - Drive can't show that a copy reached a student, so *sent* is the one thing you mark yourself, with one click per test.

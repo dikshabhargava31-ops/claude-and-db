@@ -41,9 +41,17 @@ input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);bord
 .alert.ok{background:var(--ok-soft);color:var(--ok)}.alert.info{background:var(--info-soft);color:var(--info)}
 .s-late{--sc:var(--crit);--ss:var(--crit-soft)}.s-soon{--sc:var(--warn);--ss:var(--warn-soft)}.s-open{--sc:var(--info);--ss:var(--info-soft)}
 .s-ready{--sc:var(--accent);--ss:var(--accent-soft)}.s-sent{--sc:var(--ok);--ss:var(--ok-soft)}
-.card{border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:12px;padding:14px 16px;margin-bottom:10px;scroll-margin-top:12px}
+.card{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:12px;padding:14px 16px;margin-bottom:10px;scroll-margin-top:12px}
 .head{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline}
 .card h3{font:600 17px/1.3 var(--f-display);margin:0;overflow-wrap:anywhere}.card h3 a{color:inherit}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.tile{display:block;text-align:left;padding:12px 16px;border-radius:12px;font-weight:500;color:var(--muted);background:var(--panel)}
+.tile b{display:block;font:700 30px/1.15 var(--f-display);color:var(--sc,var(--ink))}.tile.s-ready b{color:var(--btn)}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--bg);color:var(--ink)}
+.todo{font-size:17px;font-weight:600;margin-top:10px}
+.menu{position:relative;margin:0}.menu summary{list-style:none;border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-weight:600}.menu summary::-webkit-details-marker{display:none}.menu summary:hover{background:var(--hover)}
+.menu div{position:absolute;z-index:5;top:calc(100% + 6px);left:0;width:290px;max-width:78vw;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px}
+.menu div button{display:block;width:100%;text-align:left;border:0}.menu small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .tag{background:var(--ss);color:var(--sc);border-radius:99px;padding:2px 10px;font-weight:600;font-size:13px;white-space:nowrap}.card .tag.s-ready{color:var(--ink)}
 .prog{height:8px;border-radius:9px;background:var(--sunk);overflow:hidden;margin:10px 0 6px}.prog i{display:block;height:100%;background:var(--ok)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -57,8 +65,8 @@ details{margin-top:8px;font-size:14px}summary{cursor:pointer}details p{overflow-
 .nav{display:flex;align-items:center;gap:6px;margin-bottom:12px}.nav h2{font:600 19px var(--f-display);margin:0 6px;min-width:170px}
 .box{max-width:560px;margin:40px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}.box h2{font:600 22px var(--f-display);margin:0 0 10px}.box button{margin-top:12px}
 textarea{min-height:320px;padding:14px;resize:vertical}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:calc(100% - 32px)}
-@media (max-width:640px){.day{min-height:64px;padding:3px}.pc{font-size:10px;padding:2px 3px}.dow{padding:6px 3px;font-size:11px}}
+.toast button{background:none;border:1px solid currentColor;color:inherit;padding:3px 10px;margin-left:10px}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:calc(100% - 32px)}
+@media (max-width:640px){.acts{position:relative}.menu{position:static}.menu div{left:0;right:0;width:auto;max-width:none}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:64px;padding:3px}.pc{font-size:10px;padding:2px 3px}.dow{padding:6px 3px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -80,7 +88,7 @@ textarea{min-height:320px;padding:14px;resize:vertical}
     <div class="top"><h1>Copy Tracker</h1><button id="check">Check Drive now</button><a class="btn" id="folder" target="_blank" rel="noopener">Open Drive folder</a></div>
     <div id="alert" role="status"></div>
     <div class="bar">
-      <div class="seg" id="views" role="group" aria-label="View"><button data-v="pending">Pending</button><button data-v="month">Month</button><button data-v="sent">Sent</button><button data-v="report">Report</button></div>
+      <div class="seg" id="views" role="group" aria-label="View"><button data-v="pending">To do</button><button data-v="month">Calendar</button><button data-v="sent">Sent</button><button data-v="report">Report</button></div>
       <span class="soft" id="read"></span>
     </div>
     <div id="view"></div>
@@ -93,7 +101,7 @@ textarea{min-height:320px;padding:14px;resize:vertical}
 "use strict";
 const C = Copies, $ = id => document.getElementById(id);
 const API = "https://api.github.com/repos/dikshabhargava31-ops/", DATA = API + "instagram-schedule/contents/copies", KEY = "ig-planner-token";
-let token = "", marks = {}, scan = {}, tests = [], view = "pending", days = 1, month = 0, draft = null, busy = false, checking = false;
+let token = "", marks = {}, scan = {}, tests = [], view = "pending", only = "all", days = 1, month = 0, draft = null, busy = false, checking = false;
 
 /* ---------- GitHub: marks.json is written here, scan.json by the workflow ---------- */
 async function gh(url, opts = {}) {
@@ -143,52 +151,76 @@ async function checkDrive() {
 
 /* ---------- page ---------- */
 function el(tag, props, ...kids) { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids.filter(k => k != null)); return n; }
-let toastTimer; function toast(t) { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 5000); }
+let toastTimer; function toast(t, undo) { $("toast").replaceChildren(t, undo ? el("button", {textContent: "Undo", onclick: undo}) : ""); $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, undo ? 10000 : 5000); }
 const btn = (label, fn, primary) => el("button", {textContent: label, className: primary ? "primary" : "", onclick: fn, disabled: busy});
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 function gap(ms) { const h = Math.floor(Math.abs(ms) / C.HOUR); return h < 1 ? "under 1 h" : h < 48 ? h + " h" : Math.round(h / 24) + " days"; }
-async function change(fn, message, done) {
+async function change(fn, message, done, undo) {
   busy = true; render();
-  try { await saveMarks(fn, message); toast(done); } catch (e) { toast("Not saved: " + e.message); }
+  try { await saveMarks(fn, message); toast(done, undo); } catch (e) { toast("Not saved: " + e.message); }
   busy = false; render();
 }
-const act = (t, what, done) => change(m => C.act(scan, m, t.id, what, Date.now()), "mark a test", done);
+const act = (t, what, done, back) => change(m => C.act(scan, m, t.id, what, Date.now()), "mark a test", done, back);
+// Marks tests as sent, with an Undo that puts back exactly what was there before.
+function send(list, what, done) {
+  const before = list.map(t => [t.id, JSON.stringify((marks.tests || {})[t.id] || null)]);
+  change(m => list.forEach(t => C.act(scan, m, t.id, what, Date.now())), "mark as sent", done,
+    () => change(m => before.forEach(([id, was]) => { if (was === "null") delete m.tests[id]; else m.tests[id] = JSON.parse(was); }), "undo", "Undone"));
+}
 const look = t => t.status === "sent" ? ["s-sent", t.late ? "Sent late" : "Sent on time"]
   : t.late ? ["s-late", "Late by " + gap(t.deadline - Date.now())]
   : [t.deadline - Date.now() < C.SETTINGS.REMIND_HOURS_BEFORE * C.HOUR ? "s-soon" : t.status === "ready" ? "s-ready" : "s-open", gap(t.deadline - Date.now()) + " left"];
 
 function card(t, opened) {
-  const [cls, label] = look(t), notSent = t.checked - t.sent, waiting = t.copies.filter(c => !c.checked).map(c => c.name.replace(/\.\w+$/, ""));
+  const [cls, label] = look(t), notSent = t.checked - t.sent, waiting = t.copies.filter(c => !c.checked).map(c => c.name.replace(/\.\w+$/, "")), now = Date.now();
+  const folder = "https://drive.google.com/drive/folders/" + t.id;
   const c = el("article", {className: "card " + cls, id: "t" + t.id},
-    el("div", {className: "head"}, el("h3", {}, el("a", {href: "https://drive.google.com/drive/folders/" + t.id, target: "_blank", rel: "noopener", textContent: t.name})), el("span", {className: "tag " + cls, textContent: label})));
+    el("div", {className: "head"}, el("h3", {textContent: t.title}), el("span", {className: "tag " + cls, textContent: label})),
+    t.within ? el("p", {className: "soft", textContent: t.within}) : null);
   if (t.status === "sent") {
-    c.append(el("p", {className: "soft", textContent: `${plural(t.total, "file")} sent ${C.when(t.sentAt)} · was due ${C.when(t.deadline)}`}),
-      el("div", {className: "acts"}, btn("Undo sent", () => act(t, "unsent", "Back to pending"))));
+    c.append(el("p", {className: "soft", textContent: `${plural(t.total, "file")} · sent ${C.soon(t.sentAt, now)} · was due ${C.soon(t.deadline, now)}`}),
+      el("div", {className: "acts"}, btn("Undo", () => act(t, "unsent", "Back in To do"))));
     return c;
   }
-  c.append(el("p", {className: "soft", textContent: `Uploaded ${C.when(t.uploaded)} · Send by ${C.when(t.deadline)}` + (t.dated ? "" : " (no test date in the folder name, so counted from the upload)")}),
-    el("div", {className: "prog"}, el("i", {style: `width:${Math.round(100 * t.checked / t.total)}%`})),
-    el("p", {textContent: `${t.checked} of ${t.total} checked · ${t.sent} sent` + (t.status === "ready" ? ". All checked, ready to send." : "")}));
-  if (t.extra) c.append(el("p", {className: "soft", textContent: `${plural(t.extra, "checked file")} didn’t match an uploaded copy’s name. If they are the missing ones, press “All are checked”.`}));
-  if (waiting.length) c.append(el("details", {id: "w" + t.id, open: opened.has("w" + t.id)}, el("summary", {textContent: `Not checked yet (${waiting.length})`}), el("p", {textContent: waiting.join(", ")})));
-  const acts = el("div", {className: "acts"});
-  if (notSent > 0) acts.append(btn(t.status === "ready" ? "Mark as sent to students" : `Mark ${notSent} checked as sent`, () => act(t, "sent", "Marked as sent"), true));
-  if (t.status === "checking") acts.append(btn("All are checked", () => act(t, "checked", "Marked as checked")));
-  else if (t.manual) acts.append(btn("Undo “All are checked”", () => act(t, "unchecked", "Undone")));
-  acts.append(btn("Not a test", () => act(t, "hide", "Hidden. It’s at the bottom of Pending if you need it back.")));
-  c.append(acts);
+  c.append(el("p", {className: "todo", textContent: C.todo(t) + (t.sent ? ` · ${t.sent} already sent` : "")}),
+    el("div", {className: "prog", title: `${t.checked} of ${t.total} checked`}, el("i", {style: `width:${Math.round(100 * t.checked / t.total)}%`})),
+    el("p", {className: "soft", textContent: `${t.late ? "Was due" : "Send by"} ${C.soon(t.deadline, now)} · Uploaded ${C.soon(t.uploaded, now)}` + (t.arrivedLate ? " (after the deadline)" : "")}));
+  if (waiting.length) c.append(el("details", {id: "w" + t.id, open: opened.has("w" + t.id)}, el("summary", {textContent: `See whose copies are left (${waiting.length})`}), el("p", {textContent: waiting.join(", ")})));
+  if (t.extra) c.append(el("p", {className: "soft", style: "margin-top:8px", textContent: `${plural(t.extra, "checked file")} didn’t match any student’s name. If nothing is really left, choose More → All are checked.`}));
+  const ready = t.status === "ready", more = [], item = (name, hint, fn) => more.push(el("button", {disabled: busy, onclick: fn}, name, el("small", {textContent: hint})));
+  if (!ready && notSent > 0) item(`Mark ${notSent} checked as sent`, "The rest stay in To do", () => send([t], "sent", "Marked as sent"));
+  if (!ready) item("All are checked", "The names in Drive don’t match, but it’s done", () => act(t, "checked", "Marked as checked", () => act(t, "unchecked", "Undone")));
+  if (!ready) item("Already sent to students", "Everything is finished, remove it from To do", () => send([t], "done", "Marked as sent"));
+  if (ready && t.manual) item("Undo “All are checked”", "Go by the Checked folder again", () => act(t, "unchecked", "Undone"));
+  item("Not a test", "Hide this folder", () => act(t, "hide", "Hidden", () => act(t, "show", "Back in To do")));
+  c.append(el("div", {className: "acts"}, ready ? btn("Mark as sent to students", () => send([t], "sent", "Marked as sent"), true) : null,
+    el("a", {className: "btn", href: folder, target: "_blank", rel: "noopener", textContent: ready ? "Open folder" : "Open copies"}),
+    el("details", {className: "menu", id: "m" + t.id, open: opened.has("m" + t.id)}, el("summary", {textContent: "More"}), el("div", {}, ...more))));
   return c;
 }
+function todoView(pending, hid, opened) {
+  const is = {all: () => true, late: t => t.late, check: t => t.status === "checking", ready: t => t.status === "ready"};
+  const copies = pending.reduce((n, t) => n + t.total - t.checked, 0), list = pending.filter(is[only]);
+  const tile = (key, n, label, cls) => { const b = el("button", {className: "tile " + (n ? cls : ""), onclick: () => { only = only === key ? "all" : key; render(); }}, el("b", {textContent: n}), label); b.setAttribute("aria-pressed", only === key); return b; };
+  const out = [el("div", {className: "tiles"}, tile("all", pending.length, "Tests to finish", ""), tile("late", pending.filter(is.late).length, "Late", "s-late"),
+    tile("check", copies, copies === 1 ? "Copy to check" : "Copies to check", "s-open"), tile("ready", pending.filter(is.ready).length, "Ready to send", "s-ready"))];
+  if (!pending.length) return [el("div", {className: "alert ok"}, el("strong", {textContent: "All done. Every copy is checked and sent."})), ...hidden(hid, opened)];
+  if (list.length > 1 && (only === "ready" || only === "late")) out.push(el("div", {className: "acts", style: "margin:0 0 12px"}, btn(only === "ready" ? `Mark all ${list.length} as sent` : `Already sent all ${list.length}?`,
+    () => { if (confirm(`Mark these ${list.length} tests as sent to students?\n\n` + list.map(t => t.name).join("\n"))) send(list, only === "ready" ? "sent" : "done", `${list.length} tests marked as sent`); })));
+  if (!list.length) out.push(el("p", {className: "soft", textContent: "Nothing here."}));
+  return [...out, ...list.map(t => card(t, opened)), ...hidden(hid, opened)];
+}
+const hidden = (hid, opened) => hid.length ? [el("details", {id: "hid", open: opened.has("hid")}, el("summary", {textContent: `Hidden folders (${hid.length})`}), ...hid.map(t => el("div", {className: "acts", style: "align-items:center"}, el("span", {textContent: t.name}), btn("Track again", () => act(t, "show", "Back in To do")))))] : [];
 function monthView(shown) {
   const now = new Date(Date.now() + C.IST), first = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + month, 1)), dayNo = ms => Math.floor((ms + C.IST) / C.DAY);
   const start = first.getTime() / C.DAY - (first.getUTCDay() + 6) % 7, grid = el("div", {className: "month"}, ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => el("div", {className: "dow", textContent: d})));
   for (let i = 0; i < 42; i++) {
     const n = start + i, d = new Date(n * C.DAY);
     grid.append(el("div", {className: "day" + (d.getUTCMonth() !== first.getUTCMonth() ? " out" : "") + (n === dayNo(Date.now()) ? " today" : "")}, el("b", {textContent: d.getUTCDate()}),
-      ...shown.filter(t => dayNo(t.deadline) === n).map(t => el("button", {className: "pc " + look(t)[0], textContent: t.name, title: t.name + " · " + look(t)[1], onclick: () => { view = t.status === "sent" ? "sent" : "pending"; render(); $("t" + t.id).scrollIntoView({behavior: "smooth"}); }}))));
+      ...shown.filter(t => dayNo(t.deadline) === n).map(t => el("button", {className: "pc " + look(t)[0], textContent: t.name, title: t.name + " · " + look(t)[1], onclick: () => { only = "all"; view = t.status === "sent" ? "sent" : "pending"; render(); $("t" + t.id).scrollIntoView({behavior: "smooth"}); }}))));
   }
   return [el("div", {className: "nav"}, el("button", {textContent: "‹", ariaLabel: "Previous month", onclick: () => { month--; render(); }}), el("button", {textContent: "›", ariaLabel: "Next month", onclick: () => { month++; render(); }}),
-    el("h2", {textContent: first.toLocaleString("en-IN", {month: "long", year: "numeric", timeZone: "UTC"})}), el("span", {className: "soft", textContent: "Each test is on the day it must be sent."})), grid];
+    el("h2", {textContent: first.toLocaleString("en-IN", {month: "long", year: "numeric", timeZone: "UTC"})}), el("span", {className: "soft", textContent: "Each test shows on the day it is due."})), grid];
 }
 function reportView() {
   const text = el("textarea", {id: "text", ariaLabel: "Report, editable", value: draft ?? C.report(tests, Date.now(), days), oninput: e => { draft = e.target.value; }});
@@ -203,7 +235,7 @@ function render() {
   $("signin").hidden = true; $("setup").hidden = !!marks.folder; $("app").hidden = !marks.folder;
   if (!marks.folder) return;
   tests = C.readTests(scan, marks, Date.now());
-  const shown = tests.filter(t => !t.hidden), pending = shown.filter(t => t.status !== "sent"), late = pending.filter(t => t.late).length, left = pending.reduce((n, t) => n + t.total - t.checked, 0);
+  const shown = tests.filter(t => !t.hidden), pending = shown.filter(t => t.status !== "sent");
   document.title = (pending.length ? `(${pending.length}) ` : "") + "Copy Tracker";
   $("folder").href = "https://drive.google.com/drive/folders/" + marks.folder;
   $("check").disabled = checking; $("check").textContent = checking ? "Checking Drive…" : "Check Drive now";
@@ -211,18 +243,17 @@ function render() {
   $("alert").replaceChildren(
     scan.error ? el("div", {className: "alert"}, el("span", {textContent: scan.error + (scan.robot && /share/.test(scan.error) ? " Its email: " + scan.robot : "")}))
     : !scan.readAt ? el("div", {className: "alert info"}, el("span", {textContent: "Reading Drive for the first time. This takes a minute or two."}))
-    : el("div", {className: "alert " + (late ? "" : pending.length ? "info" : "ok")}, el("strong", {textContent: pending.length
-      ? `${plural(pending.length, "test")} pending${late ? `, ${late} late` : ""}. ${left ? (left === 1 ? "1 copy" : left + " copies") + " to check." : "All checked, waiting to be sent."}` : "Nothing pending. Every uploaded copy is checked and sent."})));
+    : "");
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
   const typing = document.activeElement && document.activeElement.id === "text";
   if (!(typing && view === "report")) {
     const opened = new Set([...document.querySelectorAll("details[open]")].map(d => d.id)), hid = tests.filter(t => t.hidden), sent = shown.filter(t => t.status === "sent").sort((a, b) => b.sentAt - a.sentAt);
     $("view").replaceChildren(...(view === "month" ? monthView(shown) : view === "report" ? reportView()
       : view === "sent" ? (sent.length ? sent.map(t => card(t, opened)) : [el("p", {className: "soft", textContent: "Tests you mark as sent show here."})])
-      : [...pending.map(t => card(t, opened)), hid.length ? el("details", {id: "hid", open: opened.has("hid")}, el("summary", {textContent: `Hidden folders (${hid.length})`}), ...hid.map(t => el("div", {className: "acts", style: "align-items:center"}, el("span", {textContent: t.name}), btn("Track again", () => act(t, "show", "Tracking again"))))) : ""]));
+      : scan.readAt ? todoView(pending, hid, opened) : []));
   }
   const on = marks.notify !== false;
-  $("bell").textContent = on ? "Reminders are on: email and laptop pop-up when copies arrive and you haven’t opened this page, 6 hours before a deadline, and once a day while a test is late." : "Reminders are off.";
+  $("bell").textContent = on ? "Reminders are on (email and laptop pop-up): new copies, 6 hours before a deadline, and once a day if late." : "Reminders are off.";
   $("bellBtn").textContent = on ? "Turn off" : "Turn on"; $("bellBtn").disabled = busy;
 }
 
@@ -262,6 +293,10 @@ setInterval(async () => {
   if (busy || checking || document.hidden || !marks.folder) return;
   try { await load(); render(); } catch (_) { $("read").textContent = "Couldn’t refresh just now"; }
 }, 5 * 60e3);
+// A More menu closes on a click elsewhere or Escape.
+const closeMenus = keep => document.querySelectorAll(".menu[open]").forEach(m => { if (m !== keep) m.open = false; });
+document.addEventListener("click", e => closeMenus(e.target.closest(".menu") && !e.target.closest(".menu div") ? e.target.closest(".menu") : null), true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && marks.folder && !busy && Date.now() - (marks.opened || 0) > C.HOUR / 2) load().then(opened, () => {}); });
 start();
 </script>

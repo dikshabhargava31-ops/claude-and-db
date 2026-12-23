@@ -11,7 +11,9 @@ import daily_assistant as assistant  # noqa: E402
 assistant.BOT = "Copy Tracker"
 assistant.BOARD_URL = "https://dikshabhargava31-ops.github.io/claude-and-db/copies/"
 as_html = assistant.as_html
-assistant.as_html = lambda text: as_html(text).replace("Open the IPA Ops Board", "Open Copy Tracker")
+assistant.as_html = lambda text: as_html(text).replace(
+    '">Open the IPA Ops Board', '" style="display:inline-block;background:#a85f05;color:#fff;padding:11px 20px;'
+    'border-radius:8px;text-decoration:none;font-weight:bold">Open Copy Tracker')
 
 if __name__ == "__main__":
     sys.exit(0 if assistant.notify(sys.stdin.read(), False, sys.argv[1]) else 1)

@@ -45,7 +45,7 @@ d = (await w.get('2026-12-23T18:10'))[0];
 assert.deepEqual([d.checked, d.total, d.status, d.late, d.waiting.join()], [3, 4, 'checking', true, 'chetan (1).pdf']);
 w.add('chetan (1).pdf', ch); assert.equal((await w.get('2026-12-24T10:00'))[0].status, 'ready');
 w.act(t, 'sent'); d = (await w.get())[0];
-assert.equal(d.status, 'sent'); assert.equal(d.late, true); assert.match(w.today(), /4 copies, sent 24 Dec, 10:00 am \(late/);
+assert.equal(d.status, 'sent'); assert.equal(d.late, true); assert.match(w.today(), /• 22 Dec Class 10 science: 4 copies, late \(sent 24 Dec\)/);
 // More copies later in the same folder reopen it.
 w.add('new.pdf', t); d = (await w.get('2026-12-25T09:30'))[0]; assert.deepEqual([d.status, d.sent, d.total], ['checking', 4, 5]);
 
@@ -105,33 +105,41 @@ w.add('XA_Asha_T09_21Dec_checked.pdf', xa);
 w.add('IPA_Test09_Class_Score_Sheet.pdf', xa); w.add('Test 09 - Simplified Marks Summary.pdf', w.dir('Result Analysis (Simplified)'));
 w.add('Asha_checked.pdf', w.dir('Class 12', w.dir('Teachers Checked copies ')));
 const q = w.dir('Accounts (15 Dec)'); ['test paper.pdf', '82221bos66272-p1.pdf', 'Mock 03 – Question Paper.pdf'].forEach(n => w.add(n, q));
-assert.deepEqual((await w.get()).map(x => [x.name, x.status]), [['School / 21 Dec 2026 - Test 09 / Class X-A', 'ready']].map(x => [...x]));
+assert.deepEqual((await w.get()).map(x => [x.name, x.status]), [['School · 21 Dec 2026 - Test 09 · Class X-A', 'ready']].map(x => [...x]));
 // Copies that reached Drive after the deadline: the report says so.
 w.add('Asha.pdf', q); w.act(xa, 'sent');
-assert.match((await w.get(), w.today()), /Accounts \(15 Dec\).*The copies were uploaded after that/);
-w.act(q, 'checked'); w.act(q, 'sent'); assert.match((await w.get(), w.today()), /copies uploaded only on 22 Dec/);
+assert.match((await w.get(), w.today()), /Accounts \(15 Dec\): 1 copy to check \(due 16 Dec, but uploaded only on 22 Dec\)/);
+w.act(q, 'checked'); w.act(q, 'sent'); assert.match((await w.get(), w.today()), /late \(uploaded late, on 22 Dec\)/);
 
 // Reminders: new copies when the page hasn't been opened since, 6 hours before the deadline, then once a day while late.
 w = world('2026-12-22T11:00');
 const r1 = w.dir('22 Dec Class 10'); w.add('Asha.pdf', r1);
 assert.equal((await w.go('2026-12-22T11:10')).length, 0, 'the upload may still be going on');
 let m = await w.go('2026-12-22T11:45');
-assert.match(m[0], /^Copies: 1 new\n\*New copies uploaded\*\n- 22 Dec Class 10: 0 of 1 checked, 0 sent\. Send by 23 Dec, 6:00 pm/);
+assert.equal(m[0], 'Test copies: 1 new\n📄 NEW COPIES\n\n22 Dec Class 10\n1 copy to check. Send by tomorrow, 6 pm');
 assert(!/Asha/.test(m[0]), 'no student names in messages');
 assert.equal((await w.go('2026-12-22T12:00')).length, 0, 'only once');
 clock = at('2026-12-22T14:00'); w.add('Bina.pdf', r1); w.marks.opened = at('2026-12-22T14:20');
 assert.equal((await w.go('2026-12-22T15:00')).length, 0, 'the page was opened after the upload');
-assert.match((await w.go('2026-12-23T12:10'))[0], /^Copies: 1 due soon/);
-assert.match((await w.go('2026-12-23T18:05'))[0], /^Copies: 1 late/);
+assert.match((await w.go('2026-12-23T12:10'))[0], /^Test copies: 1 due soon\n⏰ DUE SOON\n\n22 Dec Class 10\n2 copies to check\. Send by today, 6 pm$/);
+assert.match((await w.go('2026-12-23T18:05'))[0], /^Test copies: 1 late\n🔴 LATE\n\n22 Dec Class 10\n2 copies to check$/);
 assert.equal((await w.go('2026-12-24T07:00')).length, 0, 'quiet before 9 am');
 assert.equal((await w.go('2026-12-24T09:05')).length, 1); assert.equal((await w.go('2026-12-24T15:00')).length, 0);
 w.marks.notify = false; assert.equal((await w.go('2026-12-25T09:05')).length, 0); w.marks.notify = true;
 w.failMail = true; await w.go('2026-12-25T10:00'); w.failMail = false; assert.equal((await w.go('2026-12-25T10:15')).length, 1, 'tried again after a failed send');
 w.act(r1, 'checked'); w.act(r1, 'sent'); assert.equal((await w.go('2026-12-26T09:05')).length, 0, 'sent: no more reminders');
 
+// Finished outside the tracker: one click. A long list stays short.
+w = world('2026-12-22T11:00');
+for (let i = 1; i <= 7; i++) w.add('Asha.pdf', w.dir('Test ' + i, i === 1 ? w.dir('Class 10') : ROOT));
+m = await w.go('2026-12-23T12:00'); assert.match(m[0], /^Test copies: 7 late/); assert.match(m[0], /and 2 more$/);
+const one = w.list().find(x => x.title === 'Test 1'); assert.deepEqual([one.name, one.within], ['Class 10 · Test 1', 'Class 10']);
+w.act(one.id, 'done'); assert.deepEqual(w.list().filter(x => x.status === 'sent').map(x => x.title), ['Test 1']);
+
 // The checker: saves only when needed, retries when someone else saved, and keeps the old list if Drive fails.
+w = world('2026-12-26T09:00'); const r2 = w.dir('26 Dec Class 10'); w.add('Asha.pdf', r2); w.add('Bina.pdf', r2); await w.get();
 w.saves = 0; await w.get('2026-12-26T09:20'); assert.equal(w.saves, 0); await w.get('2026-12-26T10:30'); assert.equal(w.saves, 1);
-w.add('Late.pdf', r1); w.clash = 2; assert.equal((await w.get())[0].total, 3); w.clash = 0;
+w.add('Late.pdf', r2); w.clash = 2; assert.equal((await w.get())[0].total, 3); w.clash = 0;
 w.broken = true; assert.equal((await w.get())[0].total, 3); assert.equal(w.scan.error, 'share it');
 w.broken = false; await w.get(); assert.equal(w.scan.error, '');
 w.marks = {}; assert.equal(await run.check({ io: w.io }), false, 'no folder chosen yet');
