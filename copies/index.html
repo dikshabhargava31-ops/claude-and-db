@@ -42,6 +42,7 @@ input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);bord
 .s-late{--sc:var(--crit);--ss:var(--crit-soft)}.s-soon{--sc:var(--warn);--ss:var(--warn-soft)}.s-open{--sc:var(--info);--ss:var(--info-soft)}
 .s-ready{--sc:var(--accent);--ss:var(--accent-soft)}.s-sent{--sc:var(--ok);--ss:var(--ok-soft)}
 .card{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:12px;padding:12px 16px;margin-bottom:8px;scroll-margin-top:12px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:14px;font-size:14px;color:var(--muted)}.filters label{display:flex;align-items:center;gap:8px}.filters :is(select,input){width:auto;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px}
 /* one wide box per test: name | progress | deadline | buttons */
 .row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 150px 290px;gap:8px 20px;align-items:center}
 .row .acts{margin:0;justify-content:flex-end;flex-wrap:nowrap}.row .acts>*{white-space:nowrap}
@@ -100,12 +101,12 @@ textarea{min-height:320px;padding:14px;resize:vertical}
   </main>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="core.js?v=3452f4b3"></script>
+<script src="core.js?v=1f08e70d"></script>
 <script>
 "use strict";
 const C = Copies, $ = id => document.getElementById(id);
 const API = "https://api.github.com/repos/dikshabhargava31-ops/", DATA = API + "instagram-schedule/contents/copies", KEY = "ig-planner-token";
-let token = "", marks = {}, scan = {}, tests = [], view = "pending", only = "all", days = 1, month = 0, draft = null, busy = false, checking = false;
+let token = "", marks = {}, scan = {}, tests = [], view = "pending", only = "all", group = "", days = 1, month = 0, draft = null, busy = false, checking = false;
 
 /* ---------- GitHub: marks.json is written here, scan.json by the workflow ---------- */
 async function gh(url, opts = {}) {
@@ -203,13 +204,28 @@ function card(t, opened) {
   if (t.extra) c.append(el("p", {className: "soft", textContent: `${plural(t.extra, "checked file")} didn’t match any student’s name. If nothing is really left, choose More → All are checked.`}));
   return c;
 }
-function todoView(pending, hid, opened) {
+function filters(everything, older) {
+  const groups = [...new Set(everything.concat(older).map(t => t.group))].sort(), pick = el("select", {onchange: e => { group = e.target.value; render(); }}, el("option", {value: "", textContent: "All classes"}), ...groups.map(g => el("option", {value: g, textContent: g})));
+  pick.value = group;
+  const day = ms => new Date(ms + C.IST).toISOString().slice(0, 10);
+  const from = el("input", {type: "date", value: day(marks.start || 0), max: day(Date.now()), disabled: busy, onchange: e => { if (e.target.value) setStart(e.target.value); }});
+  const mine = older.filter(t => !group || t.group === group), copies = mine.reduce((n, t) => n + t.total - t.checked, 0);
+  return [el("div", {className: "filters"}, el("label", {}, "Class ", pick), el("label", {}, "Show copies uploaded from ", from)),
+    mine.length ? el("div", {className: "alert info"}, el("span", {textContent: `${plural(mine.length, "older test")} ${mine.length === 1 ? "has" : "have"} ${copies} unchecked ${copies === 1 ? "copy" : "copies"}${group ? " in " + group : ""}.`}),
+      btn("Show older tests", () => setStart(day(Math.min(...mine.map(t => t.latest)))))) : ""];
+}
+function setStart(d) {
+  const was = marks.start;
+  change(m => C.startFrom(m, d), "choose the start date", "Showing copies uploaded from " + C.day(Date.parse(d + "T00:00:00+05:30")), () => change(m => { m.start = was; }, "undo", "Undone"));
+}
+function todoView(everything, hid, opened) {
+  const older = C.older(scan, marks, Date.now()), pending = everything.filter(t => !group || t.group === group), top = filters(everything, older);
   const is = {all: () => true, late: t => t.late, check: t => t.status === "checking", ready: t => t.status === "ready"};
   const copies = pending.reduce((n, t) => n + t.total - t.checked, 0), list = pending.filter(is[only]);
   const tile = (key, n, label, cls) => { const b = el("button", {className: "tile " + (n ? cls : ""), onclick: () => { only = only === key ? "all" : key; render(); }}, el("b", {textContent: n}), label); b.setAttribute("aria-pressed", only === key); return b; };
-  const out = [el("div", {className: "tiles"}, tile("all", pending.length, "Tests to finish", ""), tile("late", pending.filter(is.late).length, "Late", "s-late"),
+  const out = [...top, el("div", {className: "tiles"}, tile("all", pending.length, "Tests to finish", ""), tile("late", pending.filter(is.late).length, "Late", "s-late"),
     tile("check", copies, copies === 1 ? "Copy to check" : "Copies to check", "s-open"), tile("ready", pending.filter(is.ready).length, "Ready to send", "s-ready"))];
-  if (!pending.length) return [el("div", {className: "alert ok"}, el("strong", {textContent: "All done. Every copy is checked and sent."})), ...hidden(hid, opened)];
+  if (!pending.length) return [...top, el("div", {className: "alert ok"}, el("strong", {textContent: "Nothing pending here. Every copy listed is checked and sent."})), ...hidden(hid, opened)];
   if (list.length > 1 && (only === "ready" || only === "late")) out.push(el("div", {className: "acts", style: "margin:0 0 12px"}, btn(only === "ready" ? `Mark all ${list.length} as sent` : `Already sent all ${list.length}?`,
     () => { if (confirm(`Mark these ${list.length} tests as sent to students?\n\n` + list.map(t => t.name).join("\n"))) send(list, only === "ready" ? "sent" : "done", `${list.length} tests marked as sent`); })));
   if (!list.length) out.push(el("p", {className: "soft", textContent: "Nothing here."}));

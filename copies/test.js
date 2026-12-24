@@ -154,6 +154,20 @@ w.broken = true; assert.equal((await w.get())[0].total, 3); assert.equal(w.scan.
 w.broken = false; await w.get(); assert.equal(w.scan.error, '');
 w.marks = {}; assert.equal(await run.check({ io: w.io }), false, 'no folder chosen yet');
 assert.equal(C.folderId('https://drive.google.com/drive/folders/ROOTROOTROOT?usp=sharing'), ROOT); assert.equal(C.folderId('hello'), '');
+// Choosing an earlier start date brings in older tests; tests already marked as sent stay sent.
+w = world('2026-12-24T10:00'); clock = at('2026-12-06T12:00');
+const o1 = w.dir('CAFC Accounting (6 Dec)', w.dir('CA Foundation')); w.add('Asha.pdf', o1); w.add('Bina.pdf', o1); const o2 = w.dir('Maths 5 Dec'); w.add('Asha.pdf', o2);
+clock = at('2026-12-23T10:00'); const late2 = w.add('Bina.pdf', o2); w.marks.tests[o2] = { sent: { [late2.slice(-12)]: clock } };
+await w.get('2026-12-24T10:00'); assert.deepEqual(w.list().map(x => [x.status, x.sent]), [['sent', 2]]);
+assert.deepEqual(C.older(w.scan, w.marks, clock).map(x => [x.group, x.total]), [['CA Foundation', 2]]);
+C.startFrom(w.marks, '2026-12-06'); assert.deepEqual(w.list().map(x => [x.status, x.sent]).sort(), [['checking', 0], ['sent', 2]]); assert.equal(C.older(w.scan, w.marks, clock).length, 0);
+
+// Scans in "Unchecked Scanned Copies" belong to the test beside its Checked folder; question papers aren't copies.
+w = world('2026-12-22T10:00'); const uc = w.dir('Accounts (21 Dec)'); w.add('Asha.pdf', w.dir('Unchecked Scanned Copies', uc)); w.add('Asha_T1_checked.pdf', w.dir('Checked Copies', uc)); w.add('x.pdf', w.dir('Question Paper', uc));
+['19 Dec – Major Test 3 – Question (A4 Print).pdf', 'Test_10_7_Dec_2026.pdf', 'Physics_Test_B-PHY-17_4_Dec_2026.pdf', 'Test 08 Bus. Studies Paper 16-12-2026.pdf'].forEach(n => w.add(n, uc));
+assert.deepEqual((await w.get()).map(x => [x.name, x.status, x.total]), [['Accounts (21 Dec)', 'ready', 1]]);
+assert(!C.SETTINGS.IGNORE_FILES.test('Asha_Rao_SST_Eco_Test06_checked.pdf'));
+
 // The page asks for core.js by its contents, so a browser never pairs the page with an older core.js it has stored.
 const hash = require('crypto').createHash('sha256').update(require('fs').readFileSync(__dirname + '/core.js')).digest('hex').slice(0, 8);
 assert(require('fs').readFileSync(__dirname + '/index.html', 'utf8').includes('core.js?v=' + hash), 'core.js changed: put ?v=' + hash + ' in index.html');

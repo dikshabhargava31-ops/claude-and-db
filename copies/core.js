@@ -2,7 +2,7 @@
  * which copies are checked, sent and due, the report for management, and when a reminder is needed.
  *
  *   scan   what Drive holds, written by the workflow: { readAt, folders: [[id, name, parent index]], files: [[key, name, folder index, created]], seen, told }
- *   marks  what is marked on the page: { folder, start, opened, notify, tests: { folderId: { sent, allChecked, hidden } } }
+ *   marks  what is marked on the page: { folder, start, firstStart, opened, notify, tests: { folderId: { sent, allChecked, hidden } } }
  */
 (function (root) {
 'use strict';
@@ -15,9 +15,9 @@ const SETTINGS = {
   REMIND_FROM: 9, REMIND_TO: 21,  // no reminders outside these hours (India time)
 
   // Files that aren't students' copies.
-  IGNORE_FILES: /(question|test|sample)[\s_-]*paper|answer[\s_-]*key|marking[\s_-]*scheme|model[\s_-]*answer|solution|(marks|score|result)[\s_-]*(summary|sheet)|result[\s_-]*analysis|^qp\b|^\d+bos\d+/i,
+  IGNORE_FILES: /(question|test|sample)[\s_-]*paper|answer[\s_-]*key|marking[\s_-]*scheme|model[\s_-]*answer|solution|(marks|score|result)[\s_-]*(summary|sheet)|result[\s_-]*analysis|^qp\b|^\d+bos\d+|\bquestions?\b|^test[\s_]*\d+|^(physics|chemistry|biology|science|maths?|accounts?)[\s_]*test|\bpaper\b(?!.*checked)/i,
   // Folders to leave out completely, with everything inside them.
-  IGNORE_FOLDERS: /^teachers?\b.*\bchecked\b|result[\s_-]*analysis/i,
+  IGNORE_FOLDERS: /^teachers?\b.*\bchecked\b|result[\s_-]*analysis|^question[\s_-]*papers?$/i,
 };
 
 const HOUR = 3600e3, DAY = 24 * HOUR, IST = 5.5 * HOUR;
@@ -91,6 +91,8 @@ function readTests(scan, marks, now) {
   const nodes = [];
   (scan.folders || []).forEach(([id, name, up], i) => {
     const parent = up < 0 ? null : nodes[up];
+    // "Unchecked Scanned Copies" inside a test's folder is that test's scans.
+    if (parent && parent.parent && !parent.isChecked && /\bunchecked\b|^scanned copies/i.test(name.replace(/_/g, ' ').trim())) { nodes[i] = parent; return; }
     const node = { id: id, name: parent ? name.trim() : 'Main folder', path: parent ? parent.path.concat(name.trim()) : [], raw: [], checked: [], kids: [], parent: parent };
     if (parent && (parent.isChecked || isChecked_(name))) { node.isChecked = true; node.path = parent.path; }
     if (parent) parent.kids.push(node);
@@ -104,7 +106,8 @@ function readTests(scan, marks, now) {
   });
   // A Checked folder's files belong to the folder it sits in. One shared Checked folder with a
   // folder per test inside also works: those are matched to the test folder of the same name.
-  nodes.filter(n => n.isChecked && n.checked.length).forEach(n => {
+  const all = nodes.filter((n, i) => nodes.indexOf(n) === i);
+  all.filter(n => n.isChecked && n.checked.length).forEach(n => {
     let top = n;
     while (top.parent.isChecked) top = top.parent;
     const home = top.parent;
@@ -112,10 +115,22 @@ function readTests(scan, marks, now) {
     const target = twin || home;
     target.checkedFiles = (target.checkedFiles || []).concat(n.checked);
   });
-  return nodes.filter(n => !n.isChecked && (n.raw.length || n.checkedFiles))
-    .map(n => testFrom_(n, Object.assign({ sent: {} }, (marks.tests || {})[n.id], { seen: (scan.seen || {})[n.id] || {} }), marks.start || 0, now))
+  return all.filter(n => !n.isChecked && (n.raw.length || n.checkedFiles))
+    .map(n => testFrom_(n, Object.assign({ sent: {} }, (marks.tests || {})[n.id], { seen: (scan.seen || {})[n.id] || {} }), marks.start || 0, marks.firstStart || marks.start || 0, now))
     .filter(t => t && !old_(t, now))
     .sort((a, b) => a.deadline - b.deadline);
+}
+
+/** Tests left out by the start date that still have unchecked copies. */
+function older(scan, marks, now) {
+  return readTests(scan, Object.assign({}, marks, { start: 0, firstStart: marks.firstStart || marks.start }), now)
+    .filter(t => !t.hidden && t.status === 'checking' && t.latest < (marks.start || 0));
+}
+
+/** Changes which tests are listed: those with a copy uploaded on or after this day ("2026-12-20"). */
+function startFrom(marks, day) {
+  marks.firstStart = marks.firstStart || marks.start;   // which copies were hidden when older marks were made
+  marks.start = Date.parse(day + 'T00:00:00+05:30');
 }
 
 /** Finished tests leave the list after 45 days. */
@@ -150,7 +165,7 @@ function remember(scan, marks, now) {
   readTests(scan, marks, now).forEach(t => t.copies.forEach(c => { (scan.seen[t.id] = scan.seen[t.id] || {})[c.key] = 1; }));
 }
 
-function testFrom_(node, rec, start, now) {
+function testFrom_(node, rec, start, hiddenBefore, now) {
   const checkedFiles = node.checkedFiles || [];
   const m = match_(node.raw, checkedFiles);
   // Old work is left out by the whole test, never copy by copy: one recent upload brings in the full folder.
@@ -175,15 +190,15 @@ function testFrom_(node, rec, start, now) {
   });
   // Marked as sent while the older copies were still hidden (before 24 Dec 2026): that mark was for the whole test.
   const last = Math.max.apply(null, [0].concat(copies.map(c => c.sent)));
-  if (last && !rec.whole && copies.every(c => c.sent || c.created < start || c.created > last)) {
-    copies.filter(c => c.created < start && !c.sent).forEach(c => { c.checked = true; c.sent = last; });
+  if (last && !rec.whole && copies.every(c => c.sent || c.created < hiddenBefore || c.created > last)) {
+    copies.filter(c => c.created < hiddenBefore && !c.sent).forEach(c => { c.checked = true; c.sent = last; });
   }
   copies.sort((a, b) => a.name.localeCompare(b.name));
   const unsent = copies.filter(c => !c.sent);
   const first = Math.min.apply(null, (unsent.length ? unsent : copies).map(c => c.created));
   const date = testDate_(node.path, first);
   const t = {
-    id: node.id, name: name_(node.path) || node.name, title: node.path[node.path.length - 1] || node.name, within: name_(node.path.slice(0, -1)), copies: copies, checkedKeys: checkedFiles.map(f => f.key),
+    id: node.id, name: name_(node.path) || node.name, title: node.path[node.path.length - 1] || node.name, within: name_(node.path.slice(0, -1)), group: node.path[0] || node.name, copies: copies, checkedKeys: checkedFiles.map(f => f.key),
     total: copies.length, checked: copies.filter(c => c.checked).length, sent: copies.length - unsent.length,
     extra: rec.allChecked ? 0 : spare.length, uploaded: first, latest: Math.max.apply(null, copies.map(c => c.created)),
     dated: date !== null, hidden: !!rec.hidden, manual: !!rec.allChecked,
@@ -302,6 +317,6 @@ function reminder(tests, marks, told, now) {
   };
 }
 
-const api = { SETTINGS, HOUR, DAY, IST, folderId: folderId_, isChecked: isChecked_, match: match_, testDate: testDate_, readTests, act, remember, report, reminder, todo: todo_, soon: soon_, when: when_, day: day_ };
+const api = { SETTINGS, HOUR, DAY, IST, folderId: folderId_, isChecked: isChecked_, match: match_, testDate: testDate_, readTests, older, startFrom, act, remember, report, reminder, todo: todo_, soon: soon_, when: when_, day: day_ };
 if (typeof module !== 'undefined') module.exports = api; else root.Copies = api;
 })(this);
