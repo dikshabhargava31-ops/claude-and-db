@@ -27,12 +27,22 @@
       #handle { left: 142px; width: 346px; padding-left: 54px; }
       #handle img { position: absolute; left: 8px; top: 7px; width: 40px; height: 40px; }
       #figure { left: 0; top: 0; width: 1080px; height: 1920px; }
+      #scrim { position: absolute; left: 0; top: 0; width: 1080px; height: 1100px; opacity: 0; background: linear-gradient(rgba(5, 7, 12, 0.80) 0, rgba(5, 7, 12, 0.86) 55%, rgba(5, 7, 12, 0) 100%); }
+      #wish { position: absolute; left: 0; top: 400px; width: 1080px; text-align: center; color: #fff; }
+      #hny { font: 400 134px/160px "Anton", sans-serif; white-space: nowrap; }
+      #hny span, #values span { display: inline-block; opacity: 0; }
+      #values { margin-top: 22px; font: 600 50px/62px Inter, sans-serif; white-space: nowrap; }
       #flash { inset: 0; background: #dcebff; opacity: 0; }
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="14.6" data-width="1080" data-height="1920">
       <canvas id="tunnel" width="1080" height="1920"></canvas>
+      <div id="scrim"></div>
+      <div id="wish">
+        <div id="hny"><span>Happy</span> <span>New</span> <span>Year</span></div>
+        <div id="values"><span>Success,</span> <span>Growth</span> <span>and Happiness</span></div>
+      </div>
       <div id="year">
         <div id="meta"><span id="count">1/365</span><span id="handle"><img src="assets/logo.png" alt="" />@ipa_institute_ajmer</span></div>
         <div class="digit" id="d1">2</div>
@@ -169,6 +179,11 @@
       tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.32, duration: 0.04 }, LAND);
       tl.to("#flash", { opacity: 0, duration: 0.45, ease: "power2.out" }, LAND + 0.04);
       tl.fromTo("#handle", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, LAND + 0.35);
+      // the wish arrives word by word on the track's beats
+      tl.fromTo("#scrim", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, LAND + 0.45);
+      tl.fromTo("#hny span", { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.19 }, 11.0);
+      tl.fromTo("#values span", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.2 }, 11.7);
+      tl.fromTo("#wish", { scale: 1 }, { scale: 1.03, duration: 3.6, ease: "none" }, 11.0);
       tl.fromTo("#figure", { scale: 1 }, { scale: 1.035, duration: 14.6, ease: "none", transformOrigin: "50% 100%" }, 0);
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
