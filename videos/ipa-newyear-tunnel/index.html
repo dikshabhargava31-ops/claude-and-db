@@ -43,11 +43,11 @@
       </div>
       <img id="figure" src="assets/figure.png" alt="" data-layout-allow-overlap />
       <div id="flash" data-layout-allow-overlap></div>
-      <audio id="music" src="assets/music.wav" data-start="0" data-duration="14.6" data-track-index="1" data-volume="1"></audio>
+      <audio id="music" src="assets/track.wav" data-start="0" data-duration="14.6" data-track-index="1" data-volume="1"></audio>
     </div>
 
     <script>
-      const LAND = 10.0; // the 7 locks in, on the music's impact
+      const LAND = 10.44; // the 7 locks in, on the swell of the track
       const TILE = 320, FRAMES = 8, FPS = 10;
 
       /* ---- tunnel: every pixel is traced to a point on a cylinder of live clips ---- */
@@ -103,7 +103,7 @@
           vec3 c = shade(px);
           c = max(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.22), 0.);
           o = vec4(c, 1.);
-        }`.replace("LANDT", LAND.toFixed(1));
+        }`.replace("LANDT", LAND.toFixed(2));
       const prog = gl.createProgram();
       for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
         const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
