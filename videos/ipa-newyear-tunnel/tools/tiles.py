@@ -2,11 +2,11 @@ import json,os,sys
 from PIL import Image,ImageStat
 from concurrent.futures import ProcessPoolExecutor as X
 OUT=sys.argv[1];J=json.load(open('work/jobs.json'))
-bad='8324 8307 8317 8331 8335 8313 8315 9250 9539 9786 9826 9664 8499 8500 9260 9408 9516 9507 8403 8404 8405 9284 9145'.split()
+bad='8453 8454 8455 8495 8496 8502 9660 9665 9659 8324 8307 8317 8331 8335 8313 8315 9250 9539 9786 9826 9664 8499 8500 9260 9408 9516 9507 8403 8404 8405 9284 9145'.split()
 seen=set();L=[];cnt={}
 for p,i,n in J:
     if n in seen or any(b in n for b in bad) or not os.path.exists(f'frames2/{i}/08.jpg'): continue
-    cap=6 if 'Empty' in p else 4 if 'PTM' in p or 'Portal' in p else 99
+    cap=2 if any(q in p for q in ('Currency','Nagaur','Volcano','video activity','Mahendra','Portal')) else 6 if 'Empty' in p else 4 if 'PTM' in p or 'Portal' in p else 99
     cnt[p]=cnt.get(p,0)+1
     if cnt[p]>cap: continue
     seen.add(n);L.append((p,i,n))
