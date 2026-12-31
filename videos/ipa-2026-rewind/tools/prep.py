@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageOps
 import pillow_heif;pillow_heif.register_heif_opener()
 S=sys.argv[1];A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets');C=A+'/clips'
-SHOTS='7525_1 7511_4.4 DA84_0.7 7521_4 7528_0.5 7746_1.5 7918_2 P8036 8189_4 8952_7.5 9005_0.1 9008_8.6 9017_1.6 9018_3.5 9034_0.9 9035_0.5 9042_1.7 9062_0.7 9054_0.5 9074_1.5 9091_1.2 9090_2.5 9106_0.3 9215_2.6 9538_7 9543_2.4 9546_18 9551_0.2 9551_1.2 9553_28 9566_1.6 9590_0.1 9591_6 9605_15 9625_0.3 9627_3.4 9694_0.4 9695_1 9714_0.1'.split()
-LIFT={'8189_4':'eq=gamma=1.35:contrast=1.08','9627_3.4':'eq=gamma=1.2','9625_0.3':'eq=gamma=1.15','9714_0.1':'eq=gamma=1.15','DA84_0.7':'eq=saturation=0.9','9551_0.2':'eq=gamma=1.05'}
+SHOTS='9694_0.4 9553_28 9062_0.7 9035_0.5 9546_18 9551_1.2 9008_8.6 9005_0.1 9538_7 9042_1.7 9017_1.6 9034_0.9 9054_0.5 9091_1.2 9090_2.5 9106_0.3 8952_7.5 9551_0.2 9543_2.4 9215_2.6 8974_14 9010_0.4 9695_1 9065_2 7525_1 7528_0.5 7521_4 7746_1.5 7717_0.8 9534_2.6 9074_1.5 9537_4.8 9566_1.6 9559_15.5 9591_6 9561_3.6 9625_0.3 9627_0.6 9626_0.2 9616_6 9615_2 9714_0.1 9058_11.5 9053_14'.split()
+LIFT={'8189_4':'eq=gamma=1.35:contrast=1.08','9627_0.6':'eq=gamma=1.3','9626_0.2':'eq=gamma=1.35','9625_0.3':'eq=gamma=1.15','9714_0.1':'eq=gamma=1.15','DA84_0.7':'eq=saturation=0.9','9551_0.2':'eq=gamma=1.05'}
 scan={r['n'][4:8]:r for r in json.load(open(S+'/work/scan.json'))}
 def ff(*a): subprocess.run(['ffmpeg','-v','error','-y',*a],check=True)
 enc=['-an','-r','30','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p','-g','15','-threads','2']
@@ -14,6 +14,7 @@ def photo(k):
     im=ImageOps.exif_transpose(Image.open(f'{S}/pick/IMG_{k}.HEIC'));return im.convert('RGB'),im.getexif().get_ifd(0x8769).get(0x9003) or im.getexif().get(306)
 def shot(a):
     i,k=a;o=f'{C}/{i:02d}.mp4'
+    if os.path.exists(o): return # delete a clip to rebuild it
     if k[0]=='P':
         im,_=photo(k[1:]);ImageOps.fit(im,(1620,2880),centering=(.5,.75)).save(f'{S}/work/ph.jpg',quality=95)
         ff('-loop','1','-i',f'{S}/work/ph.jpg','-t','1.1','-vf',"zoompan=z='1+0.0016*on':x='iw/2-iw/zoom/2':y='ih*0.6-ih*0.6/zoom':d=40:s=1080x1920:fps=30",*enc,o)
@@ -21,23 +22,21 @@ def shot(a):
     else: ff('-i',f'{S}/cut/{k}.mp4','-t','1.1','-vf',LIFT.get(k,'null'),*enc,o)
 with ThreadPoolExecutor(3) as ex: list(ex.map(shot,enumerate(SHOTS)))
 # finale: the whole class holding up the books
-r=scan['9107'];ff('-ss','3.4','-i',f"{S}/lib/{r['i']}.mov",'-t','1.6','-vf',('zscale=pin=bt2020:tin=bt709:min=bt2020nc:rin=tv:p=bt709:t=bt709:m=bt709:r=tv,format=yuv420p,eq=contrast=1.12:saturation=1.05:gamma=0.95,' if r['hdr'] else '')+'fps=30,scale=1080:1920,setsar=1',*enc,f'{C}/finale.mp4')
+r=scan['9107'];ff('-ss','2.65','-i',f"{S}/lib/{r['i']}.mov",'-t','2.1','-vf',('zscale=pin=bt2020:tin=bt709:min=bt2020nc:rin=tv:p=bt709:t=bt709:m=bt709:r=tv,format=yuv420p,eq=contrast=1.12:saturation=1.05:gamma=0.95,' if r['hdr'] else '')+'fps=30,scale=1080:1920,setsar=1',*enc,f'{C}/finale.mp4')
 ff('-i',f'{C}/00.mp4','-frames:v','1','-q:v','2',A+'/first.jpg')
-ff('-i',f'{C}/finale.mp4','-vf','select=eq(n\\,44)','-frames:v','1','-q:v','2',A+'/last.jpg')
+ff('-i',f'{C}/finale.mp4','-vf','select=eq(n\\,59)','-frames:v','1','-q:v','2',A+'/last.jpg')
 # 81 tiles for the wall, newest first, each with its real shooting date
-T=[]
+T=[];OUT='9018 9581 9585 9588 9590 9605 9575 9107 9713'.split() # left off an institute page
 D=json.load(open(S+'/work/dates.json'))
 for f in sorted(glob.glob(S+'/cut/*.mp4')):
     b=os.path.basename(f)[:-4];k=b.split('_')[0]
-    if k in('1921','7525'): continue
+    if not '8900'<k<'9999' or k in OUT or k=='9694' or b=='9627_3.4': continue # the wall is institute footage only
     T.append((D[k],f))
-for k in '7884 7904 7948 8018 8019 8025 8036 8780 8882 8891 8894'.split():
-    d=photo(k)[1];T.append((d[:10].replace(':','-')+'T'+d[11:16],'P'+k))
-extra='8971 9007 9059 9024 9152 9526 9533 9571 9585 9594 9682 9700 9360 8963 8960'.split()
+extra='8971 9007 9059 9152 9526 9533 9571 9682 9700 9360 8963 8960 8365 8422 8364 8391 8428 8424 8426 8389 8415 8418 8430 9045 9044 9060 9104 9103 9095 9164 9181 9358 9387 9485 9531 9557 9572 9673 9689 9679 8446 9698'.split()
 def cd(k): return subprocess.run(['ffprobe','-v','error','-show_entries','format_tags=com.apple.quicktime.creationdate','-of','csv=p=0',f"{S}/lib/{scan[k]['i']}.mov"],capture_output=True,text=True).stdout[:16]
 for k in extra:
     if len(T)<80: T.append((cd(k),'S'+k))
-T=sorted(T,key=lambda x:x[0],reverse=True)[:80]+[(D['7525'],A+'/first.jpg')]
+T=sorted(T,key=lambda x:x[0],reverse=True)[:80];T0=T[-1][0];T=T+[(T0,A+'/first.jpg')]
 assert len(T)==81
 def tile(a):
     i,(d,f)=a
