@@ -16,6 +16,7 @@
       .big { font: 400 372px/372px "Archivo Black", sans-serif; letter-spacing: -20px; text-align: center; white-space: nowrap; color: #f2eee4;
         background: linear-gradient(100deg, #fffdf6 0%, #d9d3c4 28%, #fffdf6 46%, #bdb6a6 72%, #f7f3e8 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
       .mono { font: 700 40px/48px "Space Mono", monospace; letter-spacing: 9px; color: #fff; text-align: center; white-space: nowrap; text-shadow: 0 2px 18px rgba(0,0,0,.75); }
+      #shade { position: absolute; left: 0; top: 380px; width: 1080px; height: 900px; background: radial-gradient(ellipse 62% 50% at 50% 48%, rgba(4,5,8,.80) 0, rgba(4,5,8,.66) 55%, rgba(4,5,8,0) 100%); }
       #title { position: absolute; left: 0; top: 610px; width: 1080px; padding-right: 20px; }
       #title .mono { margin-top: 12px; }
       .hud { position: absolute; top: 262px; font: 700 34px/44px "Space Mono", monospace; letter-spacing: 3px; color: #fff; white-space: nowrap; text-shadow: 0 2px 14px rgba(0,0,0,.9); }
@@ -82,6 +83,7 @@
       <video id="shot-44" class="clip shot" src="assets/clips/43.mp4" data-start="48.6333" data-duration="1" data-track-index="2" muted playsinline></video>
       <video id="finale" class="clip shot" src="assets/clips/finale.mp4" data-start="49.6333" data-duration="2" data-track-index="2" muted playsinline></video>
       <div class="layer" id="intro">
+        <div id="shade"></div>
         <div class="hud" id="date">18 DEC</div>
         <div class="hud" id="count">081 / 081</div>
         <div id="title"><div class="big">2026</div><div class="mono">REWIND AT IPA INSTITUTE</div></div>
