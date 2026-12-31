@@ -1,0 +1,55 @@
+"""Packs the picked one-second moments for index.html.
+usage: prep.py <scratch>   (cut/ = 1.2 s 1080x1920 clips, pick/ = photos, lib/ + scan/ = library)"""
+import sys,os,glob,json,random,subprocess,datetime
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image,ImageOps
+import pillow_heif;pillow_heif.register_heif_opener()
+S=sys.argv[1];A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets');C=A+'/clips'
+SHOTS='7525_1 7511_4.4 DA84_0.7 7521_4 7528_0.5 7746_1.5 7918_2 P8036 8189_4 8952_7.5 9005_0.1 9008_8.6 9017_1.6 9018_3.5 9034_0.9 9035_0.5 9042_1.7 9062_0.7 9054_0.5 9074_1.5 9091_1.2 9090_2.5 9106_0.3 9215_2.6 9538_7 9543_2.4 9546_18 9551_0.2 9551_1.2 9553_28 9566_1.6 9590_0.1 9591_6 9605_15 9625_0.3 9627_3.4 9694_0.4 9695_1 9714_0.1'.split()
+LIFT={'8189_4':'eq=gamma=1.35:contrast=1.08','9627_3.4':'eq=gamma=1.2','9625_0.3':'eq=gamma=1.15','9714_0.1':'eq=gamma=1.15','DA84_0.7':'eq=saturation=0.9','9551_0.2':'eq=gamma=1.05'}
+scan={r['n'][4:8]:r for r in json.load(open(S+'/work/scan.json'))}
+def ff(*a): subprocess.run(['ffmpeg','-v','error','-y',*a],check=True)
+enc=['-an','-r','30','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p','-g','15','-threads','2']
+def photo(k):
+    im=ImageOps.exif_transpose(Image.open(f'{S}/pick/IMG_{k}.HEIC'));return im.convert('RGB'),im.getexif().get_ifd(0x8769).get(0x9003) or im.getexif().get(306)
+def shot(a):
+    i,k=a;o=f'{C}/{i:02d}.mp4'
+    if k[0]=='P':
+        im,_=photo(k[1:]);ImageOps.fit(im,(1620,2880),centering=(.5,.75)).save(f'{S}/work/ph.jpg',quality=95)
+        ff('-loop','1','-i',f'{S}/work/ph.jpg','-t','1.1','-vf',"zoompan=z='1+0.0016*on':x='iw/2-iw/zoom/2':y='ih*0.6-ih*0.6/zoom':d=40:s=1080x1920:fps=30",*enc,o)
+    elif k=='9590_0.1': ff('-i',f'{S}/cut/{k}.mp4','-t','1.1','-vf','setpts=1.35*PTS,fps=30',*enc,o)
+    else: ff('-i',f'{S}/cut/{k}.mp4','-t','1.1','-vf',LIFT.get(k,'null'),*enc,o)
+with ThreadPoolExecutor(3) as ex: list(ex.map(shot,enumerate(SHOTS)))
+# finale: the whole class holding up the books
+r=scan['9107'];ff('-ss','3.4','-i',f"{S}/lib/{r['i']}.mov",'-t','1.6','-vf',('zscale=pin=bt2020:tin=bt709:min=bt2020nc:rin=tv:p=bt709:t=bt709:m=bt709:r=tv,format=yuv420p,eq=contrast=1.12:saturation=1.05:gamma=0.95,' if r['hdr'] else '')+'fps=30,scale=1080:1920,setsar=1',*enc,f'{C}/finale.mp4')
+ff('-i',f'{C}/00.mp4','-frames:v','1','-q:v','2',A+'/first.jpg')
+ff('-i',f'{C}/finale.mp4','-vf','select=eq(n\\,44)','-frames:v','1','-q:v','2',A+'/last.jpg')
+# 81 tiles for the wall, newest first, each with its real shooting date
+T=[]
+D=json.load(open(S+'/work/dates.json'))
+for f in sorted(glob.glob(S+'/cut/*.mp4')):
+    b=os.path.basename(f)[:-4];k=b.split('_')[0]
+    if k in('1921','7525'): continue
+    T.append((D[k],f))
+for k in '7884 7904 7948 8018 8019 8025 8036 8780 8882 8891 8894'.split():
+    d=photo(k)[1];T.append((d[:10].replace(':','-')+'T'+d[11:16],'P'+k))
+extra='8971 9007 9059 9024 9152 9526 9533 9571 9585 9594 9682 9700 9360 8963 8960'.split()
+def cd(k): return subprocess.run(['ffprobe','-v','error','-show_entries','format_tags=com.apple.quicktime.creationdate','-of','csv=p=0',f"{S}/lib/{scan[k]['i']}.mov"],capture_output=True,text=True).stdout[:16]
+for k in extra:
+    if len(T)<80: T.append((cd(k),'S'+k))
+T=sorted(T,key=lambda x:x[0],reverse=True)[:80]+[(D['7525'],A+'/first.jpg')]
+assert len(T)==81
+def tile(a):
+    i,(d,f)=a
+    if f[0]=='P': im=photo(f[1:])[0]
+    elif f[0]=='S': im=Image.open(f"{S}/scan/{scan[f[1:]]['i']}.jpg").convert('RGB')
+    elif f.endswith('.jpg'): im=Image.open(f)
+    else:
+        o=f'{S}/work/t{i}.jpg';ff('-ss','0.35','-i',f,'-frames:v','1','-q:v','2',o);im=Image.open(o)
+    return ImageOps.fit(im,(360,640),Image.LANCZOS,centering=(.5,.6))
+W=Image.new('RGB',(3240,5760))
+with ThreadPoolExecutor(3) as ex:
+    for i,im in enumerate(ex.map(tile,enumerate(T))): W.paste(im,(i%9*360,i//9*640))
+W.save(A+'/wall.jpg',quality=90)
+lab=[datetime.datetime.fromisoformat(d).strftime('%d %b').upper() for d,_ in T]
+open(A+'/tiles.js','w').write('window.DATES='+json.dumps(lab)+';\n');print(len(SHOTS),lab[0],lab[-1])

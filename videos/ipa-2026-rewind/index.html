@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>IPA Institute: 2026 rewind</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/tiles.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #07080b; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #07080b; }
+      #wall { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; z-index: 2; }
+      .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 3; }
+      .big { font: 400 372px/372px "Archivo Black", sans-serif; letter-spacing: -20px; text-align: center; white-space: nowrap; color: #f2eee4;
+        background: linear-gradient(100deg, #fffdf6 0%, #d9d3c4 28%, #fffdf6 46%, #bdb6a6 72%, #f7f3e8 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+      .mono { font: 700 40px/48px "Space Mono", monospace; letter-spacing: 9px; color: #fff; text-align: center; white-space: nowrap; text-shadow: 0 2px 18px rgba(0,0,0,.75); }
+      #title { position: absolute; left: 0; top: 610px; width: 1080px; padding-right: 20px; }
+      #title .mono { margin-top: 12px; }
+      .hud { position: absolute; top: 262px; font: 700 34px/44px "Space Mono", monospace; letter-spacing: 3px; color: #fff; white-space: nowrap; text-shadow: 0 2px 14px rgba(0,0,0,.9); }
+      #date { left: 96px; } #count { right: 96px; }
+      #ticks { position: absolute; left: 110px; top: 1262px; width: 860px; height: 44px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.75) 0 3px, transparent 3px 20px); -webkit-mask-image: linear-gradient(transparent 12px, #000 12px 32px, transparent 32px); }
+      #mark { position: absolute; left: 110px; top: 1254px; width: 7px; height: 56px; background: #ff9a2e; }
+      #outro { opacity: 0; }
+      #next { position: absolute; left: 0; top: 560px; width: 1080px; padding-right: 20px; }
+      #next .big { font-size: 350px; line-height: 360px; }
+      #hny { position: absolute; left: 0; top: 1010px; width: 1080px; font: 700 62px/74px Inter, sans-serif; text-align: center; color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.8); }
+      #brand { position: absolute; left: 0; top: 1130px; width: 1080px; display: flex; gap: 20px; align-items: center; justify-content: center; font: 600 38px/80px Inter, sans-serif; color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.8); }
+      #brand img { width: 80px; height: 80px; }
+      .leak { position: absolute; inset: -200px; opacity: 0; mix-blend-mode: screen; pointer-events: none; }
+      #leak-a { background: radial-gradient(ellipse 60% 55% at 0% 25%, #ffb45c, rgba(255,110,20,.55) 45%, transparent 75%); }
+      #leak-b { background: radial-gradient(ellipse 70% 45% at 100% 60%, #ffcf8a, rgba(255,120,30,.5) 45%, transparent 78%); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="49" data-width="1080" data-height="1920">
+      <canvas id="wall" width="1080" height="1920"></canvas>
+      <video id="shot-01" class="clip shot" src="assets/clips/00.mp4" data-start="5" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-02" class="clip shot" src="assets/clips/01.mp4" data-start="6" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-03" class="clip shot" src="assets/clips/02.mp4" data-start="7" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-04" class="clip shot" src="assets/clips/03.mp4" data-start="8" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-05" class="clip shot" src="assets/clips/04.mp4" data-start="9" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-06" class="clip shot" src="assets/clips/05.mp4" data-start="10" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-07" class="clip shot" src="assets/clips/06.mp4" data-start="11" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-08" class="clip shot" src="assets/clips/07.mp4" data-start="12" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-09" class="clip shot" src="assets/clips/08.mp4" data-start="13" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-10" class="clip shot" src="assets/clips/09.mp4" data-start="14" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-11" class="clip shot" src="assets/clips/10.mp4" data-start="15" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-12" class="clip shot" src="assets/clips/11.mp4" data-start="16" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-13" class="clip shot" src="assets/clips/12.mp4" data-start="17" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-14" class="clip shot" src="assets/clips/13.mp4" data-start="18" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-15" class="clip shot" src="assets/clips/14.mp4" data-start="19" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-16" class="clip shot" src="assets/clips/15.mp4" data-start="20" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-17" class="clip shot" src="assets/clips/16.mp4" data-start="21" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-18" class="clip shot" src="assets/clips/17.mp4" data-start="22" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-19" class="clip shot" src="assets/clips/18.mp4" data-start="23" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-20" class="clip shot" src="assets/clips/19.mp4" data-start="24" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-21" class="clip shot" src="assets/clips/20.mp4" data-start="25" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-22" class="clip shot" src="assets/clips/21.mp4" data-start="26" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-23" class="clip shot" src="assets/clips/22.mp4" data-start="27" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-24" class="clip shot" src="assets/clips/23.mp4" data-start="28" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-25" class="clip shot" src="assets/clips/24.mp4" data-start="29" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-26" class="clip shot" src="assets/clips/25.mp4" data-start="30" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-27" class="clip shot" src="assets/clips/26.mp4" data-start="31" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-28" class="clip shot" src="assets/clips/27.mp4" data-start="32" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-29" class="clip shot" src="assets/clips/28.mp4" data-start="33" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-30" class="clip shot" src="assets/clips/29.mp4" data-start="34" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-31" class="clip shot" src="assets/clips/30.mp4" data-start="35" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-32" class="clip shot" src="assets/clips/31.mp4" data-start="36" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-33" class="clip shot" src="assets/clips/32.mp4" data-start="37" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-34" class="clip shot" src="assets/clips/33.mp4" data-start="38" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-35" class="clip shot" src="assets/clips/34.mp4" data-start="39" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-36" class="clip shot" src="assets/clips/35.mp4" data-start="40" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-37" class="clip shot" src="assets/clips/36.mp4" data-start="41" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-38" class="clip shot" src="assets/clips/37.mp4" data-start="42" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="shot-39" class="clip shot" src="assets/clips/38.mp4" data-start="43" data-duration="1" data-track-index="2" muted playsinline></video>
+      <video id="finale" class="clip shot" src="assets/clips/finale.mp4" data-start="44" data-duration="1.5" data-track-index="2" muted playsinline></video>
+      <div class="layer" id="intro">
+        <div class="hud" id="date">18 DEC</div>
+        <div class="hud" id="count">081 / 081</div>
+        <div id="title"><div class="big">2026</div><div class="mono">REWIND AT IPA INSTITUTE</div></div>
+        <div id="ticks"></div><div id="mark"></div>
+      </div>
+      <div class="layer" id="outro">
+        <div id="next"><div class="mono">SEE YOU IN</div><div class="big">2027</div></div>
+        <div id="hny">Happy New Year</div>
+        <div id="brand"><img src="assets/logo.png" alt="" /><span>@ipa_institute_ajmer</span></div>
+      </div>
+      <div class="layer"><div class="leak" id="leak-a" data-layout-allow-overflow></div><div class="leak" id="leak-b" data-layout-allow-overflow></div></div>
+      <audio id="music" src="assets/music.wav" data-start="0" data-duration="49" data-track-index="1" data-volume="1"></audio>
+    </div>
+    <script>
+      const DIVE = 5.0, PULL = 45.5, N = 81, SUB = 14;
+      const clamp = (x) => Math.min(1, Math.max(0, x));
+      const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+      const rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+      /* every photo owns one slot of a 9 x 9 wall; the oldest one (last to land) is the centre */
+      const slots = [...Array(N).keys()].filter((s) => s !== 40);
+      for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(rnd(i, 9) * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+      slots.push(40);
+      const PX = 128, PY = 227.5, W = 122, H = 216.9;
+      const tiles = slots.map((s, i) => {
+        const a = (i * 0.618034 + rnd(i, 1) * 0.12) * Math.PI * 2; // spread around the title
+        return { i, gx: (s % 9 - 4) * PX, gy: (Math.floor(s / 9) - 4) * PY, dx: Math.cos(a) * (165 + 80 * rnd(i, 2)), dy: Math.sin(a) * (290 + 130 * rnd(i, 3)),
+          rot: (rnd(i, 4) - 0.5) * 0.75, launch: -1.75 + 4.2 * i / (N - 1), dur: 1.75 };
+      });
+      const FULL = 1080 / W; // zoom at which the centre tile fills the frame
+
+      /* ---- WebGL: draw the wall SUB times inside each frame's shutter, then average ---- */
+      const gl = document.getElementById("wall").getContext("webgl2", { preserveDrawingBuffer: true, antialias: false, alpha: false });
+      const prog = (v, f) => { const p = gl.createProgram(); for (const [ty, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(ty); gl.shaderSource(o, "#version 300 es\nprecision highp float;\n" + s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); return p; };
+      const locs = (p, n) => Object.fromEntries(n.split(" ").map((k) => [k, gl.getUniformLocation(p, k)]));
+      const P1 = prog(`uniform vec4 box; uniform vec2 rs; out vec2 uv; out vec2 px;
+        void main(){ vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); uv = q; px = q * box.zw; vec2 p = (q - .5) * box.zw; p = vec2(p.x*rs.x - p.y*rs.y, p.x*rs.y + p.y*rs.x) + box.xy; gl_Position = vec4(p.x/540., -p.y/960., 0, 1); }`,
+        `uniform sampler2D atlas, hi; uniform vec4 cell; uniform vec4 look; uniform vec2 size; in vec2 uv; in vec2 px; out vec4 o;
+        void main(){ vec3 c = look.y > .5 ? texture(hi, uv).rgb : texture(atlas, cell.xy + (.004 + .992*uv) * cell.zw).rgb;
+          vec2 e = min(px, size - px); c = mix(c, vec3(.88,.86,.80), look.z * step(min(e.x, e.y), look.w)); o = vec4(c * look.x, 1); }`);
+      const U1 = locs(P1, "box rs atlas hi cell look size");
+      const P2 = prog(`out vec2 uv; void main(){ vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); uv = q; gl_Position = vec4(q*2.-1., 0, 1); }`,
+        `uniform sampler2D src; uniform float bend; in vec2 uv; out vec4 o;
+        void main(){ vec2 c = uv - .5; float r = dot(c, c); vec2 p = .5 + c * (1. - bend*.10 + bend*.20*r); vec3 k = texture(src, p).rgb; k *= 1. - bend * .55 * smoothstep(.12, .55, r); o = vec4(k, 1); }`);
+      const U2 = locs(P2, "src bend");
+      gl.getExtension("EXT_color_buffer_float");
+      const target = (fmt) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, fmt, 1080, 1920); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f }; };
+      const one = target(gl.RGBA8), sum = target(gl.RGBA16F);
+      let atlas, first, lastTex, ready = false, now = 0;
+
+      const zoomIn = (t) => { const p = clamp((t - 4.3) / (DIVE - 4.3)); return Math.exp(Math.log(FULL) * (p * p * p * (p * (6 * p - 15) + 10))); };
+      const zoomOut = (t) => { const p = clamp((t - PULL) / 1.9); return Math.exp(Math.log(FULL) * (1 - (1 - Math.pow(1 - p, 3.2)))) * (1 - 0.018 * Math.max(0, t - PULL)); };
+
+      function drawWall(t, out) {
+        const z = out ? zoomOut(t) : zoomIn(t) * (1 + 0.01 * t * (1 - clamp((t - 4.3) / 0.7)));
+        const near = clamp(Math.log(z) / Math.log(FULL)); // 1 when a single photo fills the frame
+        gl.clearColor(0.02, 0.024, 0.032, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        const list = [];
+        for (const T of tiles) {
+          let s = 1, x = T.gx, y = T.gy, r = 0, fly = 0;
+          if (!out) {
+            const p = clamp((t - T.launch) / T.dur); if (p < 1) list.push([0.999, x, y, 0, -0.3, T]); // its slot glows faintly until it lands
+            if (p <= 0) continue;
+            const d = 0.15 + 0.85 * (1 - Math.pow(1 - p, 1.7)); // depth: from the lens back to the wall
+            s = 1 / d; x += T.dx * (s - 1); y += T.dy * (s - 1); r = T.rot * smooth((s - 1) / 1.6); fly = clamp((s - 1) / 0.7);
+          }
+          list.push([s, x, y, r, fly, T]);
+        }
+        list.sort((a, b) => a[0] - b[0]);
+        for (const [s, x, y, r, fly, T] of list) {
+          const w = W * s * z, h = H * s * z, cx = x * z, cy = y * z;
+          if (Math.abs(cx) > 560 + w || Math.abs(cy) > 980 + h) continue;
+          const centre = T.i === N - 1;
+          const dim = out ? 0.36 + 0.64 * smooth(near * 1.25 - 0.1) : 0.42 + 0.46 * fly;
+          const lit = centre && !out ? Math.max(dim, 0.42 + 0.66 * smooth(near * 2)) : out && centre ? Math.max(dim, 0.30 + 0.70 * smooth(near * 1.3)) : Math.max(dim, 0.42 + 0.5 * near);
+          gl.uniform4f(U1.box, cx, cy, w, h); gl.uniform2f(U1.rs, Math.cos(r), Math.sin(r)); gl.uniform2f(U1.size, w, h);
+          gl.uniform4f(U1.cell, (T.i % 9) / 9, Math.floor(T.i / 9) / 9, 1 / 9, 1 / 9);
+          gl.uniform4f(U1.look, lit, centre ? 1 : 0, Math.max(0, fly) * 0.9, 2 + 2.2 * Math.min(s, 3));
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        return near;
+      }
+      function renderAt(t) {
+        now = t; if (!ready || (t >= DIVE + 0.05 && t < PULL - 0.05)) return;
+        const out = t > 20; let near = 0;
+        gl.viewport(0, 0, 1080, 1920);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        for (let k = 0; k < SUB; k++) {
+          gl.useProgram(P1); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, one.f);
+          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, out ? lastTex : first); gl.uniform1i(U1.hi, 1);
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(U1.atlas, 0);
+          near = drawWall(t + (k / SUB) * 0.024, out);
+          gl.useProgram(P2); gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / SUB); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, sum.f); gl.bindTexture(gl.TEXTURE_2D, one.t); gl.uniform1i(U2.src, 0); gl.uniform1f(U2.bend, 0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, sum.t);
+        gl.uniform1f(U2.bend, 1 - smooth(near * 1.4)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+      window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.wall = (async () => {
+        const load = async (src) => { const im = new Image(); im.src = src; await im.decode(); const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3); return t; };
+        atlas = await load("assets/wall.jpg"); first = await load("assets/first.jpg"); lastTex = await load("assets/last.jpg");
+        ready = true; renderAt(now);
+      })();
+
+      /* ---- type ---- */
+      const tl = gsap.timeline({ paused: true });
+      const c = { v: N }, dateEl = document.getElementById("date"), countEl = document.getElementById("count");
+      const hud = () => { const n = Math.max(1, Math.round(c.v)); dateEl.textContent = "\u25C0\u25C0 " + window.DATES[N - n]; countEl.textContent = String(n).padStart(3, "0") + " / 081"; };
+      hud();
+      tl.fromTo(c, { v: N }, { v: 1, duration: 4.1, ease: "none", onUpdate: hud }, 0);
+      tl.fromTo("#mark", { x: 853 }, { x: 0, duration: 4.1, ease: "none" }, 0);
+      tl.fromTo("#title", { scale: 1.08 }, { scale: 0.70, duration: 4.4, ease: "sine.inOut", transformOrigin: "50% 50%" }, 0);
+      tl.fromTo("#intro", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power2.in" }, 4.3);
+      tl.fromTo("#leak-a", { opacity: 0.85 }, { opacity: 0, duration: 1.1, ease: "power2.out" }, 0);
+      tl.fromTo("#leak-b", { opacity: 0 }, { opacity: 0.9, duration: 0.35, ease: "power2.in" }, 4.55);
+      tl.to("#leak-b", { opacity: 0, duration: 0.45, ease: "power2.out" }, 4.95);
+      tl.to("#leak-b", { opacity: 0.55, duration: 0.2, ease: "power2.in" }, 45.35);
+      tl.to("#leak-b", { opacity: 0, duration: 0.8, ease: "power2.out" }, 45.55);
+      tl.fromTo("#outro", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 46.2);
+      tl.fromTo("#next", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out", transformOrigin: "50% 50%" }, 46.25);
+      tl.fromTo("#hny", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 46.75);
+      tl.fromTo("#brand", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 47.0);
+      tl.to("#next", { scale: 0.97, duration: 2, ease: "none" }, 46.95);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      renderAt(0);
+    </script>
+  </body>
+</html>

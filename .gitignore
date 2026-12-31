@@ -8,3 +8,7 @@ videos/ipa-newyear-tunnel/assets/tiles/
 videos/ipa-newyear-tunnel/assets/figure.png
 .hyperframes/
 videos/ipa-newyear-tunnel/assets/track.wav
+videos/ipa-2026-rewind/assets/clips/
+videos/ipa-2026-rewind/assets/*.jpg
+videos/ipa-2026-rewind/assets/*.wav
+videos/ipa-2026-rewind/assets/tiles.js
