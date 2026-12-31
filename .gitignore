@@ -3,3 +3,7 @@ videos/*/renders/
 videos/*/raw/
 __pycache__/
 node_modules/
+# faces and brand clips packed from private footage; rebuilt per video, never public
+videos/ipa-newyear-tunnel/assets/tiles/
+videos/ipa-newyear-tunnel/assets/figure.png
+.hyperframes/

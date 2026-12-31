@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>IPA Institute: 2026 to 2027</title>
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/tiles/clips.js"></script>
+    <style>
+      @font-face {
+        font-family: "Anton";
+        src: url("assets/fonts/anton.woff2") format("woff2");
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #05070c; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #05070c; }
+      #tunnel, #figure, #year, #flash { position: absolute; }
+      #tunnel { left: 0; top: 0; width: 1080px; height: 1920px; }
+      /* the year sits behind the figure's head, like a sign at the end of the tunnel */
+      #year { left: 0; top: 842px; width: 1080px; height: 220px; color: #fff; font-family: "Anton", sans-serif; font-size: 246px; line-height: 220px; }
+      .digit { position: absolute; top: 0; width: 120px; text-align: center; text-shadow: 0 4px 40px rgba(0, 0, 0, 0.55); }
+      #d1 { left: 304px; } #d2 { left: 422px; } #d3 { left: 540px; }
+      #six, #seven { left: 657px; }
+      #meta { position: absolute; left: 306px; top: -78px; height: 54px; font: 600 28px/54px Inter, sans-serif; white-space: nowrap; }
+      #count, #handle { position: absolute; top: 0; height: 54px; border-radius: 12px; background: rgba(5, 7, 12, 0.86); }
+      #count { left: 0; width: 134px; text-align: center; font-variant-numeric: tabular-nums; }
+      #handle { left: 142px; width: 346px; padding-left: 54px; }
+      #handle img { position: absolute; left: 8px; top: 7px; width: 40px; height: 40px; }
+      #figure { left: 0; top: 0; width: 1080px; height: 1920px; }
+      #flash { inset: 0; background: #dcebff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.6" data-width="1080" data-height="1920">
+      <canvas id="tunnel" width="1080" height="1920"></canvas>
+      <div id="year">
+        <div id="meta"><span id="count">1/365</span><span id="handle"><img src="assets/logo.png" alt="" />@ipa_institute_ajmer</span></div>
+        <div class="digit" id="d1">2</div>
+        <div class="digit" id="d2">0</div>
+        <div class="digit" id="d3">2</div>
+        <div class="digit" id="six" data-layout-allow-overlap>6</div>
+        <div class="digit" id="seven" data-layout-allow-overlap>7</div>
+      </div>
+      <img id="figure" src="assets/figure.png" alt="" data-layout-allow-overlap />
+      <div id="flash" data-layout-allow-overlap></div>
+      <audio id="music" src="assets/music.wav" data-start="0" data-duration="14.6" data-track-index="1" data-volume="1"></audio>
+    </div>
+
+    <script>
+      const LAND = 10.0; // the 7 locks in, on the music's impact
+      const TILE = 320, FRAMES = 8, FPS = 10;
+
+      /* ---- tunnel: every pixel is traced to a point on a cylinder of live clips ---- */
+      const gl = document.getElementById("tunnel").getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+      const VS = `#version 300 es
+        in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+      const FS = `#version 300 es
+        precision highp float; precision highp sampler2DArray;
+        uniform sampler2DArray tex; uniform float T, CAM, ROT, CLIPS, PULSE;
+        out vec4 o;
+        const float COLS = 22., PI = 3.14159265, F = 800.;
+        const vec2 VP = vec2(540., 1130.);
+        float h(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+        vec3 clip(vec2 c, float swap, vec2 uv, vec2 dx, vec2 dy){
+          float id = mod(c.x * 37. + c.y * 71. + swap * 53. + 11., CLIPS);
+          float f = mod(floor(T * ${FPS}.) + floor(h(c) * 14.), ${2 * FRAMES - 2}.);
+          f = f < ${FRAMES}. ? f : ${2 * FRAMES - 2}. - f;          // ping-pong, so there is no jump
+          return textureGrad(tex, vec3(uv, id * ${FRAMES}. + f), dx, dy).rgb;
+        }
+        vec3 shade(vec2 px){
+          vec2 p = px - VP; float r = max(length(p), 1.);
+          float z = F / r;                                           // depth on a unit cylinder
+          float a = atan(p.x, -p.y) + ROT;                           // 0 = straight up
+          float L = 2. * PI / COLS;
+          float gu = a / L + .5, gv = (z + CAM) / L;
+          vec2 c = vec2(mod(floor(gu), COLS), floor(gv));
+          vec2 g = vec2(fract(gu), fract(gv));
+          vec2 dir = p / r, tang = vec2(-dir.y, dir.x);
+          float du = 1. / (r * L), dv = z / (r * L);                 // cell units per pixel
+          vec2 dx = vec2(tang.x * du, dir.x * dv), dy = vec2(tang.y * du, dir.y * dv);
+          // thin dark frame round every screen
+          vec2 pad = vec2(.018, .03), e = smoothstep(pad - .5 * vec2(du, dv), pad + .5 * vec2(du, dv) + .004, min(g, 1. - g));
+          float inside = e.x * e.y;
+          vec2 uv = vec2(g.x, 1. - g.y); uv = vec2(uv.x, uv.y);
+          uv = (uv - .5) * .96 + .5; uv.y = 1. - uv.y;
+          float per = 2.6 + 2.2 * h(c + 5.), ph = T / per + h(c + 9.), s = floor(ph), w = smoothstep(.90, 1., fract(ph));
+          vec3 col = clip(c, s, uv, dx, dy);
+          if (w > 0.) { float edge = step(uv.y, w); col = mix(col, clip(c, s + 1., uv, dx, dy), edge); }
+          // screens switch on one by one
+          float on = h(c + 21.); on = on < .30 ? -1. : .1 + 2.5 * pow(on, .8);
+          float k = clamp((T - on) / .22, 0., 1.); float lit = k * (1. + 1.2 * (1. - k));
+          col = pow(col, vec3(1.12)) * lit * inside;
+          float down = smoothstep(-.1, .95, dir.y);
+          float bright = mix(1., .42, down) * mix(.16, 1., exp(-max(z - 1.2, 0.) * .17));
+          bright *= .80 + .20 * smoothstep(0., LANDT, T);
+          float ring = exp(-pow((z - PULSE * 9.) * 1.3, 2.)) * step(.0001, PULSE) * (1. - PULSE);
+          col = col * bright * (1. + 1.1 * ring) + vec3(.10, .28, .60) * ring * .35 * inside;
+          col = mix(vec3(.010, .014, .024), col, smoothstep(0., 1., inside * .999 + .001));
+          return col;
+        }
+        void main(){
+          vec2 px = vec2(gl_FragCoord.x, 1920. - gl_FragCoord.y);
+          vec3 c = shade(px);
+          c = max(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.22), 0.);
+          o = vec4(c, 1.);
+        }`.replace("LANDT", LAND.toFixed(1));
+      const prog = gl.createProgram();
+      for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+        const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+        gl.attachShader(prog, s);
+      }
+      gl.linkProgram(prog); gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "a"); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const U = Object.fromEntries(["T", "CAM", "ROT", "CLIPS", "PULSE"].map((n) => [n, gl.getUniformLocation(prog, n)]));
+
+      const count = document.getElementById("count");
+      let ready = false, last = 0;
+      function renderAt(t) {
+        last = t;
+        count.textContent = Math.min(365, 1 + Math.floor((Math.max(t, 0) / LAND) * 364.001)) + "/365";
+        if (!ready) return;
+        const after = Math.max(0, t - LAND);
+        // steady walk, a push as the 7 lands, then a slower glide
+        const cam = 0.30 * t + 0.55 * (1 - Math.exp(-after * 2.2));
+        gl.uniform1f(U.T, t); gl.uniform1f(U.CAM, cam); gl.uniform1f(U.ROT, 0.012 * t);
+        gl.uniform1f(U.PULSE, after > 0 && after < 1.1 ? after / 1.1 : 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.tunnel = (async () => {
+        const clips = window.CLIPS || 1;
+        gl.uniform1f(U.CLIPS, clips);
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
+        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 9, gl.RGBA8, TILE, TILE, clips * FRAMES);
+        const cv = new OffscreenCanvas(TILE, TILE).getContext("2d", { willReadFrequently: true });
+        for (let i = 0; i < clips; i++) {
+          const img = new Image();
+          img.src = "assets/tiles/" + String(i).padStart(3, "0") + ".jpg"; // 8 frames side by side
+          await img.decode();
+          for (let f = 0; f < FRAMES; f++) {
+            cv.drawImage(img, f * TILE, 0, TILE, TILE, 0, 0, TILE, TILE);
+            gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i * FRAMES + f, TILE, TILE, 1, gl.RGBA, gl.UNSIGNED_BYTE, cv.canvas);
+          }
+        }
+        gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const an = gl.getExtension("EXT_texture_filter_anisotropic");
+        if (an) gl.texParameterf(gl.TEXTURE_2D_ARRAY, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+        ready = true; renderAt(last);
+      })();
+
+      /* ---- the 6 sinks away while the 7 comes down, then locks in ---- */
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#six", { y: 0, opacity: 1 }, { y: 62, duration: 3.6, ease: "sine.in" }, 2.6);
+      tl.to("#six", { y: 190, opacity: 0, duration: 2.4, ease: "sine.in" }, 6.2);
+      tl.fromTo("#seven", { y: -250, opacity: 0 }, { y: -120, opacity: 1, duration: 2.4, ease: "sine.out" }, 4.6);
+      tl.to("#seven", { y: -58, duration: 2.6, ease: "sine.inOut" }, 7.0);
+      tl.to("#seven", { y: 0, duration: 0.4, ease: "power4.in" }, LAND - 0.4);
+      tl.fromTo("#year", { scale: 1 }, { scale: 1.07, duration: 0.07, ease: "power2.out", transformOrigin: "50% 60%" }, LAND);
+      tl.to("#year", { scale: 1, duration: 0.7, ease: "power3.out" }, LAND + 0.07);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.32, duration: 0.04 }, LAND);
+      tl.to("#flash", { opacity: 0, duration: 0.45, ease: "power2.out" }, LAND + 0.04);
+      tl.fromTo("#handle", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, LAND + 0.35);
+      tl.fromTo("#figure", { scale: 1 }, { scale: 1.035, duration: 14.6, ease: "none", transformOrigin: "50% 100%" }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      renderAt(0);
+    </script>
+  </body>
+</html>
