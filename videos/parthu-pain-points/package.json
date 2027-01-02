@@ -1,0 +1,11 @@
+{
+  "name": "parthu-pain-points",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.87 preview",
+    "check": "npx --yes hyperframes@0.10.87 check",
+    "render": "npx --yes hyperframes@0.10.87 render",
+    "share": "npx --yes hyperframes@0.10.87 share"
+  }
+}

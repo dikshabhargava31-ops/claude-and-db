@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Kalam";font-weight:400;src:url(assets/fonts/kalam-latin-400-normal.woff2)}
+@font-face{font-family:"Kalam";font-weight:700;src:url(assets/fonts/kalam-latin-700-normal.woff2)}
+@font-face{font-family:"STIX Two Text";font-weight:400;src:url(assets/fonts/stix-two-text-latin-400-normal.woff2)}
+@font-face{font-family:"STIX Two Text";font-weight:700;src:url(assets/fonts/stix-two-text-latin-700-normal.woff2)}
+@font-face{font-family:"STIX Two Text";font-weight:400;src:url(assets/fonts/stix-two-text-latin-ext-400-normal.woff2);unicode-range:U+20A0-20C0}
+@font-face{font-family:"STIX Two Text";font-weight:700;src:url(assets/fonts/stix-two-text-latin-ext-700-normal.woff2);unicode-range:U+20A0-20C0}
+.tb{left:148px;width:860px;background:#fff;border:3px solid var(--ink)}.tb>div{display:grid;grid-template-columns:1.25fr 1fr 1fr;border-bottom:2px solid #9aa3b5;height:96px;align-items:center;font-size:42px;padding:0 24px;white-space:nowrap}.tb>div:last-child{border:0}.tb>div:first-child{font-weight:700;background:#ffe680}
+:root{--red:#d3141f;--ink:#14161c;--pen:#1c3a9e}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fdfdf9}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"STIX Two Text",serif;color:var(--ink)}
+#paper{position:absolute;left:0;top:150px;width:1080px;height:15360px}
+#paper::before{content:"";position:absolute;left:0;top:-288px;width:1080px;height:15840px;background:linear-gradient(90deg,transparent 108px,#f0a3a8 108px 112px,transparent 112px),repeating-linear-gradient(#fdfdf9 0 93px,#c5d6ee 93px 96px)}
+.pg{position:absolute;left:0;width:1080px;height:1920px}
+.pg>*{position:absolute}
+.no{left:0;width:108px;text-align:center;top:250px;font-weight:700;font-size:54px}
+.q{left:148px;width:860px;top:228px;font-weight:700;font-size:92px;line-height:96px;letter-spacing:-.015em}
+.h{font-family:"Kalam",cursive;font-weight:700;white-space:nowrap;line-height:1.3}
+.r{color:var(--red)}.b{color:var(--pen)}
+.box{background:#fff;border:3px solid var(--ink)}
+svg.ov{left:0;top:0;width:1080px;height:1920px;overflow:visible}
+.s{fill:none;stroke:var(--red);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.cell{width:118px;height:138px;border:3px solid var(--ink);background:#fff;font-size:44px;font-weight:700;padding:8px 12px;line-height:1.1}
+.cell small{display:block;font-size:30px;font-weight:400;margin-top:22px;white-space:nowrap}
+.fact{font-size:42px;line-height:1.3;width:850px;left:148px}
+#pen{position:absolute;left:0;top:0;width:10px;height:10px;z-index:5}
+#end{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#0a1845;color:#fff;z-index:8}
+#end>*{position:absolute;left:110px;width:860px}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="48" data-width="1080" data-height="1920">
+<div id="world" class="clip" data-start="0" data-duration="43" data-track-index="0" data-track-kind="graphics" data-layout-allow-overflow><div id="paper" data-layout-allow-overflow>
+
+<div class="pg" id="p0" style="top:0"><div class="q" style="top:420px;font-size:134px;line-height:144px">Can your institute pass this test?</div>
+<div class="fact" style="top:1010px;font-size:58px">For the owner. 5 questions.</div>
+<div class="fact" style="top:1190px;font-size:54px">Name:</div><div class="h b" id="w0" style="left:320px;top:1176px;font-size:78px">Your institute</div>
+<div class="fact" style="top:1382px;font-size:54px">Marks:</div><div class="box" style="left:324px;top:1350px;width:250px;height:124px;font-size:68px;font-weight:700;line-height:118px;text-align:right;padding-right:24px">/ 5</div></div>
+
+<div class="pg" id="p1" style="top:1920px"><div class="no">Q1.</div><div class="q">Who called last week’s enquiries back?</div>
+<div class="tb" style="top:560px"><div><span>Enquiry</span><span>Asked on</span><span>Called back</span></div><div><span>Aarav, Class 10</span><span>Monday</span><span></span></div><div><span>Rohan, CA</span><span>Tuesday</span><span></span></div><div><span>Ishita, NEET</span><span>Thursday</span><span></span></div></div>
+<div class="h r" id="w1" style="left:148px;top:1000px;font-size:96px">Nobody remembers.</div>
+<div class="fact" id="f1" style="top:1180px"><b style="font-size:132px;line-height:1.05;display:block">₹14.4 lakh</b>lost every month, if one ₹48,000 admission slips away each day.</div>
+<svg class="ov" id="x1"></svg></div>
+
+<div class="pg" id="p2" style="top:3840px"><div class="no">Q2.</div><div class="q">How much fee is overdue right now?</div>
+<div class="tb" style="top:560px"><div><span>Student</span><span>Instalment</span><span>Due date</span></div><div><span>Meher, Class 11</span><span>₹12,000</span><span>15 December</span></div><div><span>Sara, Class 12</span><span>₹10,500</span><span>20 December</span></div><div><span>Kabir, JEE</span><span>₹15,000</span><span>28 December</span></div></div>
+<div class="h r" id="w2" style="left:148px;top:1000px;font-size:80px">“Ask the front office.”</div>
+<div class="fact" id="f2" style="top:1180px"><b style="font-size:132px;line-height:1.05;display:block">₹60 lakh</b>stuck, if 500 students are late with a ₹12,000 instalment.</div>
+<svg class="ov"><ellipse class="s" id="e2" cx="856" cy="802" rx="170" ry="158"/></svg></div>
+
+<div class="pg" id="p3" style="top:5760px"><div class="no">Q3.</div><div class="q">Who was absent today? Do the parents know?</div>
+<div class="tb" style="top:660px"><div><span>Class 10 A</span><span>Yesterday</span><span>Today</span></div><div><span>Aarav</span><span>Present</span><span>Present</span></div><div><span>Rohan</span><span>Absent</span><span>Absent</span></div><div><span>Diya</span><span>Present</span><span>Present</span></div></div>
+<svg class="ov"><ellipse class="s" id="e3" cx="700" cy="900" rx="300" ry="50"/></svg>
+<div class="h b" id="w3" style="left:148px;top:1110px;font-size:63px">“He told us he was in class.”</div>
+<div class="h r" id="w3b" style="left:148px;top:1280px;font-size:88px">They found out late.</div></div>
+
+<div class="pg" id="p4" style="top:7680px"><div class="no">Q4.</div><div class="q">When did your last test copies go back?</div>
+<div id="cal"></div>
+<svg class="ov" id="cross"></svg>
+<div class="h r" id="w4" style="left:148px;top:1010px;font-size:65px">Still on the teacher’s table.</div>
+<div class="fact" id="f4" style="top:1190px"><b style="font-size:150px;line-height:1;display:block">267 hours</b>of checking every month, for 500 students, 4 tests and 8 minutes a copy.</div></div>
+
+<div class="pg" id="p5" style="top:9600px"><div class="no">Q5.</div><div class="q">What does a parent see after a test?</div>
+<div class="box" id="slip" style="left:190px;top:560px;width:740px;height:480px;padding:34px 44px;font-size:44px">Unit test 3, Aarav, Class 10<div style="font-size:210px;font-weight:700;line-height:1.15;text-align:center;margin-top:69px">14 / 40</div></div>
+<svg class="ov"><ellipse class="s" id="c5" cx="560" cy="822" rx="350" ry="140"/></svg>
+<div class="h b" id="w5" style="left:148px;top:1120px;font-size:74px">“Where did 26 marks go?”</div>
+<div class="h r" id="w5b" style="left:148px;top:1300px;font-size:74px">Nobody told them.</div></div>
+
+<div class="pg" id="p6" style="top:11520px"><div class="q" style="font-size:112px;line-height:118px">Had to ask someone? That is the gap.</div>
+<div id="l5"></div><svg class="ov" id="x5"></svg></div>
+
+<div class="pg" id="p7" style="top:13440px"><div class="q" style="font-size:112px;line-height:118px">Parthu answers all five.</div>
+<div id="l6"></div><svg class="ov" id="x6"></svg></div>
+
+<div id="pen"><svg width="360" height="360" style="position:absolute;left:0;top:-360px;overflow:visible"><g transform="translate(0 360) rotate(45)"><path d="M0 0L-9 -34H9Z" fill="#333"/><path d="M-9 -34L-22 -92H22L9 -34Z" fill="#8f0c14"/><rect x="-22" y="-430" width="44" height="338" fill="#d3141f"/><rect x="-22" y="-430" width="13" height="338" fill="#f0555d"/><rect x="-22" y="-470" width="44" height="52" rx="8" fill="#8f0c14"/></g></svg></div>
+</div></div>
+<div id="endc" class="clip" data-start="42.4" data-duration="5.6" data-track-index="1" data-track-kind="graphics"><div id="end"><img src="assets/mark.png" alt="" style="top:470px;width:150px"><div style="top:690px;font-size:150px;font-weight:700;line-height:152px;letter-spacing:-.015em">Start with one batch.</div>
+<div style="top:1080px;font-size:46px">WhatsApp</div><div style="top:1136px;font-size:84px;font-weight:700;white-space:nowrap">+91 92166 52471</div><div style="top:1266px;font-size:54px">www.parthuai.com</div><div style="top:1370px;font-size:40px;color:#c9d6fb">CRM and ERP free for 14 days.<br>2 written copies checked free, in English.</div></div></div>
+<audio id="s0" src="assets/sfx/whoosh-short.mp3" data-start="2.85" data-duration="0.57" data-track-index="10" data-volume="0.3"></audio>
+<audio id="s1" src="assets/sfx/whoosh.mp3" data-start="9.05" data-duration="0.57" data-track-index="11" data-volume="0.3"></audio>
+<audio id="s2" src="assets/sfx/whoosh-short.mp3" data-start="14.85" data-duration="0.57" data-track-index="12" data-volume="0.3"></audio>
+<audio id="s3" src="assets/sfx/whoosh.mp3" data-start="20.25" data-duration="0.57" data-track-index="13" data-volume="0.3"></audio>
+<audio id="s4" src="assets/sfx/whoosh-short.mp3" data-start="26.45" data-duration="0.57" data-track-index="14" data-volume="0.3"></audio>
+<audio id="s5" src="assets/sfx/whoosh.mp3" data-start="31.65" data-duration="0.57" data-track-index="15" data-volume="0.3"></audio>
+<audio id="s6" src="assets/sfx/whoosh-short.mp3" data-start="34.85" data-duration="0.57" data-track-index="10" data-volume="0.3"></audio>
+<audio id="s7" src="assets/sfx/impact-bass-1.mp3" data-start="7.00" data-duration="2.12" data-track-index="11" data-volume="0.45"></audio>
+<audio id="s8" src="assets/sfx/impact-bass-2.mp3" data-start="12.90" data-duration="2.59" data-track-index="12" data-volume="0.4"></audio>
+<audio id="s9" src="assets/sfx/impact-bass-1.mp3" data-start="24.70" data-duration="2.12" data-track-index="13" data-volume="0.45"></audio>
+<audio id="s10" src="assets/sfx/whoosh-cinematic.mp3" data-start="42.45" data-duration="5.54" data-track-index="14" data-volume="0.3"></audio>
+<audio id="s11" src="assets/sfx/click-soft.mp3" data-start="33.00" data-duration="0.37" data-track-index="15" data-volume="0.5"></audio>
+<audio id="s12" src="assets/sfx/click-soft.mp3" data-start="33.30" data-duration="0.37" data-track-index="10" data-volume="0.5"></audio>
+<audio id="s13" src="assets/sfx/click-soft.mp3" data-start="33.60" data-duration="0.37" data-track-index="11" data-volume="0.5"></audio>
+<audio id="s14" src="assets/sfx/click-soft.mp3" data-start="33.90" data-duration="0.37" data-track-index="12" data-volume="0.5"></audio>
+<audio id="s15" src="assets/sfx/click-soft.mp3" data-start="34.20" data-duration="0.37" data-track-index="13" data-volume="0.5"></audio>
+<audio id="s16" src="assets/sfx/key-press.mp3" data-start="21.74" data-duration="0.43" data-track-index="14" data-volume="0.35"></audio>
+<audio id="s17" src="assets/sfx/key-press.mp3" data-start="21.98" data-duration="0.43" data-track-index="15" data-volume="0.35"></audio>
+<audio id="s18" src="assets/sfx/key-press.mp3" data-start="22.22" data-duration="0.43" data-track-index="10" data-volume="0.35"></audio>
+<audio id="s19" src="assets/sfx/key-press.mp3" data-start="22.46" data-duration="0.43" data-track-index="11" data-volume="0.35"></audio>
+<audio id="s20" src="assets/sfx/key-press.mp3" data-start="22.70" data-duration="0.43" data-track-index="12" data-volume="0.35"></audio>
+<audio id="s21" src="assets/sfx/key-press.mp3" data-start="22.94" data-duration="0.43" data-track-index="13" data-volume="0.35"></audio>
+<audio id="s22" src="assets/sfx/pop.mp3" data-start="36.45" data-duration="0.72" data-track-index="14" data-volume="0.45"></audio>
+<audio id="s23" src="assets/sfx/pop.mp3" data-start="37.50" data-duration="0.72" data-track-index="15" data-volume="0.45"></audio>
+<audio id="s24" src="assets/sfx/pop.mp3" data-start="38.55" data-duration="0.72" data-track-index="10" data-volume="0.45"></audio>
+<audio id="s25" src="assets/sfx/pop.mp3" data-start="39.60" data-duration="0.72" data-track-index="11" data-volume="0.45"></audio>
+<audio id="s26" src="assets/sfx/pop.mp3" data-start="40.65" data-duration="0.72" data-track-index="12" data-volume="0.45"></audio>
+
+</div>
+<script>
+window.__timelines=window.__timelines||{};
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',tl=gsap.timeline({paused:true});
+const P=[0,3.2,9.4,15.2,20.6,26.8,32,35.2]; // page arrival times
+// built markup
+const D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];let H='';
+for(let d=0;d<14;d++){const x=148+(d%7)*124,y=560+Math.floor(d/7)*190;H+=`<div class="cell" style="position:absolute;left:${x}px;top:${y}px${d==0||d==7?';background:#ffe680':''}">${D[d%7]}<small>${d==0?'Test 3':d==7?'Test 4':''}</small></div>`}
+$('#cal').innerHTML=H;
+const path=(par,id,d)=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',d);e.setAttribute('class','s');e.id=id;$(par).appendChild(e);return e};
+const L5=['Enquiries','Fees','Attendance','Copies','Results'],L6=[['Every enquiry gets a next call date','Parthu CRM'],['Fee reminders go on time','Parthu ERP'],['Absent? The family gets a message','Parthu ERP'],['Copies back, usually the same day','Parthu Copy Checking'],['Lost marks come with a reason','Parthu Copy Checking']];
+$('#l5').innerHTML=L5.map((t,i)=>`<div id="a${i}" style="position:absolute;left:280px;top:${660+i*150}px;font-size:76px;line-height:72px;width:740px;white-space:nowrap">${t}</div>`).join('');
+$('#l6').innerHTML=L6.map((t,i)=>`<div id="b${i}" style="position:absolute;left:280px;top:${500+i*182}px;width:770px"><div style="font-size:47px;line-height:58px;font-weight:700;white-space:nowrap">${t[0]}</div><div style="font-size:38px;line-height:50px;color:#1257cc">${t[1]}</div></div>`).join('');
+// pen helpers; page y offset py
+const pen=(x,y,t,d,e='power2.inOut')=>tl.to('#pen',{x,y,duration:d,ease:e},t);
+function draw(el,pi,t,d){el=typeof el=='string'?$(el):el;const n=el.getTotalLength();gsap.set(el,{strokeDasharray:n+20,strokeDashoffset:n+20,opacity:0});
+ const k=[];for(let i=0;i<=12;i++){const q=el.getPointAtLength(n*i/12);k.push({x:q.x,y:q.y+pi*1920,duration:d/12,ease:'none'})}
+ tl.set('#pen',{x:k[0].x,y:k[0].y},t-.001);tl.set(el,{opacity:1},t);tl.to(el,{strokeDashoffset:0,duration:d,ease:'none'},t);tl.to('#pen',{keyframes:k.slice(1)},t)}
+function write(sel,pi,t,d,w){const e=$(sel),x=parseFloat(e.style.left),y=parseFloat(e.style.top),f=parseFloat(e.style.fontSize),base=y+f*.98+pi*1920;
+ tl.fromTo(e,{clipPath:'inset(-10% 100% -10% 0%)'},{clipPath:'inset(-10% -2% -10% 0%)',duration:d,ease:'none'},t);
+ tl.set('#pen',{x,y:base},t-.001);const n=Math.round(d/.09),k=[];for(let i=1;i<=n;i++)k.push({x:x+w*i/n,y:base-(i%2?f*.42:0),duration:d/n,ease:'sine.inOut'});tl.to('#pen',{keyframes:k},t)}
+const park=(pi,t,y=1500)=>pen(1230,pi*1920+y,t,.3);
+gsap.set('#pen',{x:800,y:1420});
+// camera
+P.forEach((t,i)=>i&&tl.to('#paper',{y:-1920*i,duration:.55,ease:'power3.inOut'},t-.35));
+// p0
+write('#w0',0,.5,1.1,480);pen(1230,1440,1.75,.35);
+// Q1 enquiries
+pen(760,1920+704,3.0,.5);
+for(let i=0;i<3;i++)draw(path('#x1','q'+i,`M760 ${684+i*96}C764 ${664+i*96} 800 ${664+i*96} 798 ${688+i*96}C796 ${704+i*96} 778 ${702+i*96} 778 ${716+i*96}M778 ${731+i*96}L778 ${732+i*96}`),1,4.3+i*.4,.28);
+write('#w1',1,5.7,.9,830);tl.from('#f1',{opacity:0,y:40,duration:.35,ease:'power3.out'},6.9);park(1,6.7,1100);
+// Q2 fees
+pen(1010,3840+802,9.1,.5);draw('#e2',2,10.7,.6);write('#w2',2,11.6,.9,830);tl.from('#f2',{opacity:0,y:40,duration:.35,ease:'power3.out'},12.8);park(2,12.6,1100);
+// Q3 absent
+pen(1000,5760+900,14.9,.5);draw('#e3',3,16.6,.55);write('#w3',3,17.4,1,840);write('#w3b',3,18.8,.8,740);
+park(3,19.6,1300);
+// Q4 copies
+pen(292,7680+640,20.3,.5);
+for(let i=1;i<=6;i++){const x=148+i*124,y=560;draw(path('#cross','k'+i,`M${x+20} ${y+118}L${x+98} ${y+62}M${x+98} ${y+118}L${x+20} ${y+62}`),4,21.5+i*.24,.18)}
+write('#w4',4,23.4,1,850);tl.from('#f4',{opacity:0,y:40,duration:.35,ease:'power3.out'},24.6);park(4,24.5,1100);
+// Q5 results
+pen(330,9600+890,26.5,.5);draw('#c5',5,27.7,.7);write('#w5',5,28.7,1.1,840);write('#w5b',5,30.2,.7,600);
+park(5,30.9,1300);
+// the gap
+for(let i=0;i<5;i++){const y=672+i*150,t=33+i*.3;draw(path('#x5','c'+i,`M165 ${y}L235 ${y+62}M235 ${y}L165 ${y+62}`),6,t,.18)}
+park(6,34.5,1420);
+// answers
+for(let i=0;i<5;i++){const y=500+i*182,t=36.3+i*1.05;tl.from('#b'+i,{opacity:0,x:40,duration:.3,ease:'power3.out'},t-.1);draw(path('#x6','t'+i,`M160 ${y+44}L188 ${y+72}L242 ${y}`),7,t+.15,.25)}
+park(7,41,1420);
+tl.from('#end',{yPercent:100,duration:.5,ease:'power3.out'},42.4);
+window.__timelines["main"]=tl;
+</script></body></html>
