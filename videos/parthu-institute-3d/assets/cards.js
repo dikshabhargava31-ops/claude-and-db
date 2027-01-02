@@ -1,0 +1,33 @@
+// Product screens shown in each room. Sample names and numbers only.
+// Row kinds: k label/value, t note box, b button, q incoming chat, a reply, g bar, B big number, c board columns
+window.CARDS={
+'0a':[{t:'Fee reminders',r:[['k','15 days before','Sent','g'],['k','3 days before','Sent','g'],['k','On the due date','Next','b'],['k','3 days after','If unpaid','r'],['k','7 days after','If unpaid','r']]},
+ {t:'WhatsApp, Meher’s father',c:'#14683f',r:[['q','Meher’s instalment of ₹12,000|is due on 10 January.'],['b','Pay by UPI'],['a','Paid. Thank you.']]}],
+'0b':[{t:'Fees, Meher, Class 11',r:[['k','Instalment 1','Paid','g'],['k','Instalment 2','₹12,000','r'],['k','Instalment 3','10 April',''],['b','Pay by UPI']]},
+ {t:'Office',c:'#14683f',r:[['k','₹12,000 received','Confirm','b'],['t','Receipt sent on WhatsApp','g'],['k','Collected today','₹48,500','b'],['k','Due and unpaid','₹1,26,000','r']]}],
+'1a':[{t:'Inbox',r:[['k','Aarav, Class 10','Not replied','r'],['k','Diya’s mother','Ms. Rao','b'],['k','Kabir, JEE 2028','Mr. Sen','b'],['k','Naina’s father','Office','b'],['t','7 messages not replied','r']]},
+ {t:'Aarav, 9:40 PM',c:'#14683f',r:[['q','What are the fees for|Class 10 Maths?'],['a','Our office opens at 9 AM.|We will share the fees then.'],['t','Away reply, sent by itself','g']]}],
+'1b':[{t:'Enquiries',w:6.7,r:[['c',[['New enquiry',[['Aarav','Call today, 4 PM'],['Ishita','Call today, 5 PM']]],['Talking',[['Kabir','Visit, Sat 11 AM'],['Sara','Call today, 6 PM']]],['Demo class',[['Diya','Demo, Sat 5 PM'],['Vivaan','Ask for feedback']]],['Admitted',[['Meher','Roll no. 1142'],['Yash','Roll no. 1143']]]]]]}],
+'1c':[{t:'New admission',r:[['k','Student','Meher',''],['k','Roll number','1142','b'],['k','Batch','11 Science','b'],['k','Fee plan','4 instalments','b'],['b','Admit student']]},
+ {t:'Why we lost enquiries',c:'#b64b08',r:[['g','Fees',42],['g','Timing',28],['g','Distance',18],['g','Joined elsewhere',12]]}],
+'2a':[{t:'Attendance, 10 A',r:[['k','Aarav','Present','g'],['k','Ishita','Present','g'],['k','Rohan','Absent','r'],['k','Vivaan','Present','g'],['t','18 absent today','r']]},
+ {t:'WhatsApp, Rohan’s mother',c:'#14683f',r:[['q','Rohan is absent from today’s|4:00 PM Maths class.'],['a','He left home at 3:30.|I am calling him now.']]}],
+'2b':[{t:'Students at risk',w:6.1,r:[['k','Rohan, 10 A','Absent 2 days in a row','r'],['k','Meher, 11 Science','Very low marks','r'],['k','Kabir, JEE 2028','Fees 7 days late','r'],['t','Call these families today','b']]}],
+'2c':[{t:'Student App: Mock test 4',r:[['B','168 / 300'],['k','Rank','7','b'],['k','Class average','131',''],['b','Revise my mistakes']]},
+ {t:'Where the marks went',c:'#b64b08',r:[['g','Kinematics',86],['g','Organic basics',71],['g','Limits',48],['g','Electrostatics',29],['t','Next: attendance, fees, timetable','b']]}],
+'3a':[{t:'Today’s classes',r:[['k','4:00 PM, Class 10 A','Done','g'],['k','5:15 PM, Class 9 B','Mark now','b'],['k','6:30 PM, JEE 2028','Next',''],['k','Apply leave','Open','b']]},
+ {t:'To do',c:'#b64b08',r:[['k','Enter marks: 10 A','Once','b'],['k','Report cards','From marks','g'],['k','Syllabus: 9 B','62% done','b'],['k','Ask for a paper','Open','b']]}],
+'3b':[{t:'Teacher marked complete',r:[['t','Quadratic equations','g'],['k','Batch','11 A',''],['k','Students asked','5','b'],['k','Say yes','3','g'],['k','Say not yet','2','r']]},
+ {t:'WhatsApp, batch 11 A',c:'#14683f',r:[['q','Is Quadratic Equations|finished in your class?'],['a','No. Word problems are left.'],['t','Teacher and office can see this','b']]}],
+'3c':[{t:'Unit test 3, by teacher',scan:1,r:[['k','Q1  Factorise','Match','g'],['k','Q2  Find roots','Match','g'],['k','Q3  Circles','Outside','r'],['k','Q4  Word problem','Match','g'],['k','Q5  Discriminant','Match','g']]},
+ {t:'AI paper check',r:[['k','Test syllabus','Quadratics',''],['t','Q3 is outside the syllabus','r'],['k','Teacher’s choice','Change Q3','b'],['t','Then it goes to the office','g']]}],
+'4a':[{t:'Before you print',r:[['t','Q6: answer key looks wrong','r'],['k','Key says','C','r'],['k','20 ÷ 5 = 4, so','B','g'],['k','Teacher','Accepted','g']]},
+ {t:'Paper request',c:'#b64b08',r:[['k','Class 9 B','Unit test 3',''],['k','Questions checked','30','g'],['k','Office','Approved','g'],['b','Print the right paper']]}],
+'5a':[{t:'Accountancy, Class 11',r:[['k','Q1  Journal entry','2/2','g'],['k','Q2  Journal entry','2/2','g'],['k','Q3  Journal entry','2/2','g'],['k','Q4  Journal entry','2/2','g'],['k','Q5  Journal entry','0/2','r']]},
+ {t:'Why 2 marks went',c:'#c8151f',r:[['B','8 / 10'],['t','Discount Allowed A/c missed','r'],['k','Batch average','5.5',''],['k','Scheme used','Your own','b']]}],
+'5b':[{t:'Teacher’s final look',r:[['k','AI marks','8/10',''],['k','Teacher can change','Any mark','b'],['k','Teacher','Released','g'],['t','Teacher has the last word','b']]},
+ {t:'WhatsApp, Sara’s father',c:'#14683f',r:[['q','Sara’s Accountancy copy is|checked. Marks: 8 out of 10.'],['b','Open checked copy'],['a','Now I know what to work on.']]}],
+'5c':[{t:'Book your PTM slot',w:5.2,r:[['k','Saturday, 16 January','Maths teacher',''],['k','10:15 AM','Taken','r'],['k','10:45 AM','Your slot','g'],['k','11:00 AM','Free','b'],['b','Book 10:45 AM']]}],
+'6a':[{t:'Today’s report, 9:00 PM',r:[['k','New enquiries','12','b'],['k','Admissions','3','g'],['k','Follow-ups pending','5','r'],['k','Messages not replied','7','r']]},
+ {t:'Your institute',c:'#14683f',r:[['k','Collected today','₹48,500','g'],['k','Due and unpaid','₹1,26,000','r'],['k','Absent today','18','r'],['t','On your WhatsApp every night','b']]}]
+};

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=1920, height=1080">
+<script src="assets/gsap.min.js"></script><script src="assets/three.js"></script>
+<style>
+@font-face{font-family:"Anek Latin";font-weight:600;src:url(assets/fonts/anek-latin-latin-600-normal.woff2)}
+@font-face{font-family:"Anek Latin";font-weight:800;src:url(assets/fonts/anek-latin-latin-800-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#16263c}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:"Anek Latin",sans-serif;color:#15120a}
+#gl{position:absolute;inset:0;width:1920px;height:1080px}
+.cap{position:absolute;left:110px;top:770px;width:1700px}.side{top:360px;width:660px}
+.in{background:#ffcb1f;padding:30px 48px 26px;border-radius:10px}.fx .in{background:#1565ea;color:#fff}
+.tag{font-size:36px;font-weight:600;line-height:1.1}.qq{font-size:92px;font-weight:800;line-height:.98;letter-spacing:-.015em;margin:8px 0 12px;text-wrap:balance}.ln{font-size:46px;font-weight:600;line-height:1.2}
+.red{display:inline-block;background:#c8151f;color:#fff;padding:0 16px;border-radius:6px}
+.lb{position:absolute;left:1290px;font-size:40px;font-weight:600;line-height:1;background:#1565ea;color:#fff;padding:13px 20px 9px;border-radius:8px;white-space:nowrap}
+.red{display:inline-block;background:#c8151f;color:#fff;padding:0 14px;border-radius:6px}
+#end{position:absolute;inset:0;background:#0a1845;color:#fff}#end>*{position:absolute;left:90px;width:900px}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="144.01" data-width="1920" data-height="1080">
+<div id="set" class="clip" data-start="0" data-duration="139.31" data-track-index="0" data-track-kind="graphics"><canvas id="gl" width="1920" height="1080"></canvas></div>
+<div class="cap side clip" id="cap-open" data-start="0.00" data-duration="4.81" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="qq" style="font-size:104px">Your institute looks full.</div><div class="ln">Now look inside.</div></div></div>
+<div class="cap  clip" id="prob0" data-start="5.51" data-duration="4.47" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Fees</div><div class="qq">How much fee is due today?</div><div class="ln"><span class="red">Three records. Three answers.</span></div></div></div>
+<div class="cap fx clip" id="fix0a" data-start="10.08" data-duration="4.97" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Fees, with Parthu</div><div class="qq">Fee reminders go out on time.</div><div class="ln">Before the due date, on the day and after it.</div></div></div>
+<div class="cap fx clip" id="fix0b" data-start="15.13" data-duration="6.89" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Fees, with Parthu</div><div class="qq">Parents pay by UPI.</div><div class="ln">Your office confirms, and the receipt goes on WhatsApp.</div></div></div>
+<div class="cap  clip" id="prob1" data-start="22.30" data-duration="5.74" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Enquiries and admissions</div><div class="qq">Who will call these enquiries back?</div><div class="ln"><span class="red">Slips get lost. So do admissions.</span></div></div></div>
+<div class="cap fx clip" id="fix1a" data-start="28.14" data-duration="6.03" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Enquiries and admissions, with Parthu</div><div class="qq">One WhatsApp inbox for your team.</div><div class="ln">You see who is still waiting for a reply.</div></div></div>
+<div class="cap fx clip" id="fix1b" data-start="34.24" data-duration="4.37" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Enquiries and admissions, with Parthu</div><div class="qq">Every enquiry gets a next call.</div><div class="ln">A name, a date and a person to call.</div></div></div>
+<div class="cap fx clip" id="fix1c" data-start="38.69" data-duration="5.50" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Enquiries and admissions, with Parthu</div><div class="qq">Admission in one form.</div><div class="ln">Roll number, batch and fee plan, with no typing twice.</div></div></div>
+<div class="cap  clip" id="prob2" data-start="44.47" data-duration="6.46" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Students</div><div class="qq">One is absent. One is failing.</div><div class="ln"><span class="red">You find out after the result.</span></div></div></div>
+<div class="cap fx clip" id="fix2a" data-start="51.03" data-duration="4.83" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Students, with Parthu</div><div class="qq">Absent? Parents know the same day.</div><div class="ln">The teacher marks it, and WhatsApp tells them.</div></div></div>
+<div class="cap fx clip" id="fix2b" data-start="55.94" data-duration="5.09" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Students, with Parthu</div><div class="qq">Students at risk show up early.</div><div class="ln">Absence, very low marks or late fees.</div></div></div>
+<div class="cap fx clip" id="fix2c" data-start="61.11" data-duration="6.84" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Students, with Parthu</div><div class="qq">Tests and results on the phone.</div><div class="ln">Running at IPA, our own institute. Opens to others next.</div></div></div>
+<div class="cap  clip" id="prob3" data-start="68.23" data-duration="4.80" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Teachers</div><div class="qq">Your teacher is busy with paperwork.</div><div class="ln"><span class="red">Less time left for teaching.</span></div></div></div>
+<div class="cap fx clip" id="fix3a" data-start="73.13" data-duration="4.32" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Teachers, with Parthu</div><div class="qq">The teacher’s whole day on one phone.</div><div class="ln">Classes, attendance, marks, syllabus and leave.</div></div></div>
+<div class="cap fx clip" id="fix3b" data-start="77.53" data-duration="5.83" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Teachers, with Parthu</div><div class="qq">Was the chapter really finished?</div><div class="ln">Parthu asks a few students from that batch.</div></div></div>
+<div class="cap fx clip" id="fix3c" data-start="83.45" data-duration="6.53" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Teachers, with Parthu</div><div class="qq">AI checks the paper your teacher made.</div><div class="ln">Any question outside the test syllabus is flagged.</div></div></div>
+<div class="cap  clip" id="prob4" data-start="90.26" data-duration="4.90" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Printing</div><div class="qq">Which paper is final?</div><div class="ln"><span class="red">The mistake is found after printing.</span></div></div></div>
+<div class="cap fx clip" id="fix4a" data-start="95.26" data-duration="5.76" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Printing, with Parthu</div><div class="qq">Check the paper before you print.</div><div class="ln">AI flags a wrong answer key. Your teacher decides.</div></div></div>
+<div class="cap  clip" id="prob5" data-start="101.30" data-duration="5.50" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Copies and results</div><div class="qq">Where did 26 marks go?</div><div class="ln"><span class="red">Nobody can tell the parent.</span></div></div></div>
+<div class="cap fx clip" id="fix5a" data-start="106.90" data-duration="6.36" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Copies and results, with Parthu</div><div class="qq">Every lost mark has a reason.</div><div class="ln">Checked on your own marking scheme. English copies for now.</div></div></div>
+<div class="cap fx clip" id="fix5b" data-start="113.34" data-duration="5.11" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Copies and results, with Parthu</div><div class="qq">Your teacher has the last word.</div><div class="ln">Then the copy goes home on WhatsApp.</div></div></div>
+<div class="cap fx clip" id="fix5c" data-start="118.54" data-duration="4.32" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Copies and results, with Parthu</div><div class="qq">Parents pick their own PTM time.</div><div class="ln">One link, and the slot is booked.</div></div></div>
+<div class="cap  clip" id="prob6" data-start="123.14" data-duration="5.62" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Your cabin</div><div class="qq">You hear about it last.</div><div class="ln"><span class="red">After the student has left.</span></div></div></div>
+<div class="cap fx clip" id="fix6a" data-start="128.86" data-duration="4.56" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="tag">Your cabin, with Parthu</div><div class="qq">One report, every night at 9 PM.</div><div class="ln">Fees, enquiries and absences on your WhatsApp.</div></div></div>
+<div class="cap side fx clip" id="cap-wide" data-start="134.55" data-duration="4.56" data-track-index="1" data-track-kind="graphics"><div class="in"><div class="qq" style="font-size:96px;margin:0">Parthu connects every floor to you.</div></div></div>
+<div class="clip" id="lab0" data-start="136.55" data-duration="2.56" data-track-index="3" data-track-kind="graphics"><div class="lb" style="top:899px">Fee reminders on time</div></div>
+<div class="clip" id="lab1" data-start="136.25" data-duration="2.86" data-track-index="4" data-track-kind="graphics"><div class="lb" style="top:776px">Every enquiry called</div></div>
+<div class="clip" id="lab2" data-start="135.95" data-duration="3.16" data-track-index="5" data-track-kind="graphics"><div class="lb" style="top:653px">Absent and weak students seen</div></div>
+<div class="clip" id="lab3" data-start="135.65" data-duration="3.46" data-track-index="6" data-track-kind="graphics"><div class="lb" style="top:530px">Chapters and papers checked</div></div>
+<div class="clip" id="lab4" data-start="135.35" data-duration="3.76" data-track-index="7" data-track-kind="graphics"><div class="lb" style="top:406px">Right paper printed</div></div>
+<div class="clip" id="lab5" data-start="135.05" data-duration="4.06" data-track-index="8" data-track-kind="graphics"><div class="lb" style="top:283px">Marks with a reason</div></div>
+<div class="clip" id="lab6" data-start="134.75" data-duration="4.36" data-track-index="9" data-track-kind="graphics"><div class="lb" style="top:160px">You see all of it</div></div>
+<div id="endc" class="clip" data-start="138.81" data-duration="5.20" data-track-index="2" data-track-kind="graphics" style="position:absolute;inset:0;z-index:9"><div id="end"><img src="assets/mark.png" alt="" style="left:140px;top:190px;width:130px"><div style="left:140px;width:860px;top:400px;font-size:190px;font-weight:800;line-height:.95;letter-spacing:-.02em">Start with one batch.</div><div style="left:1110px;width:700px;top:412px;font-size:46px;font-weight:600">WhatsApp</div><div style="left:1110px;width:700px;top:466px;font-size:88px;font-weight:800;white-space:nowrap">+91 92166 52471</div><div style="left:1110px;width:700px;top:584px;font-size:56px;font-weight:600">www.parthuai.com</div><div style="left:1110px;width:700px;top:682px;font-size:38px;font-weight:600;color:#c9d6fb">CRM and ERP free for 14 days.<br>2 written copies checked free, in English.</div><div style="left:1110px;width:700px;top:830px;font-size:28px;font-weight:600;color:#9fb2ea">Sample names and numbers shown.</div></div></div>
+<audio id="v0" src="assets/voice/open.mp3" data-start="0.35" data-duration="4.56" data-track-index="20" data-volume="1"></audio>
+<audio id="v1" src="assets/voice/0p.mp3" data-start="5.71" data-duration="3.77" data-track-index="20" data-volume="1"></audio>
+<audio id="v2" src="assets/voice/0a.mp3" data-start="10.33" data-duration="4.20" data-track-index="20" data-volume="1"></audio>
+<audio id="v3" src="assets/voice/0b.mp3" data-start="15.38" data-duration="6.12" data-track-index="20" data-volume="1"></audio>
+<audio id="v4" src="assets/voice/1p.mp3" data-start="22.50" data-duration="5.04" data-track-index="20" data-volume="1"></audio>
+<audio id="v5" src="assets/voice/1a.mp3" data-start="28.39" data-duration="5.26" data-track-index="20" data-volume="1"></audio>
+<audio id="v6" src="assets/voice/1b.mp3" data-start="34.49" data-duration="3.60" data-track-index="20" data-volume="1"></audio>
+<audio id="v7" src="assets/voice/1c.mp3" data-start="38.94" data-duration="4.73" data-track-index="20" data-volume="1"></audio>
+<audio id="v8" src="assets/voice/2p.mp3" data-start="44.67" data-duration="5.76" data-track-index="20" data-volume="1"></audio>
+<audio id="v9" src="assets/voice/2a.mp3" data-start="51.28" data-duration="4.06" data-track-index="20" data-volume="1"></audio>
+<audio id="v10" src="assets/voice/2b.mp3" data-start="56.19" data-duration="4.32" data-track-index="20" data-volume="1"></audio>
+<audio id="v11" src="assets/voice/2c.mp3" data-start="61.36" data-duration="6.07" data-track-index="20" data-volume="1"></audio>
+<audio id="v12" src="assets/voice/3p.mp3" data-start="68.43" data-duration="4.10" data-track-index="20" data-volume="1"></audio>
+<audio id="v13" src="assets/voice/3a.mp3" data-start="73.38" data-duration="3.26" data-track-index="20" data-volume="1"></audio>
+<audio id="v14" src="assets/voice/3b.mp3" data-start="77.78" data-duration="5.06" data-track-index="20" data-volume="1"></audio>
+<audio id="v15" src="assets/voice/3c.mp3" data-start="83.70" data-duration="5.76" data-track-index="20" data-volume="1"></audio>
+<audio id="v16" src="assets/voice/4p.mp3" data-start="90.46" data-duration="4.20" data-track-index="20" data-volume="1"></audio>
+<audio id="v17" src="assets/voice/4a.mp3" data-start="95.51" data-duration="4.99" data-track-index="20" data-volume="1"></audio>
+<audio id="v18" src="assets/voice/5p.mp3" data-start="101.50" data-duration="4.80" data-track-index="20" data-volume="1"></audio>
+<audio id="v19" src="assets/voice/5a.mp3" data-start="107.15" data-duration="5.59" data-track-index="20" data-volume="1"></audio>
+<audio id="v20" src="assets/voice/5b.mp3" data-start="113.59" data-duration="4.34" data-track-index="20" data-volume="1"></audio>
+<audio id="v21" src="assets/voice/5c.mp3" data-start="118.79" data-duration="3.00" data-track-index="20" data-volume="1"></audio>
+<audio id="v22" src="assets/voice/6p.mp3" data-start="123.34" data-duration="4.92" data-track-index="20" data-volume="1"></audio>
+<audio id="v23" src="assets/voice/6a.mp3" data-start="129.11" data-duration="3.79" data-track-index="20" data-volume="1"></audio>
+<audio id="v24" src="assets/voice/wide.mp3" data-start="134.35" data-duration="3.96" data-track-index="20" data-volume="1"></audio>
+<audio id="v25" src="assets/voice/end.mp3" data-start="139.41" data-duration="1.78" data-track-index="20" data-volume="1"></audio>
+<audio id="s0" src="assets/sfx/whoosh-cinematic.mp3" data-start="3.00" data-duration="5.54" data-track-index="21" data-volume="0.22"></audio>
+<audio id="s1" src="assets/sfx/whoosh-short.mp3" data-start="5.21" data-duration="0.57" data-track-index="22" data-volume="0.25"></audio>
+<audio id="s2" src="assets/sfx/pop.mp3" data-start="5.86" data-duration="0.72" data-track-index="23" data-volume="0.2"></audio>
+<audio id="s3" src="assets/sfx/pop.mp3" data-start="6.31" data-duration="0.72" data-track-index="24" data-volume="0.2"></audio>
+<audio id="s4" src="assets/sfx/pop.mp3" data-start="6.76" data-duration="0.72" data-track-index="25" data-volume="0.2"></audio>
+<audio id="s5" src="assets/sfx/pop.mp3" data-start="7.21" data-duration="0.72" data-track-index="26" data-volume="0.2"></audio>
+<audio id="s6" src="assets/sfx/pop.mp3" data-start="7.66" data-duration="0.72" data-track-index="27" data-volume="0.2"></audio>
+<audio id="s7" src="assets/sfx/ping.mp3" data-start="10.08" data-duration="1.32" data-track-index="28" data-volume="0.2"></audio>
+<audio id="s8" src="assets/sfx/click-soft.mp3" data-start="10.48" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s9" src="assets/sfx/click-soft.mp3" data-start="10.78" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s10" src="assets/sfx/click-soft.mp3" data-start="11.08" data-duration="0.37" data-track-index="23" data-volume="0.3"></audio>
+<audio id="s11" src="assets/sfx/click-soft.mp3" data-start="11.38" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s12" src="assets/sfx/ping.mp3" data-start="15.13" data-duration="1.32" data-track-index="25" data-volume="0.2"></audio>
+<audio id="s13" src="assets/sfx/click-soft.mp3" data-start="15.53" data-duration="0.37" data-track-index="26" data-volume="0.3"></audio>
+<audio id="s14" src="assets/sfx/click-soft.mp3" data-start="15.83" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s15" src="assets/sfx/click-soft.mp3" data-start="16.13" data-duration="0.37" data-track-index="28" data-volume="0.3"></audio>
+<audio id="s16" src="assets/sfx/click-soft.mp3" data-start="16.43" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s17" src="assets/sfx/whoosh.mp3" data-start="22.00" data-duration="0.57" data-track-index="22" data-volume="0.25"></audio>
+<audio id="s18" src="assets/sfx/ping.mp3" data-start="28.14" data-duration="1.32" data-track-index="23" data-volume="0.2"></audio>
+<audio id="s19" src="assets/sfx/click-soft.mp3" data-start="28.54" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s20" src="assets/sfx/click-soft.mp3" data-start="28.84" data-duration="0.37" data-track-index="25" data-volume="0.3"></audio>
+<audio id="s21" src="assets/sfx/click-soft.mp3" data-start="29.14" data-duration="0.37" data-track-index="26" data-volume="0.3"></audio>
+<audio id="s22" src="assets/sfx/click-soft.mp3" data-start="29.44" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s23" src="assets/sfx/ping.mp3" data-start="34.24" data-duration="1.32" data-track-index="28" data-volume="0.2"></audio>
+<audio id="s24" src="assets/sfx/click-soft.mp3" data-start="34.64" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s25" src="assets/sfx/click-soft.mp3" data-start="34.94" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s26" src="assets/sfx/click-soft.mp3" data-start="35.24" data-duration="0.37" data-track-index="23" data-volume="0.3"></audio>
+<audio id="s27" src="assets/sfx/click-soft.mp3" data-start="35.54" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s28" src="assets/sfx/ping.mp3" data-start="38.69" data-duration="1.32" data-track-index="25" data-volume="0.2"></audio>
+<audio id="s29" src="assets/sfx/click-soft.mp3" data-start="39.09" data-duration="0.37" data-track-index="26" data-volume="0.3"></audio>
+<audio id="s30" src="assets/sfx/click-soft.mp3" data-start="39.39" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s31" src="assets/sfx/click-soft.mp3" data-start="39.69" data-duration="0.37" data-track-index="28" data-volume="0.3"></audio>
+<audio id="s32" src="assets/sfx/click-soft.mp3" data-start="39.99" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s33" src="assets/sfx/whoosh-short.mp3" data-start="44.17" data-duration="0.57" data-track-index="22" data-volume="0.25"></audio>
+<audio id="s34" src="assets/sfx/impact-bass-1.mp3" data-start="45.82" data-duration="2.12" data-track-index="23" data-volume="0.25"></audio>
+<audio id="s35" src="assets/sfx/ping.mp3" data-start="51.03" data-duration="1.32" data-track-index="24" data-volume="0.2"></audio>
+<audio id="s36" src="assets/sfx/click-soft.mp3" data-start="51.43" data-duration="0.37" data-track-index="25" data-volume="0.3"></audio>
+<audio id="s37" src="assets/sfx/click-soft.mp3" data-start="51.73" data-duration="0.37" data-track-index="26" data-volume="0.3"></audio>
+<audio id="s38" src="assets/sfx/click-soft.mp3" data-start="52.03" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s39" src="assets/sfx/click-soft.mp3" data-start="52.33" data-duration="0.37" data-track-index="28" data-volume="0.3"></audio>
+<audio id="s40" src="assets/sfx/ping.mp3" data-start="55.94" data-duration="1.32" data-track-index="21" data-volume="0.2"></audio>
+<audio id="s41" src="assets/sfx/click-soft.mp3" data-start="56.34" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s42" src="assets/sfx/click-soft.mp3" data-start="56.64" data-duration="0.37" data-track-index="23" data-volume="0.3"></audio>
+<audio id="s43" src="assets/sfx/click-soft.mp3" data-start="56.94" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s44" src="assets/sfx/click-soft.mp3" data-start="57.24" data-duration="0.37" data-track-index="25" data-volume="0.3"></audio>
+<audio id="s45" src="assets/sfx/ping.mp3" data-start="61.11" data-duration="1.32" data-track-index="26" data-volume="0.2"></audio>
+<audio id="s46" src="assets/sfx/click-soft.mp3" data-start="61.51" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s47" src="assets/sfx/click-soft.mp3" data-start="61.81" data-duration="0.37" data-track-index="28" data-volume="0.3"></audio>
+<audio id="s48" src="assets/sfx/click-soft.mp3" data-start="62.11" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s49" src="assets/sfx/click-soft.mp3" data-start="62.41" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s50" src="assets/sfx/whoosh.mp3" data-start="67.93" data-duration="0.57" data-track-index="23" data-volume="0.25"></audio>
+<audio id="s51" src="assets/sfx/ping.mp3" data-start="73.13" data-duration="1.32" data-track-index="24" data-volume="0.2"></audio>
+<audio id="s52" src="assets/sfx/click-soft.mp3" data-start="73.53" data-duration="0.37" data-track-index="25" data-volume="0.3"></audio>
+<audio id="s53" src="assets/sfx/click-soft.mp3" data-start="73.83" data-duration="0.37" data-track-index="26" data-volume="0.3"></audio>
+<audio id="s54" src="assets/sfx/click-soft.mp3" data-start="74.13" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s55" src="assets/sfx/click-soft.mp3" data-start="74.43" data-duration="0.37" data-track-index="28" data-volume="0.3"></audio>
+<audio id="s56" src="assets/sfx/ping.mp3" data-start="77.53" data-duration="1.32" data-track-index="21" data-volume="0.2"></audio>
+<audio id="s57" src="assets/sfx/click-soft.mp3" data-start="77.93" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s58" src="assets/sfx/click-soft.mp3" data-start="78.23" data-duration="0.37" data-track-index="23" data-volume="0.3"></audio>
+<audio id="s59" src="assets/sfx/click-soft.mp3" data-start="78.53" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s60" src="assets/sfx/click-soft.mp3" data-start="78.83" data-duration="0.37" data-track-index="25" data-volume="0.3"></audio>
+<audio id="s61" src="assets/sfx/ping.mp3" data-start="83.45" data-duration="1.32" data-track-index="26" data-volume="0.2"></audio>
+<audio id="s62" src="assets/sfx/click-soft.mp3" data-start="83.85" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s63" src="assets/sfx/click-soft.mp3" data-start="84.15" data-duration="0.37" data-track-index="28" data-volume="0.3"></audio>
+<audio id="s64" src="assets/sfx/click-soft.mp3" data-start="84.45" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s65" src="assets/sfx/click-soft.mp3" data-start="84.75" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s66" src="assets/sfx/whoosh-short.mp3" data-start="89.96" data-duration="0.57" data-track-index="23" data-volume="0.25"></audio>
+<audio id="s67" src="assets/sfx/click.mp3" data-start="91.01" data-duration="0.37" data-track-index="24" data-volume="0.35"></audio>
+<audio id="s68" src="assets/sfx/click.mp3" data-start="91.46" data-duration="0.37" data-track-index="25" data-volume="0.35"></audio>
+<audio id="s69" src="assets/sfx/click.mp3" data-start="91.91" data-duration="0.37" data-track-index="26" data-volume="0.35"></audio>
+<audio id="s70" src="assets/sfx/click.mp3" data-start="92.36" data-duration="0.37" data-track-index="27" data-volume="0.35"></audio>
+<audio id="s71" src="assets/sfx/ping.mp3" data-start="95.26" data-duration="1.32" data-track-index="28" data-volume="0.2"></audio>
+<audio id="s72" src="assets/sfx/click-soft.mp3" data-start="95.66" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s73" src="assets/sfx/click-soft.mp3" data-start="95.96" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s74" src="assets/sfx/click-soft.mp3" data-start="96.26" data-duration="0.37" data-track-index="23" data-volume="0.3"></audio>
+<audio id="s75" src="assets/sfx/click-soft.mp3" data-start="96.56" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s76" src="assets/sfx/whoosh.mp3" data-start="101.00" data-duration="0.57" data-track-index="25" data-volume="0.25"></audio>
+<audio id="s77" src="assets/sfx/ping.mp3" data-start="106.90" data-duration="1.32" data-track-index="26" data-volume="0.2"></audio>
+<audio id="s78" src="assets/sfx/click-soft.mp3" data-start="107.30" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s79" src="assets/sfx/click-soft.mp3" data-start="107.60" data-duration="0.37" data-track-index="28" data-volume="0.3"></audio>
+<audio id="s80" src="assets/sfx/click-soft.mp3" data-start="107.90" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s81" src="assets/sfx/click-soft.mp3" data-start="108.20" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s82" src="assets/sfx/ping.mp3" data-start="113.34" data-duration="1.32" data-track-index="23" data-volume="0.2"></audio>
+<audio id="s83" src="assets/sfx/click-soft.mp3" data-start="113.74" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s84" src="assets/sfx/click-soft.mp3" data-start="114.04" data-duration="0.37" data-track-index="25" data-volume="0.3"></audio>
+<audio id="s85" src="assets/sfx/click-soft.mp3" data-start="114.34" data-duration="0.37" data-track-index="26" data-volume="0.3"></audio>
+<audio id="s86" src="assets/sfx/click-soft.mp3" data-start="114.64" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s87" src="assets/sfx/ping.mp3" data-start="118.54" data-duration="1.32" data-track-index="28" data-volume="0.2"></audio>
+<audio id="s88" src="assets/sfx/click-soft.mp3" data-start="118.94" data-duration="0.37" data-track-index="21" data-volume="0.3"></audio>
+<audio id="s89" src="assets/sfx/click-soft.mp3" data-start="119.24" data-duration="0.37" data-track-index="22" data-volume="0.3"></audio>
+<audio id="s90" src="assets/sfx/click-soft.mp3" data-start="119.54" data-duration="0.37" data-track-index="23" data-volume="0.3"></audio>
+<audio id="s91" src="assets/sfx/click-soft.mp3" data-start="119.84" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s92" src="assets/sfx/whoosh-short.mp3" data-start="122.84" data-duration="0.57" data-track-index="25" data-volume="0.25"></audio>
+<audio id="s93" src="assets/sfx/pop.mp3" data-start="123.49" data-duration="0.72" data-track-index="26" data-volume="0.2"></audio>
+<audio id="s94" src="assets/sfx/pop.mp3" data-start="123.94" data-duration="0.72" data-track-index="27" data-volume="0.2"></audio>
+<audio id="s95" src="assets/sfx/pop.mp3" data-start="124.39" data-duration="0.72" data-track-index="28" data-volume="0.2"></audio>
+<audio id="s96" src="assets/sfx/pop.mp3" data-start="124.84" data-duration="0.72" data-track-index="21" data-volume="0.2"></audio>
+<audio id="s97" src="assets/sfx/pop.mp3" data-start="125.29" data-duration="0.72" data-track-index="22" data-volume="0.2"></audio>
+<audio id="s98" src="assets/sfx/ping.mp3" data-start="128.86" data-duration="1.32" data-track-index="23" data-volume="0.2"></audio>
+<audio id="s99" src="assets/sfx/click-soft.mp3" data-start="129.26" data-duration="0.37" data-track-index="24" data-volume="0.3"></audio>
+<audio id="s100" src="assets/sfx/click-soft.mp3" data-start="129.56" data-duration="0.37" data-track-index="25" data-volume="0.3"></audio>
+<audio id="s101" src="assets/sfx/click-soft.mp3" data-start="129.86" data-duration="0.37" data-track-index="26" data-volume="0.3"></audio>
+<audio id="s102" src="assets/sfx/click-soft.mp3" data-start="130.16" data-duration="0.37" data-track-index="27" data-volume="0.3"></audio>
+<audio id="s103" src="assets/sfx/whoosh-cinematic.mp3" data-start="133.40" data-duration="5.54" data-track-index="28" data-volume="0.22"></audio>
+<audio id="s104" src="assets/sfx/click-soft.mp3" data-start="134.75" data-duration="0.37" data-track-index="21" data-volume="0.4"></audio>
+<audio id="s105" src="assets/sfx/click-soft.mp3" data-start="135.05" data-duration="0.37" data-track-index="22" data-volume="0.4"></audio>
+<audio id="s106" src="assets/sfx/click-soft.mp3" data-start="135.35" data-duration="0.37" data-track-index="23" data-volume="0.4"></audio>
+<audio id="s107" src="assets/sfx/click-soft.mp3" data-start="135.65" data-duration="0.37" data-track-index="24" data-volume="0.4"></audio>
+<audio id="s108" src="assets/sfx/click-soft.mp3" data-start="135.95" data-duration="0.37" data-track-index="25" data-volume="0.4"></audio>
+<audio id="s109" src="assets/sfx/click-soft.mp3" data-start="136.25" data-duration="0.37" data-track-index="26" data-volume="0.4"></audio>
+<audio id="s110" src="assets/sfx/click-soft.mp3" data-start="136.55" data-duration="0.37" data-track-index="27" data-volume="0.4"></audio>
+<audio id="s111" src="assets/sfx/whoosh.mp3" data-start="138.76" data-duration="0.57" data-track-index="28" data-volume="0.25"></audio>
+</div>
+<script src="assets/film.js"></script><script src="assets/cards.js"></script><script src="assets/scene.js"></script>
+</body></html>
